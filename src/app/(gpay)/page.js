@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -31,16 +32,30 @@ import { useIncome } from "@/hooks/useIncome";
 import { usePreventBodyScroll } from "@/hooks/usePreventBodyScroll";
 
 import { PersonListItem } from "@/components/gpay/PersonAvatar";
-import { IncomeQuickModal } from "@/components/gpay/IncomeQuickModal";
-import { SupplierForm } from "@/components/SupplierForm";
-import { CustomerForm } from "@/components/CustomerForm";
-import { TransactionForm } from "@/components/TransactionForm";
-import { UdharForm } from "@/components/UdharForm";
 import { cn } from "@/lib/utils";
 import { resolveImageUrl } from "@/lib/image-url";
 import { getLocalDate } from "@/lib/date-utils";
-import { getSupplierPurchaseStats } from "@/lib/transaction-amounts";
 import { PersonListCardSkeleton } from "@/components/gpay/GPaySkeletons";
+
+const SupplierForm = dynamic(() => import("@/components/SupplierForm").then(m => m.SupplierForm), {
+  ssr: false,
+});
+const CustomerForm = dynamic(() => import("@/components/CustomerForm").then(m => m.CustomerForm), {
+  ssr: false,
+});
+const TransactionForm = dynamic(
+  () => import("@/components/TransactionForm").then(m => m.TransactionForm),
+  { ssr: false }
+);
+const UdharForm = dynamic(() => import("@/components/UdharForm").then(m => m.UdharForm), {
+  ssr: false,
+});
+const IncomeQuickModal = dynamic(
+  () => import("@/components/gpay/IncomeQuickModal").then(m => m.IncomeQuickModal),
+  { ssr: false }
+);
+
+const INITIAL_HOME_LIST_LIMIT = 6;
 
 /** Supplier / Customer quick-add — emerald plus matches pay / positive actions. */
 function AddPersonTypeCard({ icon: Icon, title, subtitle, onClick, className }) {
@@ -160,20 +175,18 @@ export default function GPayHomePage() {
   const [customersExpanded, setCustomersExpanded] = useState(true);
   const [supplierSpendingExpanded, setSupplierSpendingExpanded] = useState(false);
   const [supplierPeriod, setSupplierPeriod] = useState("all");
+  const [showAllSuppliers, setShowAllSuppliers] = useState(false);
+  const [showAllCustomers, setShowAllCustomers] = useState(false);
 
   // Prevent body scroll when modal is open
   usePreventBodyScroll(addMenuOpen || incomeModalOpen);
 
-  // Data hooks - fetchAll: true loads all data in one request for accurate calculations
+  // Load people plus compact account summaries; defer transaction history until it is needed.
   const { suppliers, addSupplier, loading: suppliersLoading } = useSuppliers({ fetchAll: true });
   const { customers, addCustomer, loading: customersLoading } = useCustomers({ fetchAll: true });
-  const {
-    transactions,
-    addTransaction,
-    loading: transactionsLoading,
-  } = useTransactions(null, { fetchAll: true });
-  const { udharList, addUdhar, loading: udharLoading } = useUdhar({ fetchAll: true });
-  const { addIncome, updateIncome, incomeList } = useIncome();
+  const { addTransaction } = useTransactions(null, { enabled: false });
+  const { addUdhar } = useUdhar({ enabled: false });
+  const { addIncome, updateIncome, incomeList } = useIncome({ enabled: incomeModalOpen });
 
   // Fetch aggregated stats from API (totals without loading all data)
   const { data: statsData, isLoading: statsLoading } = useQuery({
@@ -193,58 +206,42 @@ export default function GPayHomePage() {
   const allPeople = useMemo(() => {
     const people = [];
 
-    // Add suppliers with pending amounts
+    // Per-person balances and latest activity are returned as compact aggregates.
     suppliers.forEach(s => {
-      const supplierTxns = transactions.filter(t => t.supplierId === s.id);
-      const pendingAmount = supplierTxns
-        .filter(t => t.paymentStatus !== "paid")
-        .reduce((sum, t) => {
-          const amount = Number(t.amount) || 0;
-          const paid = Number(t.paidAmount) || 0;
-          return sum + Math.max(0, amount - paid);
-        }, 0);
+      const summary = statsData?.supplierSummaryById?.[s.id];
 
       people.push({
         id: s.id,
         name: s.companyName || s.name,
         image: s.profilePicture,
         type: "supplier",
-        pendingAmount,
+        pendingAmount: Number(summary?.pendingAmount) || 0,
         phone: s.phone,
         upiId: s.upiId,
-        lastActivity: supplierTxns[0]?.date,
+        lastActivity: summary?.lastActivity,
         createdAt: s.createdAt,
       });
     });
 
     // Add customers with pending udhar
     customers.forEach(c => {
-      const customerUdhar = udharList.filter(u => u.customerId === c.id);
-      const pendingAmount = customerUdhar
-        .filter(u => u.status !== "paid")
-        .reduce((sum, u) => {
-          const amount =
-            Number(u.amount) || (Number(u.cashAmount) || 0) + (Number(u.onlineAmount) || 0);
-          const paid =
-            Number(u.paidAmount) || (Number(u.paidCash) || 0) + (Number(u.paidOnline) || 0);
-          return sum + Math.max(0, amount - paid);
-        }, 0);
+      const summary = statsData?.customerSummaryById?.[c.id];
 
       people.push({
         id: c.id,
         name: c.name,
         image: c.profilePicture,
         type: "customer",
-        pendingAmount,
+        pendingAmount: Number(summary?.pendingAmount) || 0,
         phone: c.phone,
         upiId: c.upiId,
-        lastActivity: customerUdhar[0]?.date,
+        lastActivity: summary?.lastActivity,
         createdAt: c.createdAt,
       });
     });
 
     return people;
-  }, [suppliers, customers, transactions, udharList]);
+  }, [suppliers, customers, statsData]);
 
   const suppliersList = useMemo(() => {
     let result = allPeople.filter(p => p.type === "supplier");
@@ -299,6 +296,15 @@ export default function GPayHomePage() {
 
     return result;
   }, [allPeople, sortBy, searchQuery]);
+
+  const visibleSuppliers =
+    searchQuery.trim() || showAllSuppliers
+      ? suppliersList
+      : suppliersList.slice(0, INITIAL_HOME_LIST_LIMIT);
+  const visibleCustomers =
+    searchQuery.trim() || showAllCustomers
+      ? customersList
+      : customersList.slice(0, INITIAL_HOME_LIST_LIMIT);
 
   const activeFilterPills = useMemo(() => {
     const pills = [];
@@ -411,10 +417,12 @@ export default function GPayHomePage() {
     };
   }, [statsData, allPeople, suppliers.length, customers.length]);
 
-  const supplierPurchaseStats = useMemo(
-    () => getSupplierPurchaseStats(transactions, supplierPeriod),
-    [transactions, supplierPeriod]
-  );
+  const supplierPurchaseStats =
+    statsData?.supplierPurchaseStatsByPeriod?.[supplierPeriod] || {
+      totalPurchase: 0,
+      totalPaid: 0,
+      transactionCount: 0,
+    };
 
   // Handlers
   const handleAddSupplier = async data => {
@@ -463,13 +471,15 @@ export default function GPayHomePage() {
     }
   };
 
-  const isLoading = suppliersLoading || customersLoading || transactionsLoading || udharLoading;
+  const isLoading = suppliersLoading || customersLoading || statsLoading;
   const isStatsLoading = statsLoading && !statsData;
 
   return (
     <div className="min-h-dvh lg:mx-auto lg:max-w-6xl xl:max-w-7xl">
       <AnimatePresence>
         {showSearchMenu && (
+          /* Keep the scrim below the sticky search header so suggestion
+             buttons remain above it and can receive pointer events. */
           <motion.button
             type="button"
             key="search-scrim"
@@ -477,7 +487,7 @@ export default function GPayHomePage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-drawer bg-black/30"
+            className="fixed inset-0 z-sticky bg-transparent"
             aria-label="Close suggestions"
             onClick={closeSearchPicker}
           />
@@ -525,7 +535,10 @@ export default function GPayHomePage() {
               )}
             </div>
             <button
+              type="button"
               onClick={() => setShowFilters(!showFilters)}
+              aria-label={showFilters ? "Hide filters" : "Show filters"}
+              aria-expanded={showFilters}
               className={cn(
                 "relative shrink-0 rounded-xl p-3 transition-colors",
                 showFilters ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-accent"
@@ -659,7 +672,7 @@ export default function GPayHomePage() {
             </div>
             <div className="min-w-0 text-left">
               <h2 className="text-sm font-semibold">Supplier spending</h2>
-              {!supplierSpendingExpanded && !transactionsLoading && (
+              {!supplierSpendingExpanded && !statsLoading && (
                 <p className="truncate font-mono text-[11px] tabular-nums text-muted-foreground">
                   Purchases ₹{supplierPurchaseStats.totalPurchase.toLocaleString("en-IN")} · Paid ₹
                   {supplierPurchaseStats.totalPaid.toLocaleString("en-IN")}
@@ -710,7 +723,7 @@ export default function GPayHomePage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-background/60 px-3 py-2.5">
                     <p className="text-[10px] font-medium text-muted-foreground">Total purchases</p>
-                    {transactionsLoading ? (
+                    {statsLoading ? (
                       <div className="skeleton-hero mt-1 h-6 w-20 rounded" />
                     ) : (
                       <p className="font-mono text-base font-bold tabular-nums text-foreground">
@@ -721,7 +734,7 @@ export default function GPayHomePage() {
                   </div>
                   <div className="rounded-xl bg-background/60 px-3 py-2.5">
                     <p className="text-[10px] font-medium text-muted-foreground">Total paid</p>
-                    {transactionsLoading ? (
+                    {statsLoading ? (
                       <div className="skeleton-hero mt-1 h-6 w-20 rounded" />
                     ) : (
                       <p className="font-mono text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
@@ -731,7 +744,7 @@ export default function GPayHomePage() {
                     <p className="text-[10px] text-muted-foreground">Payments to suppliers</p>
                   </div>
                 </div>
-                {!transactionsLoading && supplierPurchaseStats.transactionCount > 0 && (
+                {!statsLoading && supplierPurchaseStats.transactionCount > 0 && (
                   <p className="mt-2 text-center text-[10px] text-muted-foreground">
                     {supplierPurchaseStats.transactionCount} transaction
                     {supplierPurchaseStats.transactionCount !== 1 ? "s" : ""} in this period
@@ -816,7 +829,7 @@ export default function GPayHomePage() {
               transition={{ duration: 0.2 }}
             >
               {isLoading ? (
-                <PersonListCardSkeleton rows={4} />
+                <PersonListCardSkeleton rows={INITIAL_HOME_LIST_LIMIT} />
               ) : suppliersList.length === 0 ? (
                 <div className="py-2">
                   <p className="mb-3 text-center text-sm text-muted-foreground">No suppliers yet</p>
@@ -830,7 +843,7 @@ export default function GPayHomePage() {
                 </div>
               ) : (
                 <div className="rounded-2xl border border-border/50 bg-card/50 divide-y divide-border/40">
-                  {suppliersList.map(person => (
+                  {visibleSuppliers.map(person => (
                     <PersonListItem
                       key={`supplier-${person.id}`}
                       name={person.name}
@@ -842,6 +855,17 @@ export default function GPayHomePage() {
                   ))}
                 </div>
               )}
+              {!isLoading &&
+                !searchQuery.trim() &&
+                suppliersList.length > INITIAL_HOME_LIST_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSuppliers(value => !value)}
+                    className="mt-2 w-full rounded-xl py-2 text-sm font-medium text-primary transition-colors hover:bg-accent/60"
+                  >
+                    {showAllSuppliers ? "Show fewer suppliers" : `Show all ${suppliersList.length} suppliers`}
+                  </button>
+                )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -881,7 +905,7 @@ export default function GPayHomePage() {
               transition={{ duration: 0.2 }}
             >
               {isLoading ? (
-                <PersonListCardSkeleton rows={4} />
+                <PersonListCardSkeleton rows={INITIAL_HOME_LIST_LIMIT} />
               ) : customersList.length === 0 ? (
                 <div className="py-2">
                   <p className="mb-3 text-center text-sm text-muted-foreground">No customers yet</p>
@@ -895,7 +919,7 @@ export default function GPayHomePage() {
                 </div>
               ) : (
                 <div className="rounded-2xl border border-border/50 bg-card/50 divide-y divide-border/40">
-                  {customersList.map(person => (
+                  {visibleCustomers.map(person => (
                     <PersonListItem
                       key={`customer-${person.id}`}
                       name={person.name}
@@ -907,6 +931,17 @@ export default function GPayHomePage() {
                   ))}
                 </div>
               )}
+              {!isLoading &&
+                !searchQuery.trim() &&
+                customersList.length > INITIAL_HOME_LIST_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCustomers(value => !value)}
+                    className="mt-2 w-full rounded-xl py-2 text-sm font-medium text-primary transition-colors hover:bg-accent/60"
+                  >
+                    {showAllCustomers ? "Show fewer customers" : `Show all ${customersList.length} customers`}
+                  </button>
+                )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -915,7 +950,9 @@ export default function GPayHomePage() {
 
       {/* Quick Action FAB */}
       <motion.button
+        type="button"
         onClick={() => setAddMenuOpen(true)}
+        aria-label="Add a record"
         className="fab-hero"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
@@ -1018,43 +1055,53 @@ export default function GPayHomePage() {
       </AnimatePresence>
 
       {/* Forms */}
-      <SupplierForm
-        open={supplierFormOpen}
-        onOpenChange={setSupplierFormOpen}
-        onSubmit={handleAddSupplier}
-        title="Add Supplier"
-      />
+      {supplierFormOpen && (
+        <SupplierForm
+          open
+          onOpenChange={setSupplierFormOpen}
+          onSubmit={handleAddSupplier}
+          title="Add Supplier"
+        />
+      )}
 
-      <CustomerForm
-        open={customerFormOpen}
-        onOpenChange={setCustomerFormOpen}
-        onSubmit={handleAddCustomer}
-        title="Add Customer"
-      />
+      {customerFormOpen && (
+        <CustomerForm
+          open
+          onOpenChange={setCustomerFormOpen}
+          onSubmit={handleAddCustomer}
+          title="Add Customer"
+        />
+      )}
 
-      <TransactionForm
-        open={transactionFormOpen}
-        onOpenChange={setTransactionFormOpen}
-        onSubmit={handleAddTransaction}
-        suppliers={suppliers}
-      />
+      {transactionFormOpen && (
+        <TransactionForm
+          open
+          onOpenChange={setTransactionFormOpen}
+          onSubmit={handleAddTransaction}
+          suppliers={suppliers}
+        />
+      )}
 
-      <UdharForm
-        open={udharFormOpen}
-        onOpenChange={setUdharFormOpen}
-        onSubmit={handleAddUdhar}
-        onAddCustomer={addCustomer}
-        customers={customers}
-      />
+      {udharFormOpen && (
+        <UdharForm
+          open
+          onOpenChange={setUdharFormOpen}
+          onSubmit={handleAddUdhar}
+          onAddCustomer={addCustomer}
+          customers={customers}
+        />
+      )}
 
       {/* Quick Income Modal */}
-      <IncomeQuickModal
-        open={incomeModalOpen}
-        onClose={() => setIncomeModalOpen(false)}
-        onSubmit={addIncome}
-        incomeList={incomeList}
-        updateIncome={updateIncome}
-      />
+      {incomeModalOpen && (
+        <IncomeQuickModal
+          open
+          onClose={() => setIncomeModalOpen(false)}
+          onSubmit={addIncome}
+          incomeList={incomeList}
+          updateIncome={updateIncome}
+        />
+      )}
     </div>
   );
 }

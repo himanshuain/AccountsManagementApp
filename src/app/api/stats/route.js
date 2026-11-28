@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getServerClient, isSupabaseConfigured } from "@/lib/supabase";
+import { isTransactionInPeriod } from "@/lib/transaction-amounts";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 /**
  * GET /api/stats
- * Returns aggregated statistics without loading all records:
+ * Returns compact balance, activity, and spending summaries for the home page:
  * - Total pending amount owed to suppliers (You owe)
  * - Total pending amount owed by customers (Owed to you)
  * - Counts of suppliers and customers
@@ -23,7 +24,7 @@ export async function GET() {
     const supabase = getServerClient();
 
     // Run all queries in parallel for better performance
-    const [supplierCountResult, customerCountResult, supplierPendingResult, customerPendingResult] =
+    const [supplierCountResult, customerCountResult, supplierRowsResult, customerRowsResult] =
       await Promise.all([
         // Count suppliers
         supabase.from("suppliers").select("*", { count: "exact", head: true }),
@@ -31,19 +32,17 @@ export async function GET() {
         // Count customers
         supabase.from("customers").select("*", { count: "exact", head: true }),
 
-        // Sum of pending supplier transactions (amount where payment_status != 'paid')
+        // Fetch only the fields needed to summarize supplier balances and activity.
         supabase
           .from("transactions")
-          .select("amount, paid_amount, payment_status")
-          .neq("payment_status", "paid"),
+          .select("supplier_id, amount, paid_amount, payments, payment_status, date"),
 
-        // Sum of pending customer udhar (amount where payment_status != 'paid')
+        // Fetch only the fields needed to summarize customer balances and activity.
         supabase
           .from("udhar")
           .select(
-            "amount, cash_amount, online_amount, paid_amount, paid_cash, paid_online, payment_status"
-          )
-          .neq("payment_status", "paid"),
+            "customer_id, date, amount, cash_amount, online_amount, paid_amount, paid_cash, paid_online, payment_status"
+          ),
       ]);
 
     // Handle errors
@@ -53,28 +52,82 @@ export async function GET() {
     if (customerCountResult.error) {
       console.error("Failed to count customers:", customerCountResult.error);
     }
-    if (supplierPendingResult.error) {
-      console.error("Failed to get supplier pending:", supplierPendingResult.error);
+    if (supplierRowsResult.error) {
+      console.error("Failed to summarize supplier transactions:", supplierRowsResult.error);
     }
-    if (customerPendingResult.error) {
-      console.error("Failed to get customer pending:", customerPendingResult.error);
+    if (customerRowsResult.error) {
+      console.error("Failed to summarize customer udhar:", customerRowsResult.error);
     }
 
-    // Calculate supplier pending amount
-    const totalSupplierPending = (supplierPendingResult.data || []).reduce((sum, t) => {
-      const totalAmount = Number(t.amount) || 0;
-      const paidAmount = Number(t.paid_amount) || 0;
-      return sum + Math.max(0, totalAmount - paidAmount);
-    }, 0);
+    const supplierSummaryById = {};
+    const supplierPurchaseStatsByPeriod = Object.fromEntries(
+      ["all", "1month", "3months", "6months", "1year"].map(period => [
+        period,
+        { totalPurchase: 0, totalPaid: 0, transactionCount: 0 },
+      ])
+    );
+    let totalSupplierPending = 0;
 
-    // Calculate customer pending amount
-    const totalCustomerPending = (customerPendingResult.data || []).reduce((sum, u) => {
+    for (const row of supplierRowsResult.data || []) {
+      const supplierId = row.supplier_id;
+      const totalAmount = Number(row.amount) || 0;
+      const paymentsTotal = Array.isArray(row.payments)
+        ? row.payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0)
+        : 0;
+      const paidAmountFromField = Number(row.paid_amount) || 0;
+      const paidAmount = paidAmountFromField > 0 ? paidAmountFromField : paymentsTotal;
+
+      if (supplierId) {
+        const summary = (supplierSummaryById[supplierId] ||= {
+          pendingAmount: 0,
+          lastActivity: null,
+        });
+        if (!summary.lastActivity || String(row.date || "") > summary.lastActivity) {
+          summary.lastActivity = row.date || null;
+        }
+        if (row.payment_status !== "paid") {
+          const pending = Math.max(0, totalAmount - paidAmountFromField);
+          summary.pendingAmount += pending;
+          totalSupplierPending += pending;
+        }
+      } else if (row.payment_status !== "paid") {
+        totalSupplierPending += Math.max(0, totalAmount - paidAmountFromField);
+      }
+
+      const transaction = {
+        date: row.date,
+        amount: totalAmount,
+        paidAmount,
+        payments: row.payments || [],
+      };
+      for (const [period, periodStats] of Object.entries(supplierPurchaseStatsByPeriod)) {
+        if (period !== "all" && !isTransactionInPeriod(transaction, period)) continue;
+        periodStats.totalPurchase += totalAmount;
+        periodStats.totalPaid += paidAmount;
+        periodStats.transactionCount += 1;
+      }
+    }
+
+    const customerSummaryById = {};
+    let totalCustomerPending = 0;
+    for (const u of customerRowsResult.data || []) {
       const totalAmount =
         Number(u.amount) || (Number(u.cash_amount) || 0) + (Number(u.online_amount) || 0);
       const paidAmount =
         Number(u.paid_amount) || (Number(u.paid_cash) || 0) + (Number(u.paid_online) || 0);
-      return sum + Math.max(0, totalAmount - paidAmount);
-    }, 0);
+      const pending = u.payment_status === "paid" ? 0 : Math.max(0, totalAmount - paidAmount);
+      totalCustomerPending += pending;
+
+      if (!u.customer_id) continue;
+      const summary = (customerSummaryById[u.customer_id] ||= {
+        pendingAmount: 0,
+        lastActivity: null,
+      });
+      summary.pendingAmount += pending;
+      if (!summary.lastActivity || String(u.date || "") > summary.lastActivity) {
+        summary.lastActivity = u.date || null;
+      }
+    }
 
     return NextResponse.json(
       {
@@ -84,6 +137,9 @@ export async function GET() {
           customerCount: customerCountResult.count || 0,
           totalSupplierPending,
           totalCustomerPending,
+          supplierSummaryById,
+          customerSummaryById,
+          supplierPurchaseStatsByPeriod,
         },
       },
       {

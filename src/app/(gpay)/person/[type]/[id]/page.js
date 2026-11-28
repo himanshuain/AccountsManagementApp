@@ -2429,7 +2429,7 @@ export default function PersonChatPage() {
                 className={cn(
                   "flex flex-1 items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition-colors",
                   profileTab === "bills"
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-blue-50 text-blue-800 shadow-sm ring-1 ring-inset ring-blue-200/80 dark:bg-blue-400/15 dark:text-blue-200 dark:ring-blue-300/20"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -2442,7 +2442,7 @@ export default function PersonChatPage() {
                 className={cn(
                   "flex flex-1 items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition-colors",
                   profileTab === "payments"
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-blue-50 text-blue-800 shadow-sm ring-1 ring-inset ring-blue-200/80 dark:bg-blue-400/15 dark:text-blue-200 dark:ring-blue-300/20"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -2453,7 +2453,7 @@ export default function PersonChatPage() {
                     className={cn(
                       "rounded-full px-1 py-px text-[9px] font-semibold tabular-nums",
                       profileTab === "payments"
-                        ? "bg-muted text-foreground"
+                        ? "bg-blue-100 text-blue-800 dark:bg-blue-300/15 dark:text-blue-200"
                         : "bg-muted-foreground/15 text-muted-foreground"
                     )}
                   >

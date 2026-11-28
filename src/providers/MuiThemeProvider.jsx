@@ -19,15 +19,26 @@ export function MuiProvider({ children }) {
       palette: {
         mode: isDark ? "dark" : "light",
         primary: {
-          main: isDark ? "#fafafa" : "#18181b",
+          main: isDark ? "#6d9cff" : "#1453df",
+          contrastText: isDark ? "#101a2c" : "#ffffff",
+        },
+        secondary: {
+          main: isDark ? "#263650" : "#e7eef9",
+          contrastText: isDark ? "#e5edfa" : "#263b5b",
+        },
+        success: {
+          main: isDark ? "#45b880" : "#1f8755",
+        },
+        warning: {
+          main: isDark ? "#e8a948" : "#a95a08",
         },
         background: {
-          default: isDark ? "#0f0f10" : "#fafafa",
-          paper: isDark ? "#161618" : "#ffffff",
+          default: isDark ? "#101522" : "#f7f9fc",
+          paper: isDark ? "#171f30" : "#ffffff",
         },
         text: {
-          primary: isDark ? "#fafafa" : "#18181b",
-          secondary: isDark ? "#a1a1aa" : "#71717a",
+          primary: isDark ? "#edf2fb" : "#141c29",
+          secondary: isDark ? "#aab7cc" : "#56657a",
         },
       },
       typography: {

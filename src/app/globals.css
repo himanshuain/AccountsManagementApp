@@ -10,50 +10,50 @@
 @tailwind utilities;
 
 /* ============================================
-   LEDGER THEME — neutral zinc, monochrome CTAs
+   LEDGER THEME — clear blue actions and cool surfaces
    ============================================ */
 
 @layer base {
   :root {
-    --background: 0 0% 99%;
-    --foreground: 240 6% 10%;
+    --background: 210 24% 98%;
+    --foreground: 222 35% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 240 6% 10%;
+    --card-foreground: 222 35% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 6% 10%;
+    --popover-foreground: 222 35% 12%;
 
-    --primary: 240 6% 10%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 221 83% 48%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
+    --secondary: 214 38% 93%;
+    --secondary-foreground: 222 45% 24%;
 
-    --accent: 240 5% 96%;
-    --accent-foreground: 240 6% 10%;
+    --accent: 214 100% 94%;
+    --accent-foreground: 221 72% 32%;
 
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
+    --muted: 210 25% 95%;
+    --muted-foreground: 215 16% 40%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 240 6% 10%;
+    --border: 214 24% 88%;
+    --input: 214 22% 84%;
+    --ring: 221 83% 48%;
 
-    --chart-1: 240 6% 10%;
-    --chart-2: 142 36% 42%;
-    --chart-3: 240 4% 46%;
-    --chart-4: 0 65% 48%;
-    --chart-5: 38 60% 45%;
+    --chart-1: 221 83% 48%;
+    --chart-2: 152 58% 36%;
+    --chart-3: 196 62% 42%;
+    --chart-4: 0 68% 48%;
+    --chart-5: 34 88% 43%;
 
     --radius: 0.5rem;
     --radius-control: 0.75rem;
-    --success: 142 36% 42%;
-    --warning: 38 60% 45%;
+    --success: 152 62% 32%;
+    --warning: 34 90% 38%;
 
-    --theme-glow: 240 6% 10%;
-    --theme-surface: 240 5% 97%;
+    --theme-glow: 221 83% 48%;
+    --theme-surface: 210 35% 97%;
 
     --z-sticky: 20;
     --z-chrome: 30;
@@ -67,43 +67,43 @@
   }
 
   .dark {
-    --background: 240 6% 6%;
-    --foreground: 0 0% 98%;
-    --card: 240 5% 9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 5% 9%;
-    --popover-foreground: 0 0% 98%;
+    --background: 222 24% 8%;
+    --foreground: 216 25% 96%;
+    --card: 222 22% 11%;
+    --card-foreground: 216 25% 96%;
+    --popover: 222 22% 12%;
+    --popover-foreground: 216 25% 96%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 6% 10%;
+    --primary: 218 92% 67%;
+    --primary-foreground: 222 38% 10%;
 
-    --secondary: 240 4% 14%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 220 24% 17%;
+    --secondary-foreground: 216 25% 92%;
 
-    --accent: 240 4% 14%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 220 34% 20%;
+    --accent-foreground: 215 100% 83%;
 
-    --muted: 240 4% 14%;
-    --muted-foreground: 240 5% 65%;
+    --muted: 222 20% 16%;
+    --muted-foreground: 218 14% 69%;
 
     --destructive: 0 63% 51%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 240 5% 84%;
+    --border: 220 18% 22%;
+    --input: 220 18% 25%;
+    --ring: 218 92% 67%;
 
-    --chart-1: 0 0% 98%;
-    --chart-2: 142 36% 48%;
-    --chart-3: 240 5% 65%;
-    --chart-4: 0 65% 52%;
-    --chart-5: 38 60% 50%;
+    --chart-1: 218 92% 67%;
+    --chart-2: 151 58% 55%;
+    --chart-3: 190 78% 62%;
+    --chart-4: 0 72% 62%;
+    --chart-5: 38 88% 62%;
 
-    --success: 142 36% 48%;
-    --warning: 38 60% 50%;
+    --success: 151 58% 55%;
+    --warning: 38 88% 62%;
 
-    --theme-glow: 0 0% 98%;
-    --theme-surface: 240 5% 8%;
+    --theme-glow: 218 92% 67%;
+    --theme-surface: 222 22% 10%;
   }
 }
 
@@ -170,11 +170,19 @@
   }
 
   .text-caption {
-    @apply text-xs leading-snug text-muted-foreground;
+    @apply text-[13px] leading-snug text-muted-foreground;
   }
 
   .text-label {
-    @apply text-[11px] font-medium uppercase tracking-wide text-muted-foreground;
+    @apply text-xs font-semibold tracking-normal text-muted-foreground;
+  }
+
+  .dark .text-caption {
+    @apply text-xs;
+  }
+
+  .dark .text-label {
+    @apply text-[11px] font-medium uppercase tracking-wide;
   }
 
   .font-mono,

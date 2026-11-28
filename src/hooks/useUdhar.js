@@ -16,7 +16,7 @@ const STATS_KEY = ["stats"];
  * @param {Object} options - Hook options
  * @param {boolean} options.fetchAll - If true, fetches all data without pagination (for home page)
  */
-export function useUdhar({ fetchAll = false } = {}) {
+export function useUdhar({ fetchAll = false, enabled = true } = {}) {
   const queryClient = useQueryClient();
 
   const queryKey = fetchAll ? [...UDHAR_KEY, { fetchAll }] : UDHAR_KEY;
@@ -32,7 +32,7 @@ export function useUdhar({ fetchAll = false } = {}) {
       const result = await response.json();
       return result.data || [];
     },
-    enabled: fetchAll,
+    enabled: enabled && fetchAll,
     staleTime: CACHE_SETTINGS.STALE_TIME,
     retry: CACHE_SETTINGS.RETRY_COUNT,
     refetchOnWindowFocus: true,
@@ -60,7 +60,7 @@ export function useUdhar({ fetchAll = false } = {}) {
       return undefined;
     },
     initialPageParam: 1,
-    enabled: !fetchAll,
+    enabled: enabled && !fetchAll,
     staleTime: CACHE_SETTINGS.STALE_TIME,
     retry: CACHE_SETTINGS.RETRY_COUNT,
     refetchOnWindowFocus: true,

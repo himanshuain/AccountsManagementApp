@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const INCOME_KEY = ["income"];
 
-export function useIncome() {
+export function useIncome({ enabled = true } = {}) {
   const queryClient = useQueryClient();
 
   // Fetch income directly from cloud API
@@ -26,6 +26,7 @@ export function useIncome() {
     },
     staleTime: 1000 * 60 * 2,
     retry: 2,
+    enabled,
   });
 
   // Add income mutation with optimistic update

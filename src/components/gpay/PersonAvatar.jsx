@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { resolveImageUrl } from "@/lib/image-url";
+import { getImageUrls } from "@/lib/image-url";
 import { getListingThumbGradientStyle } from "@/lib/listingThumbColor";
 
 // Get initials from name
@@ -30,7 +30,10 @@ export function PersonAvatar({
 }) {
   const placeholderStyle = useMemo(() => getListingThumbGradientStyle(name), [name]);
   const initials = useMemo(() => getInitials(name), [name]);
-  const imageUrl = image ? resolveImageUrl(image) : null;
+  const imageUrl = useMemo(
+    () => (image ? getImageUrls(image, { width: 256, height: 256, quality: 70 }).src : null),
+    [image]
+  );
 
   const sizeClasses = {
     xs: "h-8 w-8 text-xs",
@@ -75,7 +78,7 @@ export function PersonAvatar({
             src={imageUrl}
             alt={name || "Avatar"}
             className="h-full w-full object-cover"
-            loading="eager"
+            loading="lazy"
             decoding="async"
           />
         ) : (

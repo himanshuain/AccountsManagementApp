@@ -17,7 +17,7 @@ const STATS_KEY = ["stats"];
  * @param {Object} options - Hook options
  * @param {boolean} options.fetchAll - If true, fetches all data without pagination (for home page)
  */
-export function useTransactions(supplierId = null, { fetchAll = false } = {}) {
+export function useTransactions(supplierId = null, { fetchAll = false, enabled = true } = {}) {
   const queryClient = useQueryClient();
 
   const baseQueryKey = supplierId ? [...TRANSACTIONS_KEY, { supplierId }] : TRANSACTIONS_KEY;
@@ -38,7 +38,7 @@ export function useTransactions(supplierId = null, { fetchAll = false } = {}) {
       const result = await response.json();
       return result.data || [];
     },
-    enabled: fetchAll,
+    enabled: enabled && fetchAll,
     staleTime: CACHE_SETTINGS.STALE_TIME,
     retry: CACHE_SETTINGS.RETRY_COUNT,
     refetchOnWindowFocus: true,
@@ -70,7 +70,7 @@ export function useTransactions(supplierId = null, { fetchAll = false } = {}) {
       return undefined;
     },
     initialPageParam: 1,
-    enabled: !fetchAll,
+    enabled: enabled && !fetchAll,
     staleTime: CACHE_SETTINGS.STALE_TIME,
     retry: CACHE_SETTINGS.RETRY_COUNT,
     refetchOnWindowFocus: true,
