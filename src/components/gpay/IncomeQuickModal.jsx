@@ -104,7 +104,7 @@ export function IncomeQuickModal({
             type="button"
             onClick={() => setMode("quick")}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium transition-all",
+              "flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium transition-[background-color,color,box-shadow]",
               mode === "quick"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -117,7 +117,7 @@ export function IncomeQuickModal({
             type="button"
             onClick={() => setMode("bulk")}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium transition-all",
+              "flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium transition-[background-color,color,box-shadow]",
               mode === "bulk"
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"

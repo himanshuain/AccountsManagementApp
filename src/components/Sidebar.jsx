@@ -236,14 +236,19 @@ export function Sidebar() {
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
                   className={cn(
-                    "h-full rounded-full transition-all",
+                    "h-full w-full origin-left rounded-full transition-transform",
                     storageInfo.usedPercentage > 80
                       ? "bg-destructive"
                       : storageInfo.usedPercentage > 50
                         ? "bg-amber-500"
                         : "bg-green-500"
                   )}
-                  style={{ width: `${Math.min(storageInfo.usedPercentage, 100)}%` }}
+                  style={{
+                    transform: `scaleX(${Math.min(
+                      Math.max(storageInfo.usedPercentage, 0),
+                      100
+                    ) / 100})`,
+                  }}
                 />
               </div>
               <div className="space-y-0.5">

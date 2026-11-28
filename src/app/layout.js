@@ -6,6 +6,7 @@ import { QueryProvider } from "@/providers/QueryProvider";
 import { MuiProvider } from "@/providers/MuiThemeProvider";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { GlobalLoadingBar } from "@/components/GlobalLoadingBar";
+import { MotionConfig } from "motion/react";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -30,7 +31,6 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
     { media: "(prefers-color-scheme: dark)", color: "#0f0f10" },
@@ -44,21 +44,23 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} font-body antialiased`}
       >
-        <QueryProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem={false}
-            disableTransitionOnChange={false}
-          >
-            <MuiProvider>
-              <ServiceWorkerRegistration />
-              <GlobalLoadingBar />
-              {children}
-              <Toaster position="bottom-center" />
-            </MuiProvider>
-          </ThemeProvider>
-        </QueryProvider>
+        <MotionConfig reducedMotion="user">
+          <QueryProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem={false}
+              disableTransitionOnChange={false}
+            >
+              <MuiProvider>
+                <ServiceWorkerRegistration />
+                <GlobalLoadingBar />
+                {children}
+                <Toaster position="bottom-center" />
+              </MuiProvider>
+            </ThemeProvider>
+          </QueryProvider>
+        </MotionConfig>
       </body>
     </html>
   );

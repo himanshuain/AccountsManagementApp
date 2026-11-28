@@ -366,7 +366,7 @@ export default function CustomerChatPage({ params }) {
 
   if (customerLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <p className="text-muted-foreground">Loading customer...</p>
       </div>
     );
@@ -374,7 +374,7 @@ export default function CustomerChatPage({ params }) {
 
   if (customerError) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <p className="text-muted-foreground">Failed to load customer.</p>
       </div>
     );
@@ -382,14 +382,14 @@ export default function CustomerChatPage({ params }) {
 
   if (customerNotFound || !customer) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <p className="text-muted-foreground">Customer not found</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex h-screen w-full max-w-4xl flex-col bg-background">
+    <div className="mx-auto flex h-dvh w-full max-w-4xl flex-col bg-background">
       {/* Header */}
       <ChatHeader
         name={customer.name}
@@ -525,7 +525,7 @@ export default function CustomerChatPage({ params }) {
       <DragCloseDrawer
         open={collectSheetOpen}
         onOpenChange={setCollectSheetOpen}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         <DrawerHeader className="pb-4">
           <DrawerTitle>Collect Payment</DrawerTitle>
@@ -600,7 +600,7 @@ export default function CustomerChatPage({ params }) {
           if (!val && galleryOpen) return;
           setBillDrawerOpen(val);
         }}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         {selectedBillItem && selectedBillType === "udhar" && (() => {
           const udhar = selectedBillItem;

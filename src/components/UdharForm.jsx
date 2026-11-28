@@ -42,6 +42,8 @@ export function UdharForm({
   defaultCustomerName = null,
   autoOpenCustomerDropdown = false,
   title = "Add Udhar",
+  drawerClassName,
+  overlayClassName,
 }) {
   const isOnline = useOnlineStatus();
   const sessionUploadKeysRef = useRef(new Set());
@@ -270,6 +272,8 @@ export function UdharForm({
         }}
         beforeClose={handleBeforeClose}
         height="h-[92dvh]"
+        className={drawerClassName}
+        overlayClassName={overlayClassName}
       >
         <FormDrawerHeader
           title={formTitle}
@@ -283,8 +287,15 @@ export function UdharForm({
           canSubmit={canSubmit}
         />
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4 px-4 py-4 pb-8">
-          {!isOnline && <OfflineBanner />}
+        <form
+          onSubmit={handleSubmit(handleFormSubmit)}
+          className="grid grid-cols-1 items-start gap-4 px-4 py-4 pb-8 md:grid-cols-2"
+        >
+          {!isOnline && (
+            <div className="md:col-span-2">
+              <OfflineBanner />
+            </div>
+          )}
 
           <div className="space-y-2">
             <p className="px-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -442,9 +453,11 @@ export function UdharForm({
             />
           </FormSection>
 
-          <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
-            {submitLabel}
-          </FormSubmitButton>
+          <div className="md:col-span-2">
+            <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
+              {submitLabel}
+            </FormSubmitButton>
+          </div>
         </form>
       </DragCloseDrawer>
 

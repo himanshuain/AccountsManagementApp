@@ -186,7 +186,7 @@ export function FormDatePicker({
           align="start"
           side="bottom"
           sideOffset={6}
-          className="w-[min(calc(100vw-2rem),320px)] rounded-2xl border border-border/60 p-3 shadow-lg"
+          className="w-[min(calc(100vw_-_2rem),_320px)] rounded-2xl border border-border/60 p-3 shadow-lg"
         >
           <CalendarPanel
             value={value}

@@ -66,7 +66,7 @@ import { LumpsumPaymentDrawer, EditLumpsumPaymentDrawer } from "@/components/gpa
 import { ChatInputBar } from "@/components/gpay/ChatInputBar";
 import { resolveImageUrl, getImageUrls, isDataUrl } from "@/lib/image-url";
 import { exportSupplierTransactionsPDF } from "@/lib/export";
-import { cn } from "@/lib/utils";
+import { cn, getPreferredScrollBehavior } from "@/lib/utils";
 import { getLocalDate, formatDateWithRelative, parseFlexibleDate } from "@/lib/date-utils";
 import {
   groupPaymentLedgerEntries,
@@ -82,7 +82,7 @@ import { findStaleLumpsumPatches } from "@/lib/lumpsum-reconcile";
 import { computePaymentStatus } from "@/lib/computePaymentStatus";
 import { DateWithRelative } from "@/components/gpay/DateWithRelative";
 import { Separator } from "@/components/ui/separator";
-import { PaymentFormModal, EditPaymentModal, BillsGalleryModal } from "@/components/person";
+import { PaymentFormModal, EditPaymentModal } from "@/components/person";
 import { UnavailableImageText } from "@/components/UnavailableImageText";
 
 function LoadingImg({
@@ -148,7 +148,7 @@ function ReceiptThumb({ src, alt, onClick }) {
   return (
     <div
       onClick={onClick}
-      className="relative h-12 w-12 cursor-pointer overflow-hidden rounded-[10px] border border-black/[0.12] bg-muted transition-opacity hover:opacity-80 dark:border-white/[0.12]"
+      className="relative h-12 w-12 cursor-pointer overflow-hidden rounded-xl border border-border bg-muted transition-opacity hover:opacity-80"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -187,7 +187,7 @@ function TransactionDetailModal({
     const timer = setTimeout(() => {
       const el = paymentRefs.current[focusPaymentId];
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.scrollIntoView({ behavior: getPreferredScrollBehavior(), block: "center" });
         setHighlightedPaymentId(focusPaymentId);
         setTimeout(() => setHighlightedPaymentId(null), 3000);
       }
@@ -230,22 +230,23 @@ function TransactionDetailModal({
     <DragCloseDrawer
       open={!!txn}
       onOpenChange={v => !v && onClose()}
-      height="h-[92vh]"
+      height="h-[92dvh]"
+      className="md:w-[min(96vw,88rem)]"
+      contentClassName="md:overflow-hidden md:p-0"
       footer={
-        <div className="space-y-2 px-4 pt-3">
+        <div className="grid grid-cols-2 gap-2 px-4 pt-3 md:grid-cols-3 md:px-6 md:py-3">
           {!isPaid && (
             <button
               onClick={() => onRecordPayment(txn)}
-              className="btn-hero flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
+              className="btn-hero col-span-2 flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold md:col-span-1"
             >
               <CreditCard className="h-4 w-4" />
               Record Payment
             </button>
           )}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="col-span-2 grid grid-cols-2 gap-2 md:col-span-2">
             <button
               onClick={() => {
-                onClose();
                 onEdit(txn);
               }}
               className="flex items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
@@ -267,19 +268,21 @@ function TransactionDetailModal({
         </div>
       }
     >
+      <div className="md:grid md:h-full md:min-h-0 md:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] md:overflow-hidden">
+        <div className="md:flex md:min-h-0 md:items-center md:justify-center md:p-5">
       {/* Image Carousel or Amount Hero */}
       {hasImages ? (
         <SwipeCarousel
           images={resolvedImages}
           onImageClick={(img, idx) => onViewImages(images, idx)}
-          className="mx-4 mb-4"
+          className="mx-4 mb-4 md:mx-0 md:mb-0 md:w-full"
           aspectRatio="aspect-[4/3]"
           showGradientEdges={false}
           autoPlay={false}
           unavailableLabel={isSupplier ? "Bill photo" : "Photo"}
         />
       ) : (
-        <div className="mx-4 mb-4 flex aspect-[16/10] w-auto flex-col items-center justify-center gap-3 rounded-2xl bg-muted/50">
+        <div className="mx-4 mb-4 flex aspect-[16/10] w-auto flex-col items-center justify-center gap-3 rounded-2xl bg-muted/50 md:mx-0 md:w-full">
           <div className="rounded-full border border-border bg-muted/60 p-5">
             <Receipt
               className={cn(
@@ -298,6 +301,8 @@ function TransactionDetailModal({
         </div>
       )}
 
+        </div>
+        <div className="md:min-h-0 md:overflow-y-auto md:overscroll-contain md:py-4">
       {/* Amount card */}
       <div className="px-4">
         <div
@@ -440,7 +445,7 @@ function TransactionDetailModal({
                           else delete paymentRefs.current[refKey];
                         }}
                         className={cn(
-                          "group flex items-start gap-3 rounded-xl bg-muted/50 p-3 transition-all duration-500",
+                          "group flex items-start gap-3 rounded-xl bg-muted/50 p-3 transition-shadow duration-300",
                           highlightedPaymentId === (payment.id || `idx-${idx}`) &&
                             "ring-2 ring-primary ring-offset-2 ring-offset-background"
                         )}
@@ -572,6 +577,8 @@ function TransactionDetailModal({
               )}
             </div>
           )}
+        </div>
+      </div>
         </div>
       </div>
     </DragCloseDrawer>
@@ -782,7 +789,7 @@ function LumpsumChildRow({ entry, onGoToBill }) {
     <div className="flex items-center gap-2 rounded-xl bg-muted/40 p-1">
       <div
         className={cn(
-          "relative min-w-0 flex-1 overflow-hidden rounded-[10px] px-2.5 py-2",
+          "relative min-w-0 flex-1 overflow-hidden rounded-xl px-2.5 py-2",
           billCleared && "bg-emerald-500/12 dark:bg-emerald-500/15"
         )}
       >
@@ -826,7 +833,7 @@ function PaymentLedgerEntryCard({ entry, onGoToBill }) {
   const hasMeta = payment.isReturn || displayNote || lumpsum;
 
   return (
-    <div className="flex w-full items-start gap-3 rounded-2xl border border-black/[0.1] bg-card p-3.5 shadow-sm dark:border-white/[0.1] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+    <div className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
       <div
         className={cn(
           "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
@@ -996,7 +1003,7 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
         "relative rounded-2xl border shadow-sm transition-colors",
         expanded
           ? "border-rose-500/20 bg-muted/40 ring-1 ring-rose-500/10 dark:border-rose-400/15 dark:bg-muted/30 dark:ring-rose-400/10"
-          : "border-black/[0.1] bg-card dark:border-white/[0.1] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]"
+          : "border-border bg-card dark:shadow-none dark:ring-1 dark:ring-white/[0.06]"
       )}
     >
       <button
@@ -1217,7 +1224,7 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
     <div
       ref={ref}
       className={cn(
-        "w-full transition-all duration-500",
+        "w-full transition-shadow duration-300",
         isHighlighted && "rounded-2xl ring-2 ring-primary/60 ring-offset-2 ring-offset-background"
       )}
     >
@@ -1230,7 +1237,7 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                 e.stopPropagation();
                 onViewImages(images, 0);
               }}
-              className="relative block h-full w-full overflow-hidden rounded-[10px] border border-black/[0.12] bg-muted/50 text-left outline-none transition-opacity hover:opacity-95 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring dark:border-white/[0.12]"
+              className="relative block h-full w-full overflow-hidden rounded-xl border border-border bg-muted/50 text-left outline-none transition-opacity hover:opacity-95 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring"
             >
               <LoadingImg
                 src={thumbSrc}
@@ -1424,7 +1431,6 @@ export default function PersonChatPage() {
     viewerIndex,
     paymentFormOpen,
     paymentTransaction,
-    billsGalleryOpen,
     profileImageViewerOpen,
     editingPayment,
     editingPaymentTxn,
@@ -1694,7 +1700,10 @@ export default function PersonChatPage() {
       setSearchQuery("");
       dispatch({ type: "CLOSE_TXN_DETAIL" });
       setTimeout(() => {
-        txnRefs.current[txnId]?.scrollIntoView({ behavior: "smooth", block: "center" });
+        txnRefs.current[txnId]?.scrollIntoView({
+          behavior: getPreferredScrollBehavior(),
+          block: "center",
+        });
         setHighlightedTxn(txnId);
         setTimeout(() => setHighlightedTxn(null), 3000);
       }, 150);
@@ -1733,7 +1742,10 @@ export default function PersonChatPage() {
 
       // Scroll to the highlighted transaction
       setTimeout(() => {
-        txnRefs.current[highlightTxnId]?.scrollIntoView({ behavior: "smooth", block: "center" });
+        txnRefs.current[highlightTxnId]?.scrollIntoView({
+          behavior: getPreferredScrollBehavior(),
+          block: "center",
+        });
         setHighlightedTxn(highlightTxnId);
 
         // Clear the URL param to prevent re-triggering on refresh
@@ -1857,32 +1869,28 @@ export default function PersonChatPage() {
   // Track if we just added a transaction
   const justAddedRef = useRef(false);
 
-  // Scroll to bottom helper - more reliable version
-  const scrollToNewTransaction = useCallback(() => {
-    justAddedRef.current = true;
-    const doScroll = () => {
+  // Scroll once after the list reflects an added udhar. Avoid overlapping
+  // fallback timers, which could make the list jump.
+  useEffect(() => {
+    if (!justAddedRef.current || personTransactions.length === 0) return;
+    justAddedRef.current = false;
+
+    const frame = requestAnimationFrame(() => {
       if (!scrollRef.current) return;
       const top = billsSortOrder === "newest" ? 0 : scrollRef.current.scrollHeight;
-      scrollRef.current.scrollTo({ top, behavior: "smooth" });
-    };
-    setTimeout(doScroll, 100);
-    setTimeout(doScroll, 500);
+      scrollRef.current.scrollTo({ top, behavior: getPreferredScrollBehavior() });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [personTransactions.length, billsSortOrder]);
+
+  const scrollToNewTransaction = useCallback(() => {
     requestAnimationFrame(() => {
-      requestAnimationFrame(doScroll);
+      if (!scrollRef.current) return;
+      const top = billsSortOrder === "newest" ? 0 : scrollRef.current.scrollHeight;
+      scrollRef.current.scrollTo({ top, behavior: getPreferredScrollBehavior() });
     });
   }, [billsSortOrder]);
-
-  // Scroll to bottom when new transactions are added
-  useEffect(() => {
-    if (justAddedRef.current && personTransactions.length > 0) {
-      justAddedRef.current = false;
-      setTimeout(() => {
-        if (!scrollRef.current) return;
-        const top = billsSortOrder === "newest" ? 0 : scrollRef.current.scrollHeight;
-        scrollRef.current.scrollTo({ top, behavior: "smooth" });
-      }, 300);
-    }
-  }, [personTransactions.length, billsSortOrder]);
 
   // Handle add transaction
   const handleAddTransaction = async data => {
@@ -1892,18 +1900,20 @@ export default function PersonChatPage() {
       dispatch({ type: "SET_TRANSACTION_FORM_OPEN", payload: { open: false } });
       scrollToNewTransaction();
     } else {
+      justAddedRef.current = false;
       toast.error(result.error || "Failed to add");
     }
   };
 
   // Handle add udhar
   const handleAddUdhar = async data => {
+    justAddedRef.current = true;
     const result = await addUdhar({ ...data, customerId: id });
     if (result.success) {
       toast.success("Udhar added");
       dispatch({ type: "SET_UDHAR_FORM_OPEN", payload: { open: false } });
-      scrollToNewTransaction();
     } else {
+      justAddedRef.current = false;
       toast.error(result.error || "Failed to add");
     }
   };
@@ -2256,7 +2266,7 @@ export default function PersonChatPage() {
       {/* Header */}
       <header
         ref={headerRef}
-        className="header-glass fixed top-0 left-0 right-0 z-30 border-b border-black/[0.1] dark:border-white/[0.1]"
+        className="header-glass fixed top-0 left-0 right-0 z-chrome border-b border-border"
       >
         {/* Top row */}
         <div className="flex items-center justify-between px-4 py-3">
@@ -2315,10 +2325,10 @@ export default function PersonChatPage() {
               {showMenu && (
                 <>
                   <div
-                    className="fixed inset-0 z-40"
+                    className="fixed inset-0 z-drawer"
                     onClick={() => dispatch({ type: "SET_SHOW_MENU", payload: false })}
                   />
-                  <div className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
+                  <div className="absolute right-0 top-full z-popover mt-1 w-48 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
                     <button
                       onClick={() => {
                         dispatch({ type: "SET_SHOW_MENU", payload: false });
@@ -2489,8 +2499,10 @@ export default function PersonChatPage() {
                       {totals.paid > 0 && (
                         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full rounded-full bg-emerald-600 transition-all duration-500 dark:bg-emerald-500"
-                            style={{ width: `${Math.min(totals.progress, 100)}%` }}
+                            className="h-full w-full origin-left rounded-full bg-emerald-600 transition-transform duration-500 dark:bg-emerald-500"
+                            style={{
+                              transform: `scaleX(${Math.min(Math.max(totals.progress, 0), 100) / 100})`,
+                            }}
                           />
                         </div>
                       )}
@@ -2534,7 +2546,7 @@ export default function PersonChatPage() {
       {/* Bills list or payment ledger */}
       <div
         ref={bindProfileScrollRef}
-        className="min-h-0 flex-1 space-y-8 overflow-y-auto overflow-x-hidden px-4"
+        className="min-h-0 flex-1 space-y-8 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4"
       >
         {isSupplier && profileTab === "payments" ? (
           searchQuery && filteredPaymentCount === 0 ? (
@@ -2633,7 +2645,7 @@ export default function PersonChatPage() {
       </div>
 
       {/* Chat Input Bar */}
-      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-20 will-change-transform">
+      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-sticky will-change-transform">
         <ChatInputBar
           className="!static w-full"
           placeholder="Enter amount..."
@@ -2677,15 +2689,6 @@ export default function PersonChatPage() {
               Pay
             </button>
           )}
-
-          {/* Bills Gallery Button */}
-          <button
-            onClick={() => dispatch({ type: "SET_BILLS_GALLERY_OPEN", payload: true })}
-            className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
-          >
-            <Images className="h-3 w-3" />
-            Bills
-          </button>
 
           {/* PDF Export Button - Only for suppliers */}
           {isSupplier && personTransactions.length > 0 && (
@@ -2778,26 +2781,14 @@ export default function PersonChatPage() {
         isSubmitting={isSubmittingLumpsumEdit}
       />
 
-      {/* Bills Gallery Drawer */}
-      <BillsGalleryModal
-        open={billsGalleryOpen}
-        onOpenChange={open => dispatch({ type: "SET_BILLS_GALLERY_OPEN", payload: open })}
-        transactions={personTransactions}
-        onViewImages={handleViewImages}
-        onGoToBill={txnId => {
-          dispatch({ type: "SET_BILLS_GALLERY_OPEN", payload: false });
-          scrollToTransaction(txnId);
-        }}
-      />
-
       {/* Profile Sheet */}
       {showProfile && (
         <div
-          className="fixed inset-0 z-50 bg-black/60"
+          className="fixed inset-0 z-dialog bg-black/60"
           onClick={() => dispatch({ type: "SET_SHOW_PROFILE", payload: false })}
         >
           <div
-            className="animate-slide-up absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl bg-card"
+            className="animate-slide-up absolute bottom-0 left-0 right-0 max-h-[80dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl bg-card"
             onClick={e => e.stopPropagation()}
           >
             {/* Handle */}
@@ -2929,6 +2920,8 @@ export default function PersonChatPage() {
             initialData={editingTransaction || draftInitialData}
             quickCaptureData={quickCaptureData}
             title="Add Transaction"
+            drawerClassName="md:w-[min(96vw,64rem)]"
+            overlayClassName={selectedTransaction ? "bg-black/20" : undefined}
           />
         </>
       ) : (
@@ -2961,6 +2954,8 @@ export default function PersonChatPage() {
             initialData={editingTransaction || draftInitialData}
             quickCaptureData={quickCaptureData}
             title="Add Udhar"
+            drawerClassName="md:w-[min(96vw,64rem)]"
+            overlayClassName={selectedTransaction ? "bg-black/20" : undefined}
           />
         </>
       )}

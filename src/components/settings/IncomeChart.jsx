@@ -50,8 +50,8 @@ export function IncomeChart({
         </button>
         {showMenu && (
           <>
-            <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
-            <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border bg-card p-3 shadow-lg">
+            <div className="fixed inset-0 z-drawer" onClick={() => setShowMenu(false)} />
+            <div className="absolute right-0 top-full z-popover mt-1 w-56 rounded-xl border bg-card p-3 shadow-lg">
               <div className="mb-3 flex items-center gap-2">
                 <Percent className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">Profit Margin</span>

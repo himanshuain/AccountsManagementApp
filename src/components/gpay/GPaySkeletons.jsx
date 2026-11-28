@@ -57,7 +57,7 @@ export function SectionHeaderSkeleton({ className, withCount = true }) {
 export function HomePageSkeleton({ className }) {
   return (
     <div className={cn("min-h-dvh bg-background lg:mx-auto lg:max-w-6xl xl:max-w-7xl", className)}>
-      <div className="header-glass sticky top-0 z-20 border-b border-border px-4 py-3">
+      <div className="header-glass sticky top-0 z-sticky border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <Sk className="h-12 min-w-0 flex-1 rounded-xl" />
           <Sk className="h-12 w-12 shrink-0 rounded-xl" />
@@ -91,7 +91,7 @@ function TransactionBubbleSkeleton({ withThumb = true }) {
   return (
     <div className="flex w-full justify-end">
       <div className="flex w-full max-w-md items-start gap-3.5">
-        {withThumb && <Sk className="h-[104px] w-[84px] shrink-0 rounded-[10px]" />}
+        {withThumb && <Sk className="h-[104px] w-[84px] shrink-0 rounded-xl" />}
         <div className="min-w-0 flex-1 space-y-2.5 rounded-2xl border border-border/50 bg-card p-3.5 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <Sk className="h-4 w-16 rounded-md" />
@@ -109,7 +109,7 @@ function TransactionBubbleSkeleton({ withThumb = true }) {
 export function PersonProfileSkeleton({ className, isSupplier = true }) {
   return (
     <div className={cn("flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background", className)}>
-      <header className="header-glass shrink-0 border-b border-black/[0.1] dark:border-white/[0.1]">
+      <header className="header-glass shrink-0 border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <Sk className="h-9 w-9 shrink-0 rounded-full" />
@@ -165,7 +165,7 @@ export function PersonProfileSkeleton({ className, isSupplier = true }) {
         <TransactionBubbleSkeleton withThumb />
       </div>
 
-      <div className="header-glass shrink-0 border-t border-black/[0.1] p-3 pb-safe dark:border-white/[0.1]">
+      <div className="header-glass shrink-0 border-t border-border p-3 pb-safe">
         <Sk className="h-11 w-full rounded-2xl" />
       </div>
     </div>
@@ -175,7 +175,7 @@ export function PersonProfileSkeleton({ className, isSupplier = true }) {
 export function SettingsPageSkeleton({ className }) {
   return (
     <div className={cn("min-h-dvh bg-background", className)}>
-      <div className="header-glass sticky top-0 z-20 border-b border-border px-4 py-3">
+      <div className="header-glass sticky top-0 z-sticky border-b border-border px-4 py-3">
         <div className="flex items-center gap-3">
           <Sk className="h-10 w-10 shrink-0 rounded-full" />
           <Sk className="h-6 w-24 rounded-md" />

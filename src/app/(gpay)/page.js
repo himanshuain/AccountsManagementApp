@@ -71,7 +71,7 @@ function FilterChip({ active, onClick, children, icon: Icon }) {
     <button
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-all",
+        "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-[background-color,color]",
         active
           ? "bg-primary text-primary-foreground"
           : "bg-muted text-muted-foreground hover:bg-accent"
@@ -477,7 +477,7 @@ export default function GPayHomePage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[25] bg-black/30"
+            className="fixed inset-0 z-drawer bg-black/30"
             aria-label="Close suggestions"
             onClick={closeSearchPicker}
           />
@@ -485,7 +485,7 @@ export default function GPayHomePage() {
       </AnimatePresence>
 
       {/* Search Bar */}
-      <div className="header-glass sticky top-0 z-30 overflow-visible border-b border-border px-4 py-3">
+      <div className="header-glass sticky top-0 z-chrome overflow-visible border-b border-border px-4 py-3">
         <div className="relative">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
@@ -555,7 +555,7 @@ export default function GPayHomePage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.995 }}
                 transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-                className="search-suggestions-panel absolute left-0 right-0 top-full z-50 mt-2 w-full origin-top divide-y divide-black/[0.06] dark:divide-white/[0.06]"
+                className="search-suggestions-panel absolute left-0 right-0 top-full z-popover mt-2 w-full origin-top divide-y divide-black/[0.06] dark:divide-white/[0.06]"
               >
                 {searchSuggestions.map(person => (
                   <button
@@ -678,11 +678,10 @@ export default function GPayHomePage() {
         <AnimatePresence initial={false}>
           {supplierSpendingExpanded && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2 }}
-              className="overflow-hidden"
             >
               <div className="surface-panel p-4">
                 <p className="mb-3 text-[10px] text-muted-foreground">
@@ -811,11 +810,10 @@ export default function GPayHomePage() {
         <AnimatePresence>
           {suppliersExpanded && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2 }}
-              className="overflow-hidden"
             >
               {isLoading ? (
                 <PersonListCardSkeleton rows={4} />
@@ -877,11 +875,10 @@ export default function GPayHomePage() {
         <AnimatePresence>
           {customersExpanded && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2 }}
-              className="overflow-hidden"
             >
               {isLoading ? (
                 <PersonListCardSkeleton rows={4} />
@@ -933,7 +930,7 @@ export default function GPayHomePage() {
       <AnimatePresence>
         {addMenuOpen && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60"
+            className="fixed inset-0 z-dialog flex items-end justify-center bg-black/60"
             onClick={() => setAddMenuOpen(false)}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-dvh flex-col bg-background">
       {/* Header skeleton */}
       <div className="flex items-center gap-2 border-b px-2 py-2">
         <div className="skeleton-shimmer h-10 w-10 rounded-full" />

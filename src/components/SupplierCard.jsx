@@ -22,7 +22,7 @@ export function SupplierCard({ supplier, transactionCount = 0 }) {
 
   return (
     <Link href={`/suppliers/${supplier.id}`}>
-      <Card className="card-lift hw-accelerate group cursor-pointer transition-all hover:border-primary/50 hover:shadow-md">
+      <Card className="card-lift hw-accelerate group cursor-pointer transition-[transform,border-color,box-shadow] hover:border-primary/50 hover:shadow-md">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             {/* Avatar */}

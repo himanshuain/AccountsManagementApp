@@ -48,11 +48,22 @@
     --chart-5: 38 60% 45%;
 
     --radius: 0.5rem;
+    --radius-control: 0.75rem;
     --success: 142 36% 42%;
     --warning: 38 60% 45%;
 
     --theme-glow: 240 6% 10%;
     --theme-surface: 240 5% 97%;
+
+    --z-sticky: 20;
+    --z-chrome: 30;
+    --z-drawer: 40;
+    --z-dialog: 50;
+    --z-popover: 60;
+    --z-toast: 70;
+    --z-progress: 80;
+    --z-blocker: 110;
+    --z-lightbox: 100;
   }
 
   .dark {
@@ -125,11 +136,12 @@
     scroll-behavior: smooth;
   }
 
-  /* Disable active:scale effects on touch-only devices to prevent
-     highlight flashes while scrolling. Mouse/trackpad devices keep them. */
+  /* Suppress only pressed scale feedback on touch to prevent scroll flashes.
+     Preserve other transforms such as rotation and centering. */
   @media (hover: none) {
-    [class*="active\:scale"] {
-      transform: none !important;
+    [class*="active\:scale"]:active {
+      --tw-scale-x: 1 !important;
+      --tw-scale-y: 1 !important;
     }
   }
 
@@ -411,7 +423,7 @@
 
 /* Cards with Theme - Translucent to show hero background */
 .theme-card {
-  @apply rounded-xl backdrop-blur-md transition-all duration-300;
+  @apply rounded-xl backdrop-blur-md transition-[transform,border-color,box-shadow] duration-200;
   background: hsl(var(--card) / 0.9);
   border: 1px solid hsl(var(--border));
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
@@ -438,7 +450,7 @@
 
 /* Primary Button - Theme Aware */
 .btn-hero {
-  @apply rounded-xl px-6 py-3 font-semibold transition-all duration-200;
+  @apply rounded-xl px-6 py-3 font-semibold transition-[opacity,box-shadow,transform] duration-200;
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
@@ -463,11 +475,14 @@
 
 /* Floating Action Button */
 .fab-hero {
-  @apply fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full shadow-lg;
+  @apply fixed right-4 z-sticky flex h-14 w-14 items-center justify-center rounded-full shadow-lg;
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
-  transition: all 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .fab-hero:hover {
@@ -505,7 +520,7 @@
 }
 
 .progress-hero-fill {
-  @apply h-full rounded-full transition-all duration-500;
+  @apply h-full w-full origin-left rounded-full transition-transform duration-500;
   background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
 }
 
@@ -515,7 +530,7 @@
 
 /* Input Fields */
 .input-hero {
-  @apply h-12 w-full rounded-xl border-0 px-4 outline-none backdrop-blur-md transition-all duration-200;
+  @apply h-12 w-full rounded-xl border-0 px-4 outline-none backdrop-blur-md transition-[background-color,box-shadow] duration-200;
   background: hsl(var(--muted) / 0.9);
   color: hsl(var(--foreground));
 }
@@ -534,7 +549,7 @@
 
 /* Search suggestions — opaque card, crisp edges, lifted shadow (no backdrop blur) */
 .search-suggestions-panel {
-  @apply max-h-[min(55dvh,18.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-black/[0.1] bg-card overscroll-contain;
+  @apply max-h-[min(55dvh,18.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-border bg-card overscroll-contain;
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.65) inset,
     0 10px 24px -6px rgb(0 0 0 / 0.14),
@@ -685,7 +700,7 @@ input[type="datetime-local"] {
    ============================================ */
 
 .bottom-nav {
-  @apply fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-xl;
+  @apply fixed bottom-0 left-0 right-0 z-chrome border-t backdrop-blur-xl;
   background: hsl(var(--background) / 0.85);
   border-color: hsl(var(--border));
   padding-bottom: env(safe-area-inset-bottom);
@@ -779,43 +794,32 @@ input[type="datetime-local"] {
 }
 
 /* ============================================
-   SCROLLBAR STYLES - Hidden by default for mobile UX
+   SCROLLBAR STYLES - Visible on desktop, explicit opt-out for carousels
    ============================================ */
 
-/* Hide scrollbar globally for clean mobile look */
-* {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-*::-webkit-scrollbar {
-  display: none;
-}
-
-/* Show scrollbar only on desktop hover for large screens */
-@media (min-width: 1024px) and (hover: hover) {
-  .show-scrollbar-desktop {
+/* Keep scrollbars discoverable on desktop; hide them only on explicitly marked carousels. */
+@media (hover: hover) and (pointer: fine) {
+  * {
     scrollbar-width: thin;
-    -ms-overflow-style: auto;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
   }
 
-  .show-scrollbar-desktop::-webkit-scrollbar {
-    display: block;
+  *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
 
-  .show-scrollbar-desktop::-webkit-scrollbar-track {
+  *::-webkit-scrollbar-track {
     background: hsl(var(--muted));
     border-radius: 3px;
   }
 
-  .show-scrollbar-desktop::-webkit-scrollbar-thumb {
+  *::-webkit-scrollbar-thumb {
     background: hsl(var(--muted-foreground) / 0.3);
     border-radius: 3px;
   }
 
-  .show-scrollbar-desktop::-webkit-scrollbar-thumb:hover {
+  *::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground) / 0.5);
   }
 }
@@ -914,12 +918,9 @@ textarea,
 button,
 [role="button"],
 .btn {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-button:active:not(:disabled),
-[role="button"]:active:not(:disabled) {
-  transform: scale(0.97);
+  transition-property: color, background-color, border-color, opacity, box-shadow;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Ripple effect */
@@ -1080,14 +1081,14 @@ button:active:not(:disabled),
    ============================================ */
 
 .PhotoView-Portal {
-  z-index: 2147483647 !important; /* Maximum z-index */
+  z-index: var(--z-lightbox) !important;
   position: fixed !important;
   inset: 0 !important;
 }
 
-/* Ensure slider is above everything */
+/* Keep the slider at the app's lightbox layer */
 .PhotoView-Slider {
-  z-index: 2147483647 !important;
+  z-index: var(--z-lightbox) !important;
   touch-action: none !important; /* Prevent parent scroll interference */
 }
 

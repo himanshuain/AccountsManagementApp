@@ -9,6 +9,7 @@ const Toaster = ({ ...props }) => {
     <Sonner
       theme={theme}
       className="toaster group"
+      style={{ zIndex: "var(--z-toast)" }}
       toastOptions={{
         classNames: {
           toast:

@@ -2,6 +2,7 @@
 
 import { useRef, useCallback, useState, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { cn } from "@/lib/utils";
 
 /**
  * VirtualizedList - Renders only visible items for performance with large lists
@@ -9,7 +10,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
  * @param {Array} items - Array of items to render
  * @param {Function} renderItem - Function to render each item: (item, index) => JSX
  * @param {number} estimateSize - Estimated height of each item in pixels
- * @param {string} className - Additional className for the container
+ * @param {string} className - Additional classes; override the default bounded height with `flex-1 min-h-0` inside a bounded flex parent when needed
  * @param {Function} onEndReached - Callback when scrolled to end (for infinite scroll)
  * @param {number} endReachedThreshold - Number of items from end to trigger onEndReached
  * @param {boolean} loading - Whether more items are being loaded
@@ -63,7 +64,11 @@ export function VirtualizedList({
   }
 
   return (
-    <div ref={parentRef} className={`overflow-auto ${className}`} style={{ contain: "strict" }}>
+    <div
+      ref={parentRef}
+      className={cn("h-[min(70dvh,24rem)] min-h-0 overflow-auto", className)}
+      style={{ contain: "strict" }}
+    >
       <div
         style={{
           height: `${virtualizer.getTotalSize()}px`,

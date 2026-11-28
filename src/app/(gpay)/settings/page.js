@@ -284,9 +284,9 @@ function IncomeModal({ open, onClose }) {
     <DragCloseDrawer
       open={open}
       onOpenChange={v => { if (!v && !deleteItem) onClose(); }}
-      height="max-h-[90vh]"
+      height="max-h-[90dvh]"
     >
-        <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 pb-3 pt-1 backdrop-blur-md">
+        <div className="sticky top-0 z-sticky border-b border-border bg-background/95 px-4 pb-3 pt-1 backdrop-blur-md">
           <h2 className="font-heading text-xl">Income Tracker</h2>
           <div className="mt-3 flex gap-2">
             <button
@@ -910,7 +910,7 @@ function BackupModal({ open, onClose }) {
   };
 
   return (
-    <DragCloseDrawer open={open} onOpenChange={v => !v && onClose()} height="max-h-[85vh]">
+    <DragCloseDrawer open={open} onOpenChange={v => !v && onClose()} height="max-h-[85dvh]">
         <div className="px-4 pb-6">
           <h2 className="mb-6 font-heading text-2xl">Backup & Export</h2>
 
@@ -1332,7 +1332,7 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
   };
 
   return (
-    <DragCloseDrawer open={open} onOpenChange={v => !v && onClose()} height="max-h-[90vh]">
+    <DragCloseDrawer open={open} onOpenChange={v => !v && onClose()} height="max-h-[90dvh]">
         <div className="p-4">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-heading text-xl">Biometric Lock</h2>
@@ -1399,9 +1399,9 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
             {settings.enabled && (
               <AnimatePresence>
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
                   className="space-y-3"
                 >
                   <p className="px-1 text-sm text-muted-foreground">Protected Sections</p>
@@ -1589,7 +1589,7 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-dvh">
-      <div className="header-glass sticky top-0 z-20 border-b border-border px-4 py-3">
+      <div className="header-glass sticky top-0 z-sticky border-b border-border px-4 py-3">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -1645,7 +1645,7 @@ export default function SettingsPage() {
               <h2 className="mb-3 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {section.section}
               </h2>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 {section.items.map(item => {
                   const Icon = item.icon;
                   return (
@@ -1654,7 +1654,8 @@ export default function SettingsPage() {
                       whileTap={{ scale: 0.95 }}
                       onClick={item.onClick}
                       className={cn(
-                        "relative flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all active:shadow-none",
+                        "relative flex min-w-0 flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-[background-color,border-color,color,box-shadow,transform] active:shadow-none",
+                        section.items.length === 1 && "col-span-2",
                         item.bgColor,
                         item.borderColor
                       )}

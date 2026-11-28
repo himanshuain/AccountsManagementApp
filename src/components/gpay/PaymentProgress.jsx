@@ -24,7 +24,7 @@ export function PaymentProgress({
     <div
       className={cn(
         "border-b border-border bg-card/95 p-4 backdrop-blur-sm",
-        "sticky top-0 z-20",
+        "sticky top-0 z-sticky",
         "shadow-sm shadow-black/5",
         className
       )}
@@ -57,10 +57,12 @@ export function PaymentProgress({
       <div className="mb-3 h-2 overflow-hidden rounded-full bg-muted">
         <div
           className={cn(
-            "h-full rounded-full transition-all duration-500 ease-out",
+            "h-full w-full origin-left rounded-full transition-transform duration-500 ease-out",
             isFullyPaid ? "bg-emerald-500" : progressPercent > 50 ? "bg-blue-500" : "bg-amber-500"
           )}
-          style={{ width: `${Math.min(progressPercent, 100)}%` }}
+          style={{
+            transform: `scaleX(${Math.min(Math.max(progressPercent, 0), 100) / 100})`,
+          }}
         />
       </div>
 
@@ -112,10 +114,12 @@ export function ProgressBar({ total = 0, paid = 0, size = "sm", showLabels = fal
       <div className={cn("overflow-hidden rounded-full bg-muted", sizeClasses[size])}>
         <div
           className={cn(
-            "h-full rounded-full transition-all duration-300",
+            "h-full w-full origin-left rounded-full transition-transform duration-300",
             isComplete ? "bg-emerald-500" : "bg-amber-500"
           )}
-          style={{ width: `${Math.min(percent, 100)}%` }}
+          style={{
+            transform: `scaleX(${Math.min(Math.max(percent, 0), 100) / 100})`,
+          }}
         />
       </div>
 

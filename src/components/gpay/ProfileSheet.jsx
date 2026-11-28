@@ -141,7 +141,7 @@ export function ProfileSheet({
   };
 
   return (
-    <DragCloseDrawer open={open} onOpenChange={onOpenChange} height="h-[85vh]" className={className}>
+    <DragCloseDrawer open={open} onOpenChange={onOpenChange} height="h-[85dvh]" className={className}>
         {/* Header */}
         <div className="flex flex-shrink-0 flex-row items-center justify-between border-b p-4">
           <Button
@@ -180,7 +180,7 @@ export function ProfileSheet({
         </div>
 
         {/* Profile Content */}
-        <div className="flex-1 overflow-y-auto">
+        <div>
           {/* Avatar and Name */}
           <div className="flex flex-col items-center py-6">
             <PersonAvatar name={name} image={person.profilePicture} size="xl" />

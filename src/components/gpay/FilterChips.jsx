@@ -89,7 +89,7 @@ export function FilterChip({
         className={cn(
           "flex items-center gap-1.5 rounded-full px-3 py-1.5",
           "whitespace-nowrap text-sm font-medium",
-          "border transition-all active:scale-95",
+          "border transition-[background-color,border-color,color,transform] active:scale-95",
           isActive
             ? "border-primary bg-primary/10 text-primary"
             : "border-border bg-muted/50 text-foreground hover:bg-muted",
@@ -114,10 +114,10 @@ export function FilterChip({
       {open && options.length > 0 && (
         <div
           className={cn(
-            "absolute left-0 top-full z-50 mt-1",
+            "absolute left-0 top-full z-popover mt-1",
             "min-w-[160px] rounded-xl py-1",
             "border bg-card shadow-lg",
-            "animate-scale-in origin-top-left"
+            "animate-in fade-in zoom-in-95 origin-top-left duration-150"
           )}
         >
           {options.map(option => (
@@ -155,7 +155,7 @@ export function SegmentedControl({ options = [], value, onChange, className }) {
             onChange?.(option.value);
           }}
           className={cn(
-            "rounded-lg px-4 py-2 text-sm font-medium transition-all",
+            "rounded-lg px-4 py-2 text-sm font-medium transition-[background-color,color,box-shadow]",
             value === option.value
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"

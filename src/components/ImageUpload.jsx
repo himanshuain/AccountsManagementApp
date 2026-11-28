@@ -63,7 +63,7 @@ function ImageSourceActions({
 
   if (variant === "overlay") {
     return (
-      <div className="absolute bottom-2.5 right-2.5 z-20 flex gap-1.5">
+      <div className="absolute bottom-2.5 right-2.5 z-sticky flex gap-1.5">
         <button
           type="button"
           onClick={onCamera}
@@ -261,8 +261,10 @@ function UploadStatusBar({ phase, progress, label, errorMessage }) {
               <div className="h-full w-full rounded-full bg-primary/30 animate-pulse" />
             ) : (
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out"
-                style={{ width: `${progress}%` }}
+                className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-150 ease-out"
+                style={{
+                  transform: `scaleX(${Math.min(Math.max(progress, 0), 100) / 100})`,
+                }}
               />
             )}
           </div>
@@ -521,7 +523,7 @@ export function ImageUpload({
           type="button"
           variant="destructive"
           size="icon"
-          className="absolute right-2 top-2 z-20 h-7 w-7 opacity-100 shadow-sm"
+          className="absolute right-2 top-2 z-sticky h-7 w-7 opacity-100 shadow-sm"
           onClick={e => {
             e.preventDefault();
             e.stopPropagation();
@@ -546,7 +548,7 @@ export function ImageUpload({
         onClick={() => setIsHDMode(!isHDMode)}
         disabled={disabled || isUploading}
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+          "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow]",
           isHDMode
             ? "bg-amber-500 text-white shadow-sm"
             : "bg-muted text-muted-foreground hover:bg-accent"
@@ -884,7 +886,7 @@ export function MultiImageUpload({
       <div
         key={index}
         className={cn(
-          "group relative shrink-0 cursor-pointer overflow-hidden rounded-[14px] border border-black/[0.12] bg-muted shadow-sm dark:border-white/[0.12]",
+          "group relative shrink-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-muted shadow-sm",
           isHero ? "h-24 w-[108px] shrink-0 snap-start" : ""
         )}
         onClick={() => handleViewImage(index)}
@@ -903,7 +905,7 @@ export function MultiImageUpload({
             type="button"
             variant="destructive"
             size="icon"
-            className="absolute right-1.5 top-1.5 z-20 h-7 w-7 opacity-100 shadow-sm"
+            className="absolute right-1.5 top-1.5 z-sticky h-7 w-7 opacity-100 shadow-sm"
             onClick={e => {
               e.preventDefault();
               e.stopPropagation();
@@ -991,7 +993,7 @@ export function MultiImageUpload({
                       <div
                         key={index}
                         className={cn(
-                          "group relative h-24 w-[108px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-[14px] border border-black/[0.12] bg-muted shadow-sm dark:border-white/[0.12]"
+                          "group relative h-24 w-[108px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-xl border border-border bg-muted shadow-sm"
                         )}
                         onClick={() => handleViewImage(index)}
                       >
@@ -1009,7 +1011,7 @@ export function MultiImageUpload({
                             type="button"
                             variant="destructive"
                             size="icon"
-                            className="absolute right-1.5 top-1.5 z-20 h-7 w-7 opacity-100 shadow-sm"
+                            className="absolute right-1.5 top-1.5 z-sticky h-7 w-7 opacity-100 shadow-sm"
                             onClick={e => {
                               e.preventDefault();
                               e.stopPropagation();
@@ -1036,7 +1038,7 @@ export function MultiImageUpload({
               return (
                 <div
                   key={index}
-                  className="group relative aspect-video cursor-pointer overflow-hidden rounded-[14px] border border-black/[0.12] bg-muted dark:border-white/[0.12]"
+                  className="group relative aspect-video cursor-pointer overflow-hidden rounded-xl border border-border bg-muted"
                   onClick={() => handleViewImage(index)}
                 >
                   <MultiImageThumbnail
@@ -1053,7 +1055,7 @@ export function MultiImageUpload({
                       type="button"
                       variant="destructive"
                       size="icon"
-                      className="absolute right-1 top-1 z-20 h-6 w-6 opacity-100 shadow-sm"
+                      className="absolute right-1 top-1 z-sticky h-6 w-6 opacity-100 shadow-sm"
                       onClick={e => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1103,7 +1105,7 @@ export function MultiImageUpload({
               onClick={() => setIsHDMode(!isHDMode)}
               disabled={disabled || isUploading}
               className={cn(
-                "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-all",
+                "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-[background-color,color,box-shadow]",
                 isHDMode 
                   ? "bg-amber-500 text-white shadow-sm" 
                   : "bg-muted text-muted-foreground hover:bg-accent"

@@ -109,7 +109,7 @@ export function PinInput({ length = 6, onComplete, error = false }) {
           onPaste={handlePaste}
           className={cn(
             "h-14 w-12 rounded-lg border-2 text-center text-2xl font-semibold",
-            "bg-background transition-all duration-200",
+            "bg-background transition-[background-color,border-color,box-shadow] duration-200",
             "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary",
             "pin-input",
             error ? "animate-shake border-destructive" : value ? "border-primary" : "border-input"

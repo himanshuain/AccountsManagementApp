@@ -5,6 +5,11 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+export function getPreferredScrollBehavior() {
+  if (typeof window === "undefined") return "auto";
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
 // Get dynamic text size class based on amount length
 export function getAmountTextSize(amount, baseSize = "2xl") {
   const formatted = Math.abs(amount || 0).toLocaleString();

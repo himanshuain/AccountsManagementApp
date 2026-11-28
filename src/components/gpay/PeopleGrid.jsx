@@ -47,7 +47,7 @@ export function PeopleGrid({
         </div>
         <div className="grid grid-cols-4 gap-1">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex flex-col items-center gap-1.5 p-2">
+            <div key={i} className="flex min-w-0 flex-col items-center gap-1.5 p-0.5">
               <PersonAvatarSkeleton size="lg" />
               <div className="skeleton-shimmer mt-1 h-3 w-14 rounded" />
               <div className="skeleton-shimmer h-2.5 w-10 rounded" />

@@ -34,7 +34,17 @@ export function MuiProvider({ children }) {
         fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
       },
       shape: {
-        borderRadius: 8,
+        borderRadius: 12,
+      },
+      zIndex: {
+        mobileStepper: 20,
+        fab: 20,
+        speedDial: 20,
+        appBar: 30,
+        drawer: 40,
+        modal: 50,
+        tooltip: 60,
+        snackbar: 70,
       },
       components: {
         MuiPaper: {

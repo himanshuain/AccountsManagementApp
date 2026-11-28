@@ -130,7 +130,7 @@ export function PersonAvatarWithName({
         {amount !== undefined && (
           <span
             className={cn(
-              "mt-1 inline-block rounded-md bg-muted/80 px-1.5 py-0.5 font-mono text-[11px] font-semibold",
+              "mt-1 inline-block max-w-full truncate rounded-md bg-muted/80 px-1.5 py-0.5 font-mono text-[11px] font-semibold",
               amountColor || "amount-pending"
             )}
           >
@@ -142,8 +142,7 @@ export function PersonAvatarWithName({
   );
 
   const sharedClasses = cn(
-    "flex flex-col items-center gap-1.5 p-2 px-1",
-    "w-[88px] h-[120px]",
+    "flex h-auto min-h-[120px] w-full min-w-0 flex-col items-center gap-1.5 px-0.5 py-2",
     "active:scale-95 transition-transform cursor-pointer",
     "rounded-2xl hover:bg-accent/20",
     className
@@ -199,7 +198,7 @@ export function PersonListItem({
 
   const sharedClasses = cn(
     "flex items-center w-full rounded-xl px-3 py-2.5",
-    "active:scale-[0.98] transition-all cursor-pointer",
+    "active:scale-[0.98] transition-[background-color,transform] cursor-pointer",
     "hover:bg-accent/30",
     className
   );

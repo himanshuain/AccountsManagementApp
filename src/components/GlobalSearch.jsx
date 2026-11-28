@@ -252,7 +252,7 @@ export function GlobalSearch({ className }) {
 
       {/* Search Results Dropdown */}
       {isOpen && query && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-hidden overflow-y-auto rounded-lg border bg-card shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-popover mt-2 max-h-[70dvh] overflow-hidden overflow-y-auto rounded-lg border bg-card shadow-lg">
           {isSearching ? (
             <div className="p-4 text-center text-muted-foreground">
               <div className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-primary border-r-transparent" />

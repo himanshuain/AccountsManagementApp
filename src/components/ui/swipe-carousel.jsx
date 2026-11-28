@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { motion, useMotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
 import { UnavailableImageText } from "@/components/UnavailableImageText";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const ONE_SECOND = 1000;
 const AUTO_DELAY = ONE_SECOND * 10;
@@ -28,13 +29,6 @@ function optimizeForCarousel(src) {
   }
 }
 
-const SPRING_OPTIONS = {
-  type: "spring",
-  mass: 3,
-  stiffness: 400,
-  damping: 50,
-};
-
 /**
  * Swipeable image carousel for single or multiple images.
  */
@@ -53,6 +47,8 @@ export function SwipeCarousel({
 }) {
   const [imgIndex, setImgIndex] = useState(0);
   const dragX = useMotionValue(0);
+  const suppressClickRef = useRef(false);
+  const suppressClickTimerRef = useRef(null);
 
   useEffect(() => {
     if (activeIndex !== undefined && activeIndex >= 0 && activeIndex !== imgIndex) {
@@ -75,6 +71,13 @@ export function SwipeCarousel({
   useEffect(() => {
     setFailedByIndex({});
   }, [images]);
+
+  useEffect(
+    () => () => {
+      if (suppressClickTimerRef.current) clearTimeout(suppressClickTimerRef.current);
+    },
+    []
+  );
 
   const count = normalizedImages.length;
   const isSingle = count <= 1;
@@ -110,7 +113,17 @@ export function SwipeCarousel({
     } else if (x >= DRAG_BUFFER && imgIndex > 0) {
       setImgIndex(pv => pv - 1);
     }
+    if (Math.abs(x) > 8) {
+      suppressClickRef.current = true;
+      if (suppressClickTimerRef.current) clearTimeout(suppressClickTimerRef.current);
+      suppressClickTimerRef.current = setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 350);
+    }
+    dragX.set(0);
   };
+
+  const goTo = index => setImgIndex(Math.max(0, Math.min(count - 1, index)));
 
   if (count === 0) return null;
 
@@ -126,23 +139,33 @@ export function SwipeCarousel({
   }
 
   return (
-    <div className={cn("relative overflow-hidden rounded-xl", className)}>
+    <div className={cn("relative overflow-hidden rounded-2xl bg-muted", className)}>
       <motion.div
         drag={isSingle ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.12}
+        dragMomentum={false}
         style={{ x: dragX }}
         animate={{ translateX: `-${imgIndex * 100}%` }}
-        transition={SPRING_OPTIONS}
+        transition={{ type: "spring", mass: 0.8, stiffness: 280, damping: 32 }}
         onDragEnd={onDragEnd}
-        className={cn("flex items-center", !isSingle && "cursor-grab active:cursor-grabbing")}
+        onDragStart={() => {
+          suppressClickRef.current = true;
+        }}
+        className={cn("flex w-full items-center touch-pan-y", !isSingle && "cursor-grab active:cursor-grabbing")}
       >
         {normalizedImages.map((img, idx) => (
           <motion.div
             key={img.src + idx}
-            animate={{ scale: isSingle ? 1 : imgIndex === idx ? 0.95 : 0.85 }}
-            transition={SPRING_OPTIONS}
-            className="w-full shrink-0"
-            onClick={() => {
+            className="w-full flex-none"
+            onClickCapture={event => {
+              if (suppressClickRef.current) {
+                event.preventDefault();
+                event.stopPropagation();
+                suppressClickRef.current = false;
+                if (suppressClickTimerRef.current) clearTimeout(suppressClickTimerRef.current);
+                return;
+              }
               if (!failedByIndex[idx]) onImageClick?.(img, idx);
             }}
           >
@@ -157,7 +180,7 @@ export function SwipeCarousel({
             ) : (
               <div
                 className={cn(
-                  "relative w-full overflow-hidden rounded-xl bg-muted",
+                  "relative w-full overflow-hidden rounded-2xl bg-muted",
                   aspectRatio
                 )}
               >
@@ -165,7 +188,7 @@ export function SwipeCarousel({
                 <img
                   src={img.src}
                   alt={img.alt || `Image ${idx + 1}`}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full select-none object-contain"
                   loading={idx === 0 ? "eager" : "lazy"}
                   decoding="async"
                   draggable={false}
@@ -177,19 +200,47 @@ export function SwipeCarousel({
         ))}
       </motion.div>
 
+      {!isSingle && !allFailed && (
+        <>
+          <button
+            type="button"
+            onClick={() => goTo(imgIndex - 1)}
+            disabled={imgIndex === 0}
+            aria-label={`Previous ${unavailableLabel.toLowerCase()}`}
+            className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/55 text-white shadow-lg backdrop-blur transition enabled:hover:bg-black/75 disabled:pointer-events-none disabled:opacity-0"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => goTo(imgIndex + 1)}
+            disabled={imgIndex === count - 1}
+            aria-label={`Next ${unavailableLabel.toLowerCase()}`}
+            className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/55 text-white shadow-lg backdrop-blur transition enabled:hover:bg-black/75 disabled:pointer-events-none disabled:opacity-0"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium tabular-nums text-white backdrop-blur">
+            {imgIndex + 1} / {count}
+          </span>
+        </>
+      )}
+
       {showDots && !isSingle && !allFailed && (
-        <div className="mt-3 flex w-full justify-center gap-2">
+        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1.5 backdrop-blur">
           {normalizedImages.map((_, idx) => (
             <button
               key={idx}
-              onClick={() => setImgIndex(idx)}
+              type="button"
+              onClick={() => goTo(idx)}
+              aria-current={idx === imgIndex ? "true" : undefined}
               className={cn(
-                "h-2.5 w-2.5 rounded-full transition-colors",
+                "h-2 w-2 rounded-full transition-[width,background-color] duration-200",
                 failedByIndex[idx]
-                  ? "bg-destructive/40"
+                  ? "bg-red-300/70"
                   : idx === imgIndex
-                    ? "bg-foreground"
-                    : "bg-muted-foreground/30"
+                    ? "w-5 bg-white"
+                    : "bg-white/55 hover:bg-white/80"
               )}
               aria-label={
                 failedByIndex[idx]
@@ -202,10 +253,7 @@ export function SwipeCarousel({
       )}
 
       {showGradientEdges && !isSingle && !allFailed && (
-        <>
-          <div className="pointer-events-none absolute bottom-0 left-0 top-0 w-[10vw] max-w-[100px] bg-gradient-to-r from-background/50 to-transparent" />
-          <div className="pointer-events-none absolute bottom-0 right-0 top-0 w-[10vw] max-w-[100px] bg-gradient-to-l from-background/50 to-transparent" />
-        </>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/20 to-transparent" />
       )}
     </div>
   );

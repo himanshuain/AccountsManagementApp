@@ -112,7 +112,10 @@ export function EditPaymentModal({ payment, txn, onClose, onSave, isSubmitting }
         canSubmit={canSubmit}
       />
 
-      <form onSubmit={handleFormSubmit} className="space-y-4 px-4 py-4 pb-8">
+      <form
+        onSubmit={handleFormSubmit}
+        className="grid grid-cols-1 items-start gap-4 px-4 py-4 pb-8 md:grid-cols-2"
+      >
         <div className="overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 p-4 shadow-sm">
           <label
             htmlFor="edit-payment-amount"
@@ -194,9 +197,11 @@ export function EditPaymentModal({ payment, txn, onClose, onSave, isSubmitting }
           />
         </FormSection>
 
-        <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
-          Save changes
-        </FormSubmitButton>
+        <div className="md:col-span-2">
+          <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
+            Save changes
+          </FormSubmitButton>
+        </div>
       </form>
     </DragCloseDrawer>
   );

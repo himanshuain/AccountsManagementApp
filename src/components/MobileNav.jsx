@@ -224,7 +224,7 @@ export function MobileNav() {
   return (
     <>
       {/* Top bar with search */}
-      <div className="fixed left-0 right-0 top-0 z-40 border-b bg-card/95 backdrop-blur-sm lg:hidden">
+      <div className="fixed left-0 right-0 top-0 z-chrome border-b bg-card/95 backdrop-blur-sm lg:hidden">
         {/* Header row */}
         <div className="flex h-14 items-center gap-2 px-3">
           <Sheet>
@@ -289,14 +289,19 @@ export function MobileNav() {
                         <div className="h-2 overflow-hidden rounded-full bg-muted">
                           <div
                             className={cn(
-                              "h-full rounded-full transition-all",
+                              "h-full w-full origin-left rounded-full transition-transform",
                               storageInfo.usedPercentage > 80
                                 ? "bg-destructive"
                                 : storageInfo.usedPercentage > 50
                                   ? "bg-amber-500"
                                   : "bg-green-500"
                             )}
-                            style={{ width: `${Math.min(storageInfo.usedPercentage, 100)}%` }}
+                            style={{
+                              transform: `scaleX(${Math.min(
+                                Math.max(storageInfo.usedPercentage, 0),
+                                100
+                              ) / 100})`,
+                            }}
                           />
                         </div>
                         <div className="space-y-0.5">
@@ -409,7 +414,7 @@ export function MobileNav() {
       </div>
 
       {/* Bottom navigation - Colorful tiles */}
-      <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-40 border-t bg-card/95 backdrop-blur-sm lg:hidden">
+      <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-chrome border-t bg-card/95 backdrop-blur-sm lg:hidden">
         <div ref={scrollRef} className="flex h-20 items-stretch px-1.5 py-1.5">
           {navItems.map(item => {
             const isActive =
@@ -419,7 +424,7 @@ export function MobileNav() {
               <Link key={item.href} href={item.href} className="flex-1 p-1">
                 <div
                   className={cn(
-                    "flex h-full flex-col items-center justify-center rounded-xl transition-all",
+                    "flex h-full flex-col items-center justify-center rounded-xl transition-[background-color,color,box-shadow,transform]",
                     isActive
                       ? `${item.color} scale-105 text-white shadow-lg`
                       : "text-muted-foreground hover:bg-accent/50 active:scale-95"
@@ -443,7 +448,7 @@ export function MobileNav() {
           if (!open) resetPasswordForm();
           else setPasswordSheetOpen(open);
         }}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         <div className="px-4">
           <DrawerHeader className="pb-4 text-left">

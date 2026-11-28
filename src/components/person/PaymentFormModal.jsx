@@ -83,7 +83,10 @@ export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
         canSubmit={canSubmit}
       />
 
-      <form onSubmit={handleFormSubmit} className="space-y-4 px-4 py-4 pb-8">
+      <form
+        onSubmit={handleFormSubmit}
+        className="grid grid-cols-1 items-start gap-4 px-4 py-4 pb-8 md:grid-cols-2"
+      >
         <div className="overflow-hidden rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 to-amber-500/5 p-4 text-center shadow-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Pending amount
@@ -183,9 +186,11 @@ export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
           />
         </FormSection>
 
-        <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
-          Record payment
-        </FormSubmitButton>
+        <div className="md:col-span-2">
+          <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
+            Record payment
+          </FormSubmitButton>
+        </div>
       </form>
     </DragCloseDrawer>
   );

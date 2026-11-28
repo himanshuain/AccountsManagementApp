@@ -120,7 +120,7 @@ export function TransactionGroup({
   return (
     <div className={cn("mb-4", className)}>
       {/* Month Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between bg-background/95 py-3 backdrop-blur-sm">
+      <div className="sticky top-0 z-sticky flex items-center justify-between bg-background/95 py-3 backdrop-blur-sm">
         <div>
           <span className="block text-[10px] text-muted-foreground">{year}</span>
           <span className="text-lg font-bold">{month}</span>

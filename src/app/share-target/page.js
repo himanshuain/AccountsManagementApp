@@ -170,7 +170,7 @@ function ShareTargetContent() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-dvh items-center justify-center bg-background">
         <div className="text-center">
           <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
           <p className="text-muted-foreground">Loading shared content...</p>
@@ -180,7 +180,7 @@ function ShareTargetContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-4">
+    <div className="min-h-dvh bg-background p-4">
       <div className="mx-auto max-w-md space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -341,7 +341,7 @@ export default function ShareTargetPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex min-h-dvh items-center justify-center bg-background">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       }

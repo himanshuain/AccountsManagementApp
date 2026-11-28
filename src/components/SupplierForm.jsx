@@ -191,8 +191,15 @@ export function SupplierForm({
         canSubmit={canSubmit}
       />
 
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4 px-4 py-4 pb-8">
-        {!isOnline && <OfflineBanner />}
+      <form
+        onSubmit={handleSubmit(handleFormSubmit)}
+        className="grid grid-cols-1 items-start gap-4 px-4 py-4 pb-8 md:grid-cols-2"
+      >
+        {!isOnline && (
+          <div className="md:col-span-2">
+            <OfflineBanner />
+          </div>
+        )}
 
         <FormSection title="Photo">
           <ImageUpload
@@ -365,9 +372,11 @@ export function SupplierForm({
           </div>
         </FormSection>
 
-        <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
-          {submitLabel}
-        </FormSubmitButton>
+        <div className="md:col-span-2">
+          <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
+            {submitLabel}
+          </FormSubmitButton>
+        </div>
       </form>
     </DragCloseDrawer>
   );

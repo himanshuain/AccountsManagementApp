@@ -25,12 +25,12 @@ function FloatingToolbar({
 }) {
   return (
     <>
-      <div className="pt-safe pointer-events-none fixed left-0 right-0 top-0 z-[2147483647] flex items-center justify-between px-4 py-3">
+      <div className="pt-safe pointer-events-none fixed left-0 right-0 top-0 z-lightbox flex items-center justify-between px-4 py-3">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-xl transition-all hover:bg-white/20 active:scale-95"
+          className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-xl transition-[background-color,opacity] hover:bg-white/20"
         >
           <X className="h-5 w-5" />
         </button>
@@ -50,7 +50,7 @@ function FloatingToolbar({
         <div className="pointer-events-auto h-10 w-10 shrink-0" aria-hidden />
       </div>
 
-      <div className="pb-safe pointer-events-none fixed bottom-0 left-0 right-0 z-[2147483647] flex justify-center px-4 py-5">
+      <div className="pb-safe pointer-events-none fixed bottom-0 left-0 right-0 z-lightbox flex justify-center px-4 py-5">
         <div className="pointer-events-auto flex items-center rounded-full bg-white/10 p-1 backdrop-blur-xl">
           <button
             type="button"
@@ -79,7 +79,7 @@ function ViewerFilmstrip({ images, current, onSelect }) {
   if (images.length <= 1) return null;
 
   return (
-    <div className="pointer-events-auto fixed bottom-[76px] left-0 right-0 z-[2147483647] px-4">
+    <div className="pointer-events-auto fixed bottom-[76px] left-0 right-0 z-lightbox px-4">
       <div className="mx-auto flex max-w-sm justify-center gap-2 overflow-x-auto rounded-2xl bg-black/30 p-2 backdrop-blur-xl scrollbar-none">
         {images.map((img, idx) => (
           <button
@@ -88,7 +88,7 @@ function ViewerFilmstrip({ images, current, onSelect }) {
             aria-label={`View image ${idx + 1}`}
             onClick={() => onSelect(idx)}
             className={cn(
-              "relative h-11 w-11 shrink-0 overflow-hidden rounded-xl transition-all duration-200",
+              "relative h-11 w-11 shrink-0 overflow-hidden rounded-xl transition-[border-color,opacity,transform] duration-200",
               idx === current
                 ? "scale-105 ring-2 ring-white shadow-lg"
                 : "opacity-45 hover:opacity-75"
@@ -139,7 +139,7 @@ function CarouselDots({ total, current, onDotClick }) {
   const visibleCount = showCompact ? MAX_VISIBLE_DOTS : total;
 
   return (
-    <div className="pointer-events-auto fixed bottom-[120px] left-0 right-0 z-[2147483647] flex justify-center">
+    <div className="pointer-events-auto fixed bottom-[120px] left-0 right-0 z-lightbox flex justify-center">
       <div className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-2 backdrop-blur-sm">
         {showCompact && startIdx > 0 && (
           <span className="text-[10px] text-white/40">•••</span>
@@ -152,11 +152,9 @@ function CarouselDots({ total, current, onDotClick }) {
             <button
               key={idx}
               onClick={() => onDotClick?.(idx)}
-              className="transition-all duration-200"
+              className="h-2 w-2 shrink-0 rounded-full transition-[transform,background-color] duration-200"
               style={{
-                width: isActive ? 20 : distance <= 1 ? 8 : 6,
-                height: isActive ? 8 : distance <= 1 ? 8 : 6,
-                borderRadius: 999,
+                transform: `scale(${isActive ? 2.5 : distance <= 1 ? 1 : 0.75}, 1)`,
                 backgroundColor: isActive
                   ? "white"
                   : `rgba(255,255,255,${distance <= 1 ? 0.5 : 0.25})`,

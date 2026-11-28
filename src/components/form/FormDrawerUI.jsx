@@ -9,7 +9,7 @@ export const MUI_AUTOCOMPLETE_SX = {
   "& .MuiOutlinedInput-root": {
     backgroundColor: "transparent",
     color: "hsl(var(--foreground))",
-    borderRadius: "0.75rem",
+    borderRadius: "var(--radius-control)",
     "& fieldset": { borderColor: "transparent" },
     "&:hover fieldset": { borderColor: "transparent" },
     "&.Mui-focused fieldset": { borderColor: "transparent" },
@@ -27,9 +27,9 @@ export const MUI_AUTOCOMPLETE_SX = {
 export const AUTOCOMPLETE_POPPER_PROPS = {
   popper: {
     disablePortal: false,
-    sx: { zIndex: 2147483647 },
+    sx: { zIndex: "var(--z-popover)" },
     container: typeof document !== "undefined" ? document.body : undefined,
-    modifiers: [{ name: "preventOverflow", enabled: false }],
+    modifiers: [{ name: "preventOverflow", enabled: true }],
   },
   paper: {
     elevation: 8,
@@ -73,12 +73,12 @@ export function FormSection({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-2xl border border-black/[0.12] bg-card shadow-sm dark:border-white/[0.12] dark:shadow-none dark:ring-1 dark:ring-white/[0.08]",
+        "overflow-hidden rounded-2xl border border-border bg-card shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/[0.08]",
         className
       )}
     >
       {title && (
-        <div className="flex items-center gap-2 border-b border-black/[0.08] px-4 py-2.5 dark:border-white/[0.08]">
+        <div className="flex items-center gap-2 border-b border-border/70 px-4 py-2.5">
           {Icon && (
             <Icon
               className={cn("h-4 w-4 text-muted-foreground", iconClassName)}
@@ -112,7 +112,7 @@ export function SegmentToggle({ value, onChange, options, disabled }) {
             disabled={disabled}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "rounded-lg py-2.5 text-sm font-semibold transition-all active:scale-[0.98]",
+              "rounded-lg py-2.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] active:scale-[0.98]",
               isActive
                 ? opt.activeClass ||
                   "bg-background text-foreground shadow-sm dark:bg-card dark:shadow-none dark:ring-1 dark:ring-white/[0.1]"
@@ -143,7 +143,7 @@ export function FormDrawerHeader({
   const primaryLabel = actionLabel ?? (isEdit ? "Save" : "Add");
 
   return (
-    <DrawerHeader className="border-b border-black/[0.1] px-4 pb-3 pt-0 dark:border-white/[0.1]">
+    <DrawerHeader className="border-b border-border px-4 pb-3 pt-0">
       <div className="flex w-full items-center justify-between gap-2">
         <Button
           variant="ghost"

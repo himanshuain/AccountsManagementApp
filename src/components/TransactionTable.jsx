@@ -232,7 +232,7 @@ export function TransactionTable({
             <Card
               key={transaction.id}
               className={cn(
-                "overflow-hidden transition-all",
+                "overflow-hidden transition-[border-color,box-shadow]",
                 isPaid
                   ? "border-l-4 border-l-green-500"
                   : isPartial
@@ -246,7 +246,7 @@ export function TransactionTable({
                 <div
                   onClick={e => hasPayments && toggleExpanded(transaction.id, e)}
                   className={cn(
-                    "p-3 transition-all",
+                    "p-3 transition-[background-color,transform]",
                     isExpanded
                       ? "bg-primary/5"
                       : hasPayments && "cursor-pointer hover:bg-muted/50 active:scale-[0.99]"
@@ -356,9 +356,12 @@ export function TransactionTable({
                           {/* Progress bar */}
                           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                             <div
-                              className="h-full rounded-full bg-green-500 transition-all"
+                              className="h-full w-full origin-left rounded-full bg-green-500 transition-transform"
                               style={{
-                                width: `${(paidAmount / (transaction.amount || 1)) * 100}%`,
+                                transform: `scaleX(${Math.min(
+                                  Math.max(paidAmount / (transaction.amount || 1), 0),
+                                  1
+                                )})`,
                               }}
                             />
                           </div>

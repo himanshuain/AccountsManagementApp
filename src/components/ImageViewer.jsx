@@ -231,7 +231,7 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
   if (!open || !mounted) return null;
 
   const content = (
-    <div className="fixed inset-0 z-[99999] flex flex-col bg-black" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-lightbox flex flex-col bg-black" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent p-3">
         <Button
@@ -624,7 +624,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
   if (!open || !mounted || normalizedImages.length === 0) return null;
 
   const content = (
-    <div className="fixed inset-0 z-[99999] flex flex-col bg-black" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-lightbox flex flex-col bg-black" role="dialog" aria-modal="true">
       {/* Header */}
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent p-3">
         <Button
@@ -775,7 +775,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
               <button
                 key={idx}
                 className={cn(
-                  "h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-all",
+                  "h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity,transform]",
                   idx === currentIndex
                     ? "scale-110 border-white"
                     : "border-transparent opacity-60 hover:opacity-100"

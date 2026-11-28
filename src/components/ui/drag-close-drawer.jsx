@@ -70,6 +70,7 @@ function DragCloseDrawer({
   // Walks up from the touch target to find the nearest scrollable ancestor
   // so it works even inside nested ScrollArea / overflow-y-auto containers.
   useEffect(() => {
+    if (!open) return;
     const el = contentRef.current;
     if (!el) return;
 
@@ -148,7 +149,7 @@ function DragCloseDrawer({
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
     };
-  }, [y]);
+  }, [y, open]);
 
   if (!open) return null;
 
@@ -158,7 +159,10 @@ function DragCloseDrawer({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onClick={handleClose}
-      className={cn("fixed inset-0 z-50 bg-black/70 touch-none", overlayClassName)}
+      className={cn(
+        "fixed inset-0 z-drawer bg-black/70 touch-none md:grid md:place-items-center md:p-4",
+        overlayClassName
+      )}
     >
       <motion.div
         id="drawer"
@@ -168,7 +172,7 @@ function DragCloseDrawer({
         animate={{ y: "0%" }}
         transition={{ ease: "easeInOut" }}
         className={cn(
-          "absolute bottom-0 flex w-full touch-auto flex-col overflow-hidden rounded-t-3xl bg-card",
+          "absolute bottom-0 flex w-full touch-auto flex-col overflow-hidden rounded-t-3xl bg-card md:static md:max-h-[calc(100dvh_-_2rem)] md:w-[min(96vw,48rem)] md:rounded-3xl md:shadow-2xl",
           height,
           className
         )}

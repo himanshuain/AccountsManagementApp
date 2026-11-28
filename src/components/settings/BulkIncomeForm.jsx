@@ -48,7 +48,7 @@ function rowHasChanges(row) {
 }
 
 const compactInputClass = cn(
-  "h-9 w-full rounded-lg border-0 bg-background/80 px-2 text-center font-mono text-sm outline-none transition-all placeholder:text-muted-foreground/40 focus:bg-background focus:ring-2 focus:ring-emerald-500/40",
+  "h-9 w-full rounded-lg border-0 bg-background/80 px-2 text-center font-mono text-sm outline-none transition-[background-color,box-shadow] placeholder:text-muted-foreground/40 focus:bg-background focus:ring-2 focus:ring-emerald-500/40",
   NO_SPIN_INPUT
 );
 
@@ -61,7 +61,7 @@ export function BulkIncomeForm({
   updateIncome,
   embedded = false,
   stickyFooter = false,
-  listMaxHeight = "45vh",
+  listMaxHeight = "45dvh",
 }) {
   const today = getLocalDate();
   const currentMonth = today.substring(0, 7);
@@ -333,8 +333,10 @@ export function BulkIncomeForm({
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-muted/80">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-transform duration-300"
+              style={{
+                transform: `scaleX(${Math.min(Math.max(progressPercent, 0), 100) / 100})`,
+              }}
             />
           </div>
         </div>

@@ -62,10 +62,12 @@ export function StorageInfo() {
       <div className="h-2 overflow-hidden rounded-full bg-muted">
         <div
           className={cn(
-            "h-full rounded-full transition-all",
+            "h-full w-full origin-left rounded-full transition-transform",
             usedPercent > 90 ? "bg-red-500" : usedPercent > 70 ? "bg-amber-500" : "bg-blue-500"
           )}
-          style={{ width: `${Math.min(usedPercent, 100)}%` }}
+          style={{
+            transform: `scaleX(${Math.min(Math.max(usedPercent, 0), 100) / 100})`,
+          }}
         />
       </div>
 

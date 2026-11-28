@@ -221,7 +221,7 @@ export function BillGallery({ transactions, suppliers }) {
           return (
             <Card
               key={billId}
-              className="cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary"
+              className="cursor-pointer overflow-hidden transition-[border-color,box-shadow] hover:ring-2 hover:ring-primary"
               onClick={() => !hasError && openLightbox(bill)}
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-muted">
@@ -276,7 +276,7 @@ export function BillGallery({ transactions, suppliers }) {
       {/* Lightbox */}
       {selectedImage && (
         <div
-          className="fixed inset-0 z-50 flex touch-none flex-col bg-black"
+          className="fixed inset-0 z-lightbox flex touch-none flex-col bg-black"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -330,11 +330,9 @@ export function BillGallery({ transactions, suppliers }) {
                           setZoom(1);
                           setPosition({ x: 0, y: 0 });
                         }}
-                        className="transition-all duration-200"
+                        className="h-2 w-2 shrink-0 rounded-full transition-[transform,background-color] duration-200"
                         style={{
-                          width: idx === currentIndex ? 20 : 8,
-                          height: 8,
-                          borderRadius: 999,
+                          transform: `scale(${idx === currentIndex ? 2.5 : 1}, 1)`,
                           backgroundColor: idx === currentIndex
                             ? "white"
                             : "rgba(255,255,255,0.4)",
@@ -365,11 +363,9 @@ export function BillGallery({ transactions, suppliers }) {
                                     setZoom(1);
                                     setPosition({ x: 0, y: 0 });
                                   }}
-                                  className="transition-all duration-200"
+                                  className="h-2 w-2 shrink-0 rounded-full transition-[transform,background-color] duration-200"
                                   style={{
-                                    width: idx === currentIndex ? 20 : distance <= 1 ? 8 : 6,
-                                    height: idx === currentIndex ? 8 : distance <= 1 ? 8 : 6,
-                                    borderRadius: 999,
+                                    transform: `scale(${idx === currentIndex ? 2.5 : distance <= 1 ? 1 : 0.75}, 1)`,
                                     backgroundColor: idx === currentIndex
                                       ? "white"
                                       : `rgba(255,255,255,${distance <= 1 ? 0.5 : 0.25})`,
@@ -565,7 +561,7 @@ function LazyThumbnailButton({ bill, isSelected, onClick }) {
       ref={buttonRef}
       onClick={onClick}
       className={cn(
-        "relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-all",
+        "relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,box-shadow,opacity]",
         isSelected ? "border-primary ring-2 ring-primary/50" : "border-transparent opacity-60"
       )}
     >

@@ -115,7 +115,12 @@ export function PaymentStatus({ total, paid, className }) {
       </div>
 
       <div className="progress-hero">
-        <div className="progress-hero-fill" style={{ width: `${Math.min(progress, 100)}%` }} />
+        <div
+          className="progress-hero-fill"
+          style={{
+            transform: `scaleX(${Math.min(Math.max(progress, 0), 100) / 100})`,
+          }}
+        />
       </div>
     </div>
   );

@@ -63,7 +63,7 @@ import { TransactionForm } from "@/components/TransactionForm";
 import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
 import { exportSupplierTransactionsPDF } from "@/lib/export";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, getPreferredScrollBehavior } from "@/lib/utils";
 import { ImageViewer, ImageGalleryViewer } from "@/components/PhotoViewer";
 import { ImageUpload } from "@/components/ImageUpload";
 import { Label } from "@/components/ui/label";
@@ -359,7 +359,10 @@ export default function SuppliersPage() {
           setTimeout(() => {
             const txnElement = document.getElementById(`transaction-${highlightTxnId}`);
             if (txnElement) {
-              txnElement.scrollIntoView({ behavior: "smooth", block: "center" });
+              txnElement.scrollIntoView({
+                behavior: getPreferredScrollBehavior(),
+                block: "center",
+              });
               // Add a brief highlight effect
               txnElement.classList.add("ring-2", "ring-primary", "ring-offset-2");
               setTimeout(() => {
@@ -738,7 +741,7 @@ export default function SuppliersPage() {
       </div>
 
       {/* Sticky Filter Chips */}
-      <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="sticky top-0 z-sticky -mx-4 bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
           {/* All button - always first */}
           <Button
@@ -945,7 +948,7 @@ export default function SuppliersPage() {
       {/* Profiles Section - Collapsible */}
       <Collapsible open={profilesExpanded} onOpenChange={setProfilesExpanded}>
         <CollapsibleTrigger asChild>
-          <button className="sticky top-14 z-20 -mx-4 flex w-[calc(100%+2rem)] items-center justify-between border-b bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[57px]">
+          <button className="sticky top-14 z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between border-b bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[57px]">
             <div className="flex items-center gap-3">
               <Users className="h-5 w-5 text-emerald-500" />
               <span className="font-semibold">Vyapari Profiles</span>
@@ -1060,7 +1063,7 @@ export default function SuppliersPage() {
                   <Card
                     key={supplier.id}
                     className={cn(
-                      "cursor-pointer overflow-hidden transition-all hover:bg-muted/30 active:scale-[0.99]",
+                      "cursor-pointer overflow-hidden transition-[background-color,transform] hover:bg-muted/30 active:scale-[0.99]",
                       isPending
                         ? "border-l-4 border-l-amber-500"
                         : isPartial
@@ -1173,7 +1176,7 @@ export default function SuppliersPage() {
       {/* All Transactions & Bills Section - Collapsible */}
       <Collapsible open={transactionsExpanded} onOpenChange={setTransactionsExpanded}>
         <CollapsibleTrigger asChild>
-          <button className="sticky top-[57px] z-20 -mx-4 flex w-[calc(100%+2rem)] items-center justify-between rounded-lg border border-purple-200 bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[105px]">
+          <button className="sticky top-[57px] z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between rounded-lg border border-purple-200 bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[105px]">
             <div className="flex items-center gap-3">
               <Receipt className="h-5 w-5 text-purple-500" />
               <span className="font-semibold">All Transactions</span>
@@ -1192,7 +1195,7 @@ export default function SuppliersPage() {
         <CollapsibleContent>
           <div className="space-y-4 py-3">
             {/* Filter Chips - One-tap toggles - Sticky when expanded */}
-            <div className="scrollbar-none sticky top-[102px] z-10 -mx-4 flex gap-2 overflow-x-auto border-b bg-background/95 px-5 pb-2 pt-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:top-[153px]">
+            <div className="scrollbar-none sticky top-[102px] z-sticky -mx-4 flex gap-2 overflow-x-auto border-b bg-background/95 px-5 pb-2 pt-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:top-[153px]">
               <Button
                 variant={allTxnStatusFilter === "all" ? "default" : "outline"}
                 size="sm"
@@ -1493,7 +1496,7 @@ export default function SuppliersPage() {
                     },
                   },
                   popper: {
-                    sx: { zIndex: 99999 },
+                    sx: { zIndex: "var(--z-popover)" },
                   },
                 }}
               />
@@ -1625,7 +1628,7 @@ export default function SuppliersPage() {
           }
           if (!open) setSelectedSupplier(null);
         }}
-        height="h-[90vh]"
+        height="h-[90dvh]"
       >
         {selectedSupplier &&
           (() => {
@@ -1707,7 +1710,7 @@ export default function SuppliersPage() {
                         Edit Vyapari Profile
                       </Button>
                       <DropdownMenu modal={false}>
-                        <DropdownMenuTrigger asChild className="z-[100]">
+                        <DropdownMenuTrigger asChild className="z-popover">
                           <Button variant="ghost" size="icon" className="h-8 w-8">
                             <MoreVertical className="h-4 w-4" />
                           </Button>
@@ -1747,7 +1750,7 @@ export default function SuppliersPage() {
                     </div>
                   </div>
                 </DrawerHeader>
-                <ScrollArea className="h-[calc(90vh-100px)] flex-1">
+                <ScrollArea className="h-[calc(90dvh_-_100px)] flex-1">
                   <div className="space-y-4 p-4">
                     {/* UPI QR Code if available */}
                     {selectedSupplier.upiQrCode && (
@@ -1907,7 +1910,7 @@ export default function SuppliersPage() {
                                 key={txn.id}
                                 id={`transaction-${txn.id}`}
                                 className={cn(
-                                  "overflow-hidden transition-all",
+                                  "overflow-hidden transition-[border-color,box-shadow]",
                                   isPaid
                                     ? "border-l-4 border-l-green-500"
                                     : isPartial
@@ -1983,8 +1986,13 @@ export default function SuppliersPage() {
                                         </div>
                                         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                                           <div
-                                            className="h-full rounded-full bg-green-500"
-                                            style={{ width: `${(paid / amount) * 100}%` }}
+                                            className="h-full w-full origin-left rounded-full bg-green-500"
+                                            style={{
+                                              transform: `scaleX(${Math.min(
+                                                Math.max(amount > 0 ? paid / amount : 0, 0),
+                                                1
+                                              )})`,
+                                            }}
                                           />
                                         </div>
                                       </div>
@@ -2242,7 +2250,7 @@ export default function SuppliersPage() {
       />
 
       {/* Payment Sheet */}
-      <DragCloseDrawer open={paymentSheetOpen} onOpenChange={setPaymentSheetOpen} height="h-[70vh]">
+      <DragCloseDrawer open={paymentSheetOpen} onOpenChange={setPaymentSheetOpen} height="h-[70dvh]">
         <DrawerHeader className="px-4 pb-2">
           <DrawerTitle>Record Payment</DrawerTitle>
         </DrawerHeader>
@@ -2367,7 +2375,7 @@ export default function SuppliersPage() {
       <DragCloseDrawer
         open={pdfExportSheetOpen}
         onOpenChange={setPdfExportSheetOpen}
-        height="h-[70vh]"
+        height="h-[70dvh]"
       >
         <DrawerHeader className="border-b px-4 pb-3">
           <DrawerTitle className="text-lg">Export PDF Report</DrawerTitle>
@@ -2376,7 +2384,7 @@ export default function SuppliersPage() {
           </p>
         </DrawerHeader>
 
-        <ScrollArea className="h-[calc(70vh-100px)] flex-1">
+        <ScrollArea className="h-[calc(70dvh_-_100px)] flex-1">
           <div className="space-y-2 p-4">
             {suppliersWithStats.map(supplier => {
               const supplierTransactions = transactions.filter(t => t.supplierId === supplier.id);
@@ -2397,7 +2405,7 @@ export default function SuppliersPage() {
                       toast.error("Failed to export PDF");
                     }
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:bg-muted/50 active:scale-[0.99]"
+                  className="flex w-full items-center gap-3 rounded-xl p-3 text-left transition-[background-color,transform] hover:bg-muted/50 active:scale-[0.99]"
                 >
                   {/* Avatar */}
                   <div

@@ -50,6 +50,8 @@ export function TransactionForm({
   initialBillImages,
   autoOpenSupplierDropdown = false,
   title = "Add Transaction",
+  drawerClassName,
+  overlayClassName,
 }) {
   // Use stable reference for initialBillImages
   const stableInitialBillImages = useMemo(
@@ -354,6 +356,8 @@ export function TransactionForm({
       }}
       beforeClose={handleBeforeClose}
       height="h-[92dvh]"
+      className={drawerClassName}
+      overlayClassName={overlayClassName}
     >
       <FormDrawerHeader
         title={formTitle}
@@ -367,8 +371,15 @@ export function TransactionForm({
         canSubmit={canSubmit}
       />
 
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4 px-4 py-4 pb-8">
-        {!isOnline && <OfflineBanner />}
+      <form
+        onSubmit={handleSubmit(handleFormSubmit)}
+        className="grid grid-cols-1 items-start gap-4 px-4 py-4 pb-8 md:grid-cols-2"
+      >
+        {!isOnline && (
+          <div className="md:col-span-2">
+            <OfflineBanner />
+          </div>
+        )}
 
         {/* Bill photos — minimal chrome, smart layout inside MultiImageUpload */}
         <div className="space-y-2">
@@ -628,9 +639,11 @@ export function TransactionForm({
           />
         </FormSection>
 
-        <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
-          {submitLabel}
-        </FormSubmitButton>
+        <div className="md:col-span-2">
+          <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>
+            {submitLabel}
+          </FormSubmitButton>
+        </div>
       </form>
     </DragCloseDrawer>
   );

@@ -79,7 +79,7 @@ import { CustomerForm } from "@/components/CustomerForm";
 import { UdharForm } from "@/components/UdharForm";
 import { UdharList } from "@/components/UdharList";
 import { toast } from "sonner";
-import { cn, getAmountTextSize } from "@/lib/utils";
+import { cn, getAmountTextSize, getPreferredScrollBehavior } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageViewer, ImageGalleryViewer } from "@/components/PhotoViewer";
 import { useProgressiveList, LoadMoreTrigger } from "@/hooks/useProgressiveList";
@@ -285,7 +285,7 @@ export default function CustomersPage() {
       setTimeout(() => {
         paymentInputRef.current?.focus();
         paymentInputRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: getPreferredScrollBehavior(),
           block: "center",
         });
       }, 500);
@@ -298,7 +298,7 @@ export default function CustomersPage() {
       setTimeout(() => {
         quickCollectInputRef.current?.focus();
         quickCollectInputRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: getPreferredScrollBehavior(),
           block: "center",
         });
       }, 500);
@@ -311,7 +311,7 @@ export default function CustomersPage() {
       setTimeout(() => {
         quickAddInputRef.current?.focus();
         quickAddInputRef.current?.scrollIntoView({
-          behavior: "smooth",
+          behavior: getPreferredScrollBehavior(),
           block: "center",
         });
       }, 500);
@@ -398,7 +398,10 @@ export default function CustomersPage() {
           setTimeout(() => {
             const udharElement = document.getElementById(`udhar-${highlightUdharId}`);
             if (udharElement) {
-              udharElement.scrollIntoView({ behavior: "smooth", block: "center" });
+              udharElement.scrollIntoView({
+                behavior: getPreferredScrollBehavior(),
+                block: "center",
+              });
               // Add a brief highlight effect
               udharElement.classList.add("ring-2", "ring-primary", "ring-offset-2");
               setTimeout(() => {
@@ -1225,7 +1228,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Sticky Filter Chips */}
-      <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="sticky top-0 z-sticky -mx-4 bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
           {/* All button - always first */}
           <Button
@@ -1432,7 +1435,7 @@ export default function CustomersPage() {
       {/* Customer Profiles Section - Collapsible */}
       <Collapsible open={customersExpanded} onOpenChange={setCustomersExpanded}>
         <CollapsibleTrigger asChild>
-          <button className="sticky top-14 z-20 -mx-4 flex w-[calc(100%+2rem)] items-center justify-between border-b bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[57px]">
+          <button className="sticky top-14 z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between border-b bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[57px]">
             <div className="flex items-center gap-3">
               <Users className="h-5 w-5 text-orange-500" />
               <span className="font-semibold">Customer Profiles</span>
@@ -1598,7 +1601,7 @@ export default function CustomersPage() {
                   <Card
                     key={customer.id}
                     className={cn(
-                      "overflow-hidden transition-all",
+                      "overflow-hidden transition-[border-color,box-shadow]",
                       isPending
                         ? "border-l-4 border-l-amber-500"
                         : isPartial
@@ -1613,7 +1616,7 @@ export default function CustomersPage() {
                       {/* Main Row - tap to expand/collapse */}
                       <div
                         className={cn(
-                          "cursor-pointer p-3 transition-all active:scale-[0.99]",
+                          "cursor-pointer p-3 transition-[background-color,transform] active:scale-[0.99]",
                           isExpanded ? "bg-primary/5" : "hover:bg-muted/30"
                         )}
                         onClick={() => {
@@ -1723,13 +1726,21 @@ export default function CustomersPage() {
                               <div className="h-2 overflow-hidden rounded-full bg-muted">
                                 <div
                                   className={cn(
-                                    "h-full rounded-full transition-all",
+                                    "h-full w-full origin-left rounded-full transition-transform",
                                     customer.pendingAmount === 0
                                       ? "bg-green-500"
                                       : "bg-gradient-to-r from-green-500 to-green-400"
                                   )}
                                   style={{
-                                    width: `${customer.totalAmount > 0 ? (customer.paidAmount / customer.totalAmount) * 100 : 0}%`,
+                                    transform: `scaleX(${Math.min(
+                                      Math.max(
+                                        customer.totalAmount > 0
+                                          ? customer.paidAmount / customer.totalAmount
+                                          : 0,
+                                        0
+                                      ),
+                                      1
+                                    )})`,
                                   }}
                                 />
                               </div>
@@ -1930,7 +1941,7 @@ export default function CustomersPage() {
       {/* All Udhar & Receipts Section - Collapsible */}
       <Collapsible open={udharExpanded} onOpenChange={setUdharExpanded}>
         <CollapsibleTrigger asChild>
-          <button className="sticky top-[57px] z-20 -mx-4 flex w-[calc(100%+2rem)] items-center justify-between rounded-lg border border-amber-200 bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[105px]">
+          <button className="sticky top-[57px] z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between rounded-lg border border-amber-200 bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[105px]">
             <div className="flex items-center gap-3">
               <Receipt className="h-5 w-5 text-amber-500" />
               <span className="font-semibold">All Transactions</span>
@@ -1949,7 +1960,7 @@ export default function CustomersPage() {
         <CollapsibleContent>
           <div className="space-y-4 py-3">
             {/* Filter Chips - One-tap toggles - Sticky when expanded */}
-            <div className="scrollbar-none sticky top-[102px] z-10 -mx-4 flex gap-2 overflow-x-auto border-b bg-background/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:top-[153px]">
+            <div className="scrollbar-none sticky top-[102px] z-sticky -mx-4 flex gap-2 overflow-x-auto border-b bg-background/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:top-[153px]">
               <Button
                 variant={udharStatusFilter === "all" ? "default" : "outline"}
                 size="sm"
@@ -2223,7 +2234,7 @@ export default function CustomersPage() {
                     },
                   },
                   popper: {
-                    sx: { zIndex: 99999 },
+                    sx: { zIndex: "var(--z-popover)" },
                   },
                 }}
               />
@@ -2364,7 +2375,7 @@ export default function CustomersPage() {
       />
 
       {/* Quick Add Udhar Sheet - slides from top */}
-      <DragCloseDrawer open={quickAddOpen} onOpenChange={setQuickAddOpen} height="h-[80vh]">
+      <DragCloseDrawer open={quickAddOpen} onOpenChange={setQuickAddOpen} height="h-[80dvh]">
         <div className="flex flex-col px-4">
           {/* Header with action buttons */}
           <DrawerHeader className="border-b px-4 py-3">
@@ -2522,7 +2533,7 @@ export default function CustomersPage() {
       </DragCloseDrawer>
 
       {/* Quick Collect Sheet - slides from top */}
-      <DragCloseDrawer open={quickCollectOpen} onOpenChange={setQuickCollectOpen} height="h-[80vh]">
+      <DragCloseDrawer open={quickCollectOpen} onOpenChange={setQuickCollectOpen} height="h-[80dvh]">
         {/* Header with action buttons */}
         <DrawerHeader className="border-b px-4 py-3">
           <div className="flex items-center justify-between gap-2">
@@ -2729,7 +2740,7 @@ export default function CustomersPage() {
       <DragCloseDrawer
         open={paymentDialogOpen}
         onOpenChange={setPaymentDialogOpen}
-        height="h-[80vh]"
+        height="h-[80dvh]"
       >
         {/* Header with action buttons */}
         <DrawerHeader className="border-b px-4 py-3">
@@ -3043,7 +3054,7 @@ export default function CustomersPage() {
           }
           if (!open) setSelectedCustomer(null);
         }}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         {selectedCustomer && (
           <>
@@ -3055,7 +3066,7 @@ export default function CustomersPage() {
                   className={cn(
                     "h-14 w-14 flex-shrink-0",
                     selectedCustomer.profilePicture &&
-                      "cursor-pointer transition-all hover:ring-2 hover:ring-primary"
+                      "cursor-pointer transition-[border-color,box-shadow] hover:ring-2 hover:ring-primary"
                   )}
                   onClick={() => {
                     if (selectedCustomer.profilePicture) {
@@ -3124,7 +3135,7 @@ export default function CustomersPage() {
               </div>
             </DrawerHeader>
 
-            <ScrollArea className="h-[calc(85vh-100px)] flex-1">
+            <ScrollArea className="h-[calc(85dvh_-_100px)] flex-1">
               <div className="space-y-4 p-4">
                 {/* Address if available */}
                 {selectedCustomer.address && (
@@ -3229,7 +3240,7 @@ export default function CustomersPage() {
                             key={txn.id}
                             id={`udhar-${txn.id}`}
                             className={cn(
-                              "overflow-hidden transition-all",
+                              "overflow-hidden transition-[border-color,box-shadow]",
                               isPaid
                                 ? "border-l-4 border-l-green-500"
                                 : isPartial
@@ -3366,8 +3377,13 @@ export default function CustomersPage() {
                                     </div>
                                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                                       <div
-                                        className="h-full rounded-full bg-green-500"
-                                        style={{ width: `${(paid / total) * 100}%` }}
+                                        className="h-full w-full origin-left rounded-full bg-green-500"
+                                        style={{
+                                          transform: `scaleX(${Math.min(
+                                            Math.max(total > 0 ? paid / total : 0, 0),
+                                            1
+                                          )})`,
+                                        }}
                                       />
                                     </div>
                                   </div>
@@ -3551,7 +3567,7 @@ export default function CustomersPage() {
       </AlertDialog>
 
       {/* Udhar Transactions Drawer */}
-      <DragCloseDrawer open={udharDrawerOpen} onOpenChange={setUdharDrawerOpen} height="h-[90vh]">
+      <DragCloseDrawer open={udharDrawerOpen} onOpenChange={setUdharDrawerOpen} height="h-[90dvh]">
         {udharDrawerCustomer &&
           (() => {
             const customerTransactions = udharList
@@ -3578,7 +3594,7 @@ export default function CustomersPage() {
                   </div>
                 </DrawerHeader>
 
-                <ScrollArea className="h-[calc(90vh-120px)] flex-1">
+                <ScrollArea className="h-[calc(90dvh_-_120px)] flex-1">
                   <div className="space-y-3 p-4">
                     {customerTransactions.length === 0 ? (
                       <div className="py-8 text-center">
@@ -3690,8 +3706,13 @@ export default function CustomersPage() {
                                     </div>
                                     <div className="h-2 overflow-hidden rounded-full bg-muted">
                                       <div
-                                        className="h-full rounded-full bg-green-500 transition-all"
-                                        style={{ width: `${(paid / total) * 100}%` }}
+                                        className="h-full w-full origin-left rounded-full bg-green-500 transition-transform"
+                                        style={{
+                                          transform: `scaleX(${Math.min(
+                                            Math.max(total > 0 ? paid / total : 0, 0),
+                                            1
+                                          )})`,
+                                        }}
                                       />
                                     </div>
                                   </div>
@@ -3895,7 +3916,7 @@ export default function CustomersPage() {
           }
           setAllReceiptsSheetOpen(open);
         }}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         <DrawerHeader className="border-b p-4">
           <div className="flex items-center justify-between">
@@ -3945,7 +3966,7 @@ export default function CustomersPage() {
           }
           setKhataPhotosSheetOpen(open);
         }}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         <DrawerHeader className="border-b pb-4">
           <DrawerTitle className="flex items-center gap-2">

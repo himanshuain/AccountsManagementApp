@@ -116,7 +116,7 @@ export function MonthHeader({
   return (
     <div
       className={cn(
-        "sticky top-0 z-10 flex items-center justify-between bg-background/95 px-1 py-3 backdrop-blur-sm",
+        "sticky top-0 z-sticky flex items-center justify-between bg-background/95 px-1 py-3 backdrop-blur-sm",
         className
       )}
     >

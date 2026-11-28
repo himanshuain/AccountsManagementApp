@@ -52,11 +52,11 @@ export function NavigationProgress() {
   if (!isNavigating && progress === 0) return null;
 
   return (
-    <div className="fixed left-0 right-0 top-0 z-[100] h-1 bg-transparent">
+    <div className="fixed left-0 right-0 top-0 z-progress h-1 bg-transparent">
       <div
-        className="h-full bg-primary transition-all duration-300 ease-out"
+        className="h-full w-full origin-left bg-primary transition-transform duration-300 ease-out"
         style={{
-          width: `${progress}%`,
+          transform: `scaleX(${Math.min(Math.max(progress, 0), 100) / 100})`,
           opacity: progress === 100 ? 0 : 1,
         }}
       />

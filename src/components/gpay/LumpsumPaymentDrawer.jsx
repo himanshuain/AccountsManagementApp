@@ -42,7 +42,7 @@ function CoveredBillThumb({ billImages, type, rowIndex, fullyPaid, onView }) {
     return (
       <span
         className={cn(
-          "flex h-14 w-11 shrink-0 items-center justify-center rounded-[10px] border border-black/[0.1] text-[10px] font-bold dark:border-white/[0.1]",
+          "flex h-14 w-11 shrink-0 items-center justify-center rounded-xl border border-border text-[10px] font-bold",
           fullyPaid
             ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
             : "bg-muted text-muted-foreground"
@@ -81,7 +81,7 @@ function CoveredBillThumb({ billImages, type, rowIndex, fullyPaid, onView }) {
       <button
         type="button"
         onClick={() => onView(images, 0)}
-        className="relative h-14 w-11 shrink-0 overflow-hidden rounded-[10px] border border-black/[0.12] bg-muted/50 transition-opacity hover:opacity-90 active:scale-[0.98] dark:border-white/[0.12]"
+        className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl border border-border bg-muted/50 transition-opacity hover:opacity-90 active:scale-[0.98]"
       >
         {thumbInner}
       </button>
@@ -89,7 +89,7 @@ function CoveredBillThumb({ billImages, type, rowIndex, fullyPaid, onView }) {
   }
 
   return (
-    <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-[10px] border border-black/[0.12] bg-muted/50 dark:border-white/[0.12]">
+    <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl border border-border bg-muted/50">
       {thumbInner}
     </div>
   );
@@ -177,10 +177,12 @@ function LumpsumCoveredBillsSection({
                 <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
                   <div
                     className={cn(
-                      "h-full rounded-full transition-all",
+                      "h-full w-full origin-left rounded-full transition-transform",
                       bill.fullyPaid ? "bg-emerald-500" : "bg-emerald-500/60"
                     )}
-                    style={{ width: `${Math.min(pct, 100)}%` }}
+                    style={{
+                      transform: `scaleX(${Math.min(Math.max(pct, 0), 100) / 100})`,
+                    }}
                   />
                 </div>
                 <span

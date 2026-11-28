@@ -21,7 +21,6 @@ export const initialProfilePageUi = {
   viewerIndex: 0,
   paymentFormOpen: false,
   paymentTransaction: null,
-  billsGalleryOpen: false,
   profileImageViewerOpen: false,
   editingPayment: null,
   editingPaymentTxn: null,
@@ -173,9 +172,6 @@ export function profilePageUiReducer(state, action) {
         ...(action.payload ? {} : { viewerImages: [], viewerIndex: 0 }),
       };
 
-    case "SET_BILLS_GALLERY_OPEN":
-      return { ...state, billsGalleryOpen: Boolean(action.payload) };
-
     case "SET_PROFILE_IMAGE_VIEWER_OPEN":
       return { ...state, profileImageViewerOpen: Boolean(action.payload) };
 
@@ -194,7 +190,6 @@ export function selectOverlayGateState(ui) {
     showMenu: ui.showMenu,
     selectedTransaction: ui.selectedTransaction,
     paymentFormOpen: ui.paymentFormOpen,
-    billsGalleryOpen: ui.billsGalleryOpen,
     profileImageViewerOpen: ui.profileImageViewerOpen,
     transactionFormOpen: ui.transactionFormOpen,
     udharFormOpen: ui.udharFormOpen,

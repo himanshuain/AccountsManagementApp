@@ -42,7 +42,7 @@ export function ChatHeader({
         "flex items-center gap-2 px-2 py-2",
         "bg-background/95 backdrop-blur-sm",
         "border-b border-border",
-        "sticky top-0 z-30",
+        "sticky top-0 z-chrome",
         "shadow-sm shadow-black/5",
         className
       )}

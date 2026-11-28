@@ -250,9 +250,9 @@ export default function TransactionsPage() {
   const data = activeTab === "suppliers" ? processedTransactions : processedUdhar;
 
   return (
-    <div className="min-h-screen bg-background pb-24 lg:pb-6">
+    <div className="min-h-dvh bg-background pb-24 lg:pb-6">
       {/* Header */}
-      <div className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-sticky border-b bg-background/95 backdrop-blur-sm">
         <div className="flex items-center gap-2 px-2 py-2">
           <Button
             variant="ghost"

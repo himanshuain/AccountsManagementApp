@@ -77,6 +77,17 @@ module.exports = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      zIndex: {
+        sticky: "var(--z-sticky)",
+        chrome: "var(--z-chrome)",
+        drawer: "var(--z-drawer)",
+        dialog: "var(--z-dialog)",
+        popover: "var(--z-popover)",
+        toast: "var(--z-toast)",
+        progress: "var(--z-progress)",
+        blocker: "var(--z-blocker)",
+        lightbox: "var(--z-lightbox)",
+      },
       animation: {
         "arc-pulse": "arcPulse 2s ease-in-out infinite",
       },

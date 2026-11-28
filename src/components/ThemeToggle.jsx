@@ -36,7 +36,7 @@ export function ThemeToggle({ className }) {
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "relative h-10 w-10 rounded-full transition-all duration-300",
+        "relative h-10 w-10 rounded-full transition-[background-color,border-color,transform] duration-300",
         "flex items-center justify-center overflow-hidden",
         "active:scale-95",
         isDark
@@ -50,7 +50,7 @@ export function ThemeToggle({ className }) {
       <svg
         viewBox="0 0 24 24"
         className={cn(
-          "absolute h-5 w-5 transition-all duration-300",
+          "absolute h-5 w-5 transition-[transform,opacity] duration-300",
           isDark ? "rotate-180 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"
         )}
         fill="white"
@@ -69,7 +69,7 @@ export function ThemeToggle({ className }) {
       {/* Iron Man icon (dark mode) - Arc Reactor */}
       <div
         className={cn(
-          "absolute transition-all duration-300",
+          "absolute transition-[transform,opacity] duration-300",
           isDark ? "scale-100 opacity-100" : "scale-50 opacity-0"
         )}
       >

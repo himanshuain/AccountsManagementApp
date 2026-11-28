@@ -67,7 +67,7 @@ import useUdhar from "@/hooks/useUdhar";
 import { useTransactions } from "@/hooks/useTransactions";
 import useOnlineStatus from "@/hooks/useOnlineStatus";
 import { toast } from "sonner";
-import { cn, getAmountTextSize } from "@/lib/utils";
+import { cn, getAmountTextSize, getPreferredScrollBehavior } from "@/lib/utils";
 import { getLocalDate } from "@/lib/date-utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BiometricLock } from "@/components/BiometricLock";
@@ -174,7 +174,7 @@ export default function ReportsPage() {
 
           window.scrollTo({
             top: offsetPosition,
-            behavior: "smooth",
+          behavior: getPreferredScrollBehavior(),
           });
         }
       };
@@ -188,7 +188,7 @@ export default function ReportsPage() {
 
   // Scroll to section handler
   const scrollToSection = ref => {
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    ref.current?.scrollIntoView({ behavior: getPreferredScrollBehavior(), block: "start" });
   };
 
   // Income form state - with cash and online amounts

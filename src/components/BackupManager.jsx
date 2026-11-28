@@ -249,7 +249,7 @@ export function BackupManager({ open, onOpenChange }) {
 
   return (
     <>
-      <DragCloseDrawer open={open} onOpenChange={onOpenChange} height="h-[85vh]">
+      <DragCloseDrawer open={open} onOpenChange={onOpenChange} height="h-[85dvh]">
         <div className="px-4">
         <DrawerHeader className="flex flex-col items-start gap-1 text-left">
           <DrawerTitle className="flex items-center gap-2">

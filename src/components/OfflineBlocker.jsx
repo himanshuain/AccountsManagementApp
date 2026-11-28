@@ -9,7 +9,7 @@ export function OfflineBlocker() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background/95 backdrop-blur-md">
+    <div className="fixed inset-0 z-blocker flex flex-col items-center justify-center bg-background/95 backdrop-blur-md">
       <div className="flex max-w-sm flex-col items-center gap-4 p-8 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-destructive/10">
           <WifiOff className="h-10 w-10 text-destructive" />

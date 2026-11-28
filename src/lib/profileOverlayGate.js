@@ -11,7 +11,6 @@ export function profileOverlayBlocksBackground(ui) {
     showMenu,
     selectedTransaction,
     paymentFormOpen,
-    billsGalleryOpen,
     profileImageViewerOpen,
     transactionFormOpen,
     udharFormOpen,
@@ -29,7 +28,6 @@ export function profileOverlayBlocksBackground(ui) {
       showMenu ||
       selectedTransaction ||
       paymentFormOpen ||
-      billsGalleryOpen ||
       profileImageViewerOpen ||
       transactionFormOpen ||
       udharFormOpen ||

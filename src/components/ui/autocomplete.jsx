@@ -226,7 +226,7 @@ export function Autocomplete({
           <div
             ref={dropdownRef}
             className={cn(
-              "pointer-events-auto fixed z-[9999] rounded-md border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95",
+              "pointer-events-auto fixed z-popover rounded-md border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95",
               dropdownClassName
             )}
             onMouseDownCapture={e => e.stopPropagation()}

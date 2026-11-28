@@ -37,7 +37,7 @@ import {
 import { DragCloseDrawer, DrawerHeader, DrawerTitle } from "@/components/ui/drag-close-drawer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
+import { cn, getPreferredScrollBehavior } from "@/lib/utils";
 import { toast } from "sonner";
 import { useProgressiveList, LoadMoreTrigger } from "@/hooks/useProgressiveList";
 import { compressImage } from "@/lib/image-compression";
@@ -85,7 +85,7 @@ export function UdharList({
       if (ref) {
         setTimeout(() => {
           ref.scrollIntoView({
-            behavior: "smooth",
+            behavior: getPreferredScrollBehavior(),
             block: "nearest",
           });
         }, 100);
@@ -361,7 +361,7 @@ export function UdharList({
                   }
                 }}
                 className={cn(
-                  "overflow-hidden transition-all",
+                  "overflow-hidden transition-[border-color,box-shadow,opacity]",
                   isPaid
                     ? "border-l-4 border-l-green-500 opacity-75"
                     : isPartial
@@ -634,7 +634,7 @@ export function UdharList({
           if (!open && !receiptViewerOpen) resetDepositForm();
           else setDepositSheetOpen(open);
         }}
-        height="h-[85vh]"
+        height="h-[85dvh]"
       >
         <div className="flex h-full flex-col px-4">
           <DrawerHeader className="flex flex-row items-center justify-between border-b p-4">

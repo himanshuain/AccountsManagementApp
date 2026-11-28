@@ -20,7 +20,7 @@ export function GlobalLoadingBar() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed left-0 right-0 top-0 z-[100] h-1 overflow-hidden"
+          className="fixed left-0 right-0 top-0 z-progress h-1 overflow-hidden"
           style={{ background: "hsl(var(--muted) / 0.3)" }}
         >
           <motion.div
