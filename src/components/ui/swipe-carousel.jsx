@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const ONE_SECOND = 1000;
 const AUTO_DELAY = ONE_SECOND * 10;
-const DRAG_BUFFER = 50;
+const DRAG_BUFFER = 36;
 
 // Resize ImageKit URLs for carousel display to avoid mobile decode limits on very large originals.
 function optimizeForCarousel(src) {
@@ -143,7 +143,7 @@ export function SwipeCarousel({
       <motion.div
         drag={isSingle ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.12}
+        dragElastic={0.65}
         dragMomentum={false}
         style={{ x: dragX }}
         animate={{ translateX: `-${imgIndex * 100}%` }}
