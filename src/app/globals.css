@@ -291,7 +291,7 @@
 }
 
 .date-group-card__body {
-  @apply space-y-4 p-3 sm:p-4;
+  @apply space-y-4 p-3;
 }
 
 .badge-role {
@@ -476,9 +476,9 @@
   transform: scale(0.98);
 }
 
-/* Translucent Header */
+/* Header chrome — solid on all breakpoints */
 .header-glass {
-  @apply border-b border-border bg-background/95 backdrop-blur-md;
+  @apply border-b border-border bg-background;
 }
 
 /* Floating Action Button */

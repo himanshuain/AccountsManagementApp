@@ -21,13 +21,15 @@ export function ChatInputBar({
     <div
       className={cn(
         "fixed bottom-0 left-0 right-0 z-chrome max-w-full overflow-x-hidden",
-        "bg-background/95 backdrop-blur-sm",
+        "bg-background",
         "px-4 pt-2 pb-[calc(1.25rem_+_env(safe-area-inset-bottom,0px))]",
-        "lg:static lg:bg-transparent lg:p-0",
+        "lg:static",
         className
       )}
     >
-      {children && <div className="mb-2 flex items-center gap-2 px-1">{children}</div>}
+      {children && (
+        <div className="mb-2 flex items-center gap-2 px-1 pt-3">{children}</div>
+      )}
 
       <PhotoInputPill
         placeholder={placeholder}

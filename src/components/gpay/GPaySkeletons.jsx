@@ -87,20 +87,43 @@ export function HomePageSkeleton({ className }) {
   );
 }
 
-function TransactionBubbleSkeleton({ withThumb = true }) {
+function TransactionBubbleSkeleton({ withThumb = true, partial = false }) {
   return (
-    <div className="flex w-full justify-end">
-      <div className="flex w-full max-w-md items-start gap-3.5">
-        {withThumb && <Sk className="h-[104px] w-[84px] shrink-0 rounded-xl" />}
-        <div className="min-w-0 flex-1 space-y-2.5 rounded-2xl border border-border/50 bg-card p-3.5 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
-            <Sk className="h-4 w-16 rounded-md" />
-            <Sk className="h-4 w-20 rounded-md" />
+    <div className={cn("flex items-start", withThumb && "gap-3.5")}>
+      {withThumb && <Sk className="h-[104px] w-[84px] shrink-0 rounded-xl" />}
+      <div
+        className={cn(
+          "min-w-0 flex-1 rounded-2xl border border-border bg-card p-4 shadow-sm",
+          withThumb && "min-h-[104px]"
+        )}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Sk className="h-6 w-[5.5rem] rounded-md" />
+            <Sk className="h-5 w-16 rounded-full" />
           </div>
-          <Sk className="h-3 w-full rounded-md" />
-          <Sk className="h-3 max-w-[12rem] w-4/5 rounded-md" />
-          <Sk className="mt-1 h-9 w-full rounded-xl" />
+          <Sk className="h-3 w-12 shrink-0 rounded-md" />
         </div>
+        {partial && <Sk className="mt-1.5 h-3 w-36 rounded-md" />}
+        <div className="mt-3 space-y-1.5">
+          <Sk className="h-3 w-full max-w-[14rem] rounded-md" />
+          <Sk className="h-3 w-24 rounded-md opacity-70" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DateGroupSkeleton({ rows }) {
+  return (
+    <div className="date-group-card">
+      <div className="date-group-card__header">
+        <Sk className="h-9 w-36 rounded-full" />
+      </div>
+      <div className="date-group-card__body">
+        {rows.map((row, i) => (
+          <TransactionBubbleSkeleton key={i} withThumb={row.withThumb} partial={row.partial} />
+        ))}
       </div>
     </div>
   );
@@ -108,65 +131,79 @@ function TransactionBubbleSkeleton({ withThumb = true }) {
 
 export function PersonProfileSkeleton({ className, isSupplier = true }) {
   return (
-    <div className={cn("flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background", className)}>
+    <div
+      className={cn("flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background", className)}
+      aria-busy="true"
+      aria-label="Loading profile"
+    >
       <header className="header-glass shrink-0 border-b border-border">
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Sk className="h-9 w-9 shrink-0 rounded-full" />
-            <Sk className="h-12 w-12 shrink-0 rounded-full" />
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <Sk className="h-4 w-28 rounded-md" />
-                <Sk className="h-4 w-14 rounded-md" />
+        {/* Top row: back · avatar/name · actions */}
+        <div className="flex items-center gap-2 px-4 py-3">
+          <Sk className="h-9 w-9 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Sk className="h-12 w-12 shrink-0 rounded-full ring-2 ring-primary/15" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Sk className="h-5 w-[7.5rem] max-w-[55%] rounded-md" />
+                <Sk className="h-5 w-16 rounded-md" />
               </div>
-              <Sk className="h-3 w-24 rounded-md" />
+              <Sk className="h-3 w-28 rounded-md" />
             </div>
           </div>
-          <div className="flex shrink-0 gap-1">
+          <div className="flex shrink-0 items-center gap-1">
+            <Sk className="h-10 w-10 rounded-full" />
             <Sk className="h-10 w-10 rounded-full" />
             <Sk className="h-10 w-10 rounded-full" />
           </div>
-        </div>
-
-        <div className="px-4 pb-1.5">
-          <Sk className="h-8 w-full rounded-lg" />
         </div>
 
         {isSupplier && (
           <div className="px-4 pb-1.5">
-            <div className="flex gap-1 rounded-lg bg-muted p-0.5">
-              <Sk className="h-8 flex-1 rounded-md bg-card/80" />
-              <Sk className="h-8 flex-1 rounded-md opacity-60" />
+            <div className="flex gap-0.5 rounded-lg bg-muted p-0.5">
+              <Sk className="h-8 flex-1 rounded-md bg-card shadow-sm" />
+              <Sk className="h-8 flex-1 rounded-md opacity-50" />
             </div>
           </div>
         )}
 
-        <div className="px-4 pb-3">
-          <div className="surface-panel space-y-3 p-4">
+        {/* Thin pending summary */}
+        <div className="px-4 pb-2.5 pt-0.5">
+          <div className="space-y-1.5 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <Sk className="h-3 w-24 rounded-md" />
-              <Sk className="h-3 w-20 rounded-md" />
+              <Sk className="h-5 w-[7.25rem] rounded-full" />
+              <div className="flex items-baseline gap-1">
+                <Sk className="h-5 w-20 rounded-md" />
+                <Sk className="h-3 w-10 rounded-md opacity-60" />
+              </div>
             </div>
-            <Sk className="h-1.5 w-full rounded-full" />
-            <div className="grid grid-cols-2 gap-2">
-              <Sk className="h-14 rounded-xl" />
-              <Sk className="h-14 rounded-xl" />
+            <div className="flex items-center gap-2">
+              <Sk className="h-3 w-16 shrink-0 rounded-md" />
+              <Sk className="h-1.5 min-w-0 flex-1 rounded-full" />
+              <Sk className="h-3 w-16 shrink-0 rounded-md" />
             </div>
           </div>
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-hidden px-4 py-4">
-        <div className="flex justify-center">
-          <Sk className="h-6 w-28 rounded-full" />
-        </div>
-        <TransactionBubbleSkeleton withThumb />
-        <TransactionBubbleSkeleton withThumb={false} />
-        <TransactionBubbleSkeleton withThumb />
+      <div className="min-h-0 flex-1 space-y-8 overflow-hidden px-4 py-4">
+        <DateGroupSkeleton
+          rows={[
+            { withThumb: true, partial: false },
+            { withThumb: false, partial: true },
+          ]}
+        />
+        <DateGroupSkeleton rows={[{ withThumb: true, partial: false }]} />
+        <DateGroupSkeleton
+          rows={[
+            { withThumb: false, partial: false },
+            { withThumb: true, partial: true },
+          ]}
+        />
       </div>
 
-      <div className="header-glass shrink-0 border-t border-border p-3 pb-safe">
-        <Sk className="h-11 w-full rounded-2xl" />
+      {/* Compose FAB */}
+      <div className="pointer-events-none flex shrink-0 justify-end px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] pt-2">
+        <Sk className="h-14 w-14 rounded-full" />
       </div>
     </div>
   );

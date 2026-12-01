@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { format, parseISO, isSameDay } from "date-fns";
 import { toast } from "sonner";
+import { motion, AnimatePresence } from "motion/react";
 import { SwipeCarousel } from "@/components/ui/swipe-carousel";
 import { DragCloseDrawer } from "@/components/ui/drag-close-drawer";
 
@@ -445,131 +446,142 @@ function TransactionDetailModal({
                           else delete paymentRefs.current[refKey];
                         }}
                         className={cn(
-                          "group flex items-start gap-3 rounded-xl bg-muted/50 p-3 transition-shadow duration-300",
+                          "group rounded-xl bg-muted/50 p-3 transition-shadow duration-300",
                           highlightedPaymentId === (payment.id || `idx-${idx}`) &&
                             "ring-2 ring-primary ring-offset-2 ring-offset-background"
                         )}
                       >
-                        <div className="flex flex-col items-center pt-1">
-                          <div className="h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
-                          {idx < payments.length - 1 && (
-                            <div className="mt-1 min-h-[40px] w-0.5 flex-1 bg-emerald-500/30" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {payment.isReturn && (
-                                <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
-                                  GR
-                                </span>
-                              )}
-                              {isLumpsumPayment(payment) && (
-                                <span className="rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
-                                  Lumpsum
-                                </span>
-                              )}
-                              {payment.isReturn ? (
-                                <p className="font-mono font-semibold text-blue-600 dark:text-blue-400">
-                                  ₹{paidN.toLocaleString("en-IN")}
-                                </p>
-                              ) : (
-                                <LedgerPaidBillAmounts
-                                  paid={paidN}
-                                  dueBefore={dueWhenPaid}
-                                  dueAfter={leftAfter}
-                                  denominator="dueBefore"
-                                  size="sm"
-                                  align="left"
-                                />
-                              )}
-                            </div>
-                            <div className="flex shrink-0 flex-col items-end gap-1">
-                              {isLatest && <LatestPaymentBadge className="shrink-0 py-px text-[9px]" />}
-                              <p className="text-xs text-muted-foreground">
-                                <DateWithRelative date={payment.date} dateFormat="dd MMM yyyy" />
-                              </p>
-                            </div>
-                          </div>
-                          {!payment.isReturn && leftAfter > 0 && (
-                            <p className="mt-0.5 text-[10px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
-                              Remaining ₹{leftAfter.toLocaleString("en-IN")}
-                            </p>
-                          )}
-                          {isLumpsumPayment(payment) &&
-                            payment.lumpsumTotal != null &&
-                            Number(payment.lumpsumTotal) !== Number(payment.amount) && (
-                              <p className="mt-1 text-[10px] text-muted-foreground">
-                                Part of ₹{Number(payment.lumpsumTotal).toLocaleString("en-IN")}{" "}
-                                lumpsum
-                              </p>
+                        <div className="flex items-start gap-2.5">
+                          <div className="flex w-3 shrink-0 flex-col items-center pt-1.5">
+                            <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
+                            {idx < payments.length - 1 && (
+                              <div className="mt-1 min-h-[40px] w-0.5 flex-1 bg-emerald-500/30" />
                             )}
-                          {getPaymentDisplayNote(payment.notes) && (
-                            <p className="mt-0.5 break-words text-xs text-muted-foreground">
-                              {getPaymentDisplayNote(payment.notes)}
-                            </p>
-                          )}
-
-                          {hasReceipts && (
-                            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                              {receipts.map((receipt, rIdx) => (
-                                <ReceiptThumb
-                                  key={rIdx}
-                                  src={resolveImageUrl(receipt)}
-                                  alt={`Receipt ${rIdx + 1}`}
-                                  onClick={() => onViewImages(receipts, rIdx)}
-                                />
-                              ))}
-                              <div className="ml-1 self-center text-[10px] text-muted-foreground">
-                                {receipts.length} receipt{receipts.length > 1 ? "s" : ""}
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="mt-2 flex items-center gap-2">
-                            <button
-                              onClick={() => onEditPayment?.(payment)}
-                              className="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs transition-colors hover:bg-accent"
-                            >
-                              <Pencil className="h-3 w-3" />
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => setPaymentToDelete(payment)}
-                              className="flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-1 text-xs text-destructive transition-colors hover:bg-destructive/20"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                              Delete
-                            </button>
                           </div>
 
-                          {paymentToDelete?.id === payment.id && (
-                            <div className="animate-slide-up mt-3 rounded-xl border border-destructive/20 bg-destructive/10 p-3">
-                              <p className="mb-2 text-sm font-medium text-destructive">
-                                Delete payment of ₹
-                                {(Number(payment.amount) || 0).toLocaleString("en-IN")}?
-                              </p>
-                              <p className="mb-3 text-xs text-muted-foreground">
-                                This action cannot be undone.
-                              </p>
-                              <div className="flex gap-2">
-                                <button
-                                  onClick={() => setPaymentToDelete(null)}
-                                  className="flex-1 rounded-lg bg-muted px-3 py-2 text-sm font-medium"
-                                >
-                                  Cancel
-                                </button>
-                                <button
-                                  onClick={() => handleDeletePayment(payment.id)}
-                                  disabled={deletingPaymentId === payment.id}
-                                  className="flex-1 rounded-lg bg-destructive px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
-                                >
-                                  {deletingPaymentId === payment.id ? "Deleting..." : "Delete"}
-                                </button>
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {payment.isReturn && (
+                                    <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                                      GR
+                                    </span>
+                                  )}
+                                  {isLumpsumPayment(payment) && (
+                                    <span className="rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                                      Lumpsum
+                                    </span>
+                                  )}
+                                  {payment.isReturn ? (
+                                    <p className="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">
+                                      ₹{paidN.toLocaleString("en-IN")}
+                                    </p>
+                                  ) : (
+                                    <LedgerPaidBillAmounts
+                                      paid={paidN}
+                                      dueBefore={dueWhenPaid}
+                                      dueAfter={leftAfter}
+                                      denominator="dueBefore"
+                                      size="sm"
+                                      align="left"
+                                    />
+                                  )}
+                                </div>
+                                {!payment.isReturn && leftAfter > 0 && (
+                                  <p className="text-[10px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
+                                    Remaining ₹{leftAfter.toLocaleString("en-IN")}
+                                  </p>
+                                )}
+                                {isLumpsumPayment(payment) &&
+                                  payment.lumpsumTotal != null &&
+                                  Number(payment.lumpsumTotal) !== Number(payment.amount) && (
+                                    <p className="text-[10px] text-muted-foreground">
+                                      Part of ₹
+                                      {Number(payment.lumpsumTotal).toLocaleString("en-IN")} lumpsum
+                                    </p>
+                                  )}
+                                {getPaymentDisplayNote(payment.notes) && (
+                                  <p className="break-words text-xs text-muted-foreground">
+                                    {getPaymentDisplayNote(payment.notes)}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
+                                {isLatest && (
+                                  <LatestPaymentBadge className="shrink-0 py-px text-[9px]" />
+                                )}
+                                <p className="text-xs text-muted-foreground">
+                                  <DateWithRelative date={payment.date} dateFormat="dd MMM yyyy" />
+                                </p>
                               </div>
                             </div>
-                          )}
+
+                            {hasReceipts && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {receipts.map((receipt, rIdx) => (
+                                  <ReceiptThumb
+                                    key={rIdx}
+                                    src={resolveImageUrl(receipt)}
+                                    alt={`Receipt ${rIdx + 1}`}
+                                    onClick={() => onViewImages(receipts, rIdx)}
+                                  />
+                                ))}
+                                <span className="text-[10px] text-muted-foreground">
+                                  {receipts.length} receipt{receipts.length > 1 ? "s" : ""}
+                                </span>
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => onEditPayment?.(payment)}
+                                className="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs transition-colors hover:bg-accent"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPaymentToDelete(payment)}
+                                className="flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-1 text-xs text-destructive transition-colors hover:bg-destructive/20"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                Delete
+                              </button>
+                            </div>
+
+                            {paymentToDelete?.id === payment.id && (
+                              <div className="animate-slide-up rounded-xl border border-destructive/20 bg-destructive/10 p-3">
+                                <p className="mb-2 text-sm font-medium text-destructive">
+                                  Delete payment of ₹
+                                  {(Number(payment.amount) || 0).toLocaleString("en-IN")}?
+                                </p>
+                                <p className="mb-3 text-xs text-muted-foreground">
+                                  This action cannot be undone.
+                                </p>
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setPaymentToDelete(null)}
+                                    className="flex-1 rounded-lg bg-muted px-3 py-2 text-sm font-medium"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeletePayment(payment.id)}
+                                    disabled={deletingPaymentId === payment.id}
+                                    className="flex-1 rounded-lg bg-destructive px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                                  >
+                                    {deletingPaymentId === payment.id ? "Deleting..." : "Delete"}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
@@ -2513,8 +2525,8 @@ export default function PersonChatPage() {
           </div>
         )}
 
-        {/* Summary — hides on scroll; top chrome stays visible */}
-        <div ref={summaryChromeRef} className="overflow-hidden">
+        {/* Summary — stays visible while scrolling */}
+        <div ref={summaryChromeRef}>
           <div className="px-4 pb-2.5 pt-0.5">
             <div
               className={cn(
@@ -2691,93 +2703,160 @@ export default function PersonChatPage() {
         )}
       </div>
 
-      {/* Compose: FAB by default; expands to input + lumpsum. Scroll collapses back to FAB (keeps draft). */}
-      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-sticky">
-        {composeOpen ? (
-          <ChatInputBar
-            className="!static w-full"
-            placeholder="Enter amount..."
-            inputValue={chatInputValue}
-            onInputChange={setChatInputValue}
-            submitLabel={isSupplier ? "Add transaction" : "Add udhar"}
-            onSubmit={(value, attachments) => {
-              if (!isOnline) {
-                toast.error("Cannot add while offline");
-                return;
-              }
+      {/* Local blur near the bottom compose — tap dismisses */}
+      <AnimatePresence>
+        {composeOpen && (
+          <motion.button
+            key="compose-scrim"
+            type="button"
+            aria-label="Dismiss compose"
+            className="fixed inset-x-0 bottom-0 z-sticky h-[min(42dvh,22rem)] bg-gradient-to-t from-background/80 via-background/45 to-transparent backdrop-blur-[6px] dark:from-black/55 dark:via-black/30 dark:to-transparent [mask-image:linear-gradient(to_top,black_55%,transparent)]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            onClick={() => setComposeOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
-              const amount = !isNaN(Number(value)) && value.trim() !== "" ? Number(value) : "";
-              const notes = isNaN(Number(value)) || value.trim() === "" ? value : "";
-              const files = attachments.map(item => item.file).filter(Boolean);
-
-              setChatInputValue("");
-              setComposeOpen(false);
-
-              const payload = {
-                draft: { amount, notes },
-                quickCapture: {
-                  ...(isSupplier ? { supplierId: id } : { customerId: id }),
-                  images: files,
-                },
-              };
-              if (isSupplier) {
-                dispatch({ type: "OPEN_TRANSACTION_FORM", payload });
-              } else {
-                dispatch({ type: "OPEN_UDHAR_FORM", payload });
-              }
-            }}
-            disabled={!isOnline}
-          >
-            {person.upiId && (
-              <button
-                type="button"
-                onClick={handleUpiPay}
-                className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
-              >
-                <ExternalLink className="h-3 w-3" />
-                Pay
-              </button>
-            )}
-
-            {isSupplier ? (
-              <LumpsumPaymentDrawer
-                type="supplier"
-                totalPending={totals.pending}
-                pendingItems={pendingItems}
-                onPayBills={handleLumpsumPay}
-                disabled={!isOnline}
-              />
-            ) : (
-              <LumpsumPaymentDrawer
-                type="customer"
-                totalPending={totals.pending}
-                pendingItems={pendingItems}
-                onPayBills={handleLumpsumPay}
-                disabled={!isOnline}
-              />
-            )}
-          </ChatInputBar>
-        ) : (
-          <div className="flex justify-end px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] pt-2">
+      {/* Compose: +/× stays in one bottom-right slot; panel opens under it. */}
+      <div
+        ref={footerRef}
+        className="pointer-events-none fixed bottom-0 left-0 right-0 z-chrome"
+      >
+        <div className="flex flex-col gap-2 px-4 pb-[calc(1.25rem_+_env(safe-area-inset-bottom,0px))] pt-2">
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => {
+                if (composeOpen) {
+                  setComposeOpen(false);
+                  return;
+                }
                 setComposeOpen(true);
                 showChrome();
               }}
               disabled={!isOnline}
-              aria-label={isSupplier ? "Add transaction" : "Add udhar"}
+              aria-label={
+                composeOpen ? "Close" : isSupplier ? "Add transaction" : "Add udhar"
+              }
+              aria-expanded={composeOpen}
               className={cn(
-                "flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-[transform,background-color,box-shadow,opacity]",
-                "bg-primary text-primary-foreground hover:scale-110 active:scale-95",
-                "disabled:pointer-events-none disabled:opacity-50",
-                "dark:shadow-[0_0_12px_hsl(var(--primary)/0.25),0_4px_16px_rgba(0,0,0,0.4)]"
+                "pointer-events-auto relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-lg",
+                "transition-[transform,background-color,box-shadow,color] duration-200",
+                "active:scale-95 disabled:pointer-events-none disabled:opacity-50",
+                composeOpen
+                  ? "bg-muted text-foreground hover:bg-accent"
+                  : "bg-primary text-primary-foreground hover:scale-110 dark:shadow-[0_0_12px_hsl(var(--primary)/0.25),0_4px_16px_rgba(0,0,0,0.4)]"
               )}
             >
-              <Plus className="h-6 w-6" strokeWidth={1.5} />
+              <AnimatePresence mode="wait" initial={false}>
+                {composeOpen ? (
+                  <motion.span
+                    key="compose-close"
+                    className="absolute inset-0 flex items-center justify-center"
+                    initial={{ opacity: 0, filter: "blur(4px)", rotate: -45, scale: 0.85 }}
+                    animate={{ opacity: 1, filter: "blur(0px)", rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, filter: "blur(4px)", rotate: 45, scale: 0.85 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                  >
+                    <X className="h-6 w-6" strokeWidth={1.5} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="compose-add"
+                    className="absolute inset-0 flex items-center justify-center"
+                    initial={{ opacity: 0, filter: "blur(4px)", rotate: 45, scale: 0.85 }}
+                    animate={{ opacity: 1, filter: "blur(0px)", rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, filter: "blur(4px)", rotate: -45, scale: 0.85 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                  >
+                    <Plus className="h-6 w-6" strokeWidth={1.5} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
           </div>
-        )}
+
+          <AnimatePresence initial={false}>
+            {composeOpen && (
+              <motion.div
+                key="compose-panel"
+                className="pointer-events-auto w-full origin-top overflow-hidden"
+                initial={{ opacity: 0, y: -8, height: 0 }}
+                animate={{ opacity: 1, y: 0, height: "auto" }}
+                exit={{ opacity: 0, y: -6, height: 0 }}
+                transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.85 }}
+              >
+                <ChatInputBar
+                  className="!static w-full !px-0 !pt-0 !pb-0"
+                  placeholder="Enter amount..."
+                  inputValue={chatInputValue}
+                  onInputChange={setChatInputValue}
+                  submitLabel={isSupplier ? "Add transaction" : "Add udhar"}
+                  onSubmit={(value, attachments) => {
+                    if (!isOnline) {
+                      toast.error("Cannot add while offline");
+                      return;
+                    }
+
+                    const amount =
+                      !isNaN(Number(value)) && value.trim() !== "" ? Number(value) : "";
+                    const notes = isNaN(Number(value)) || value.trim() === "" ? value : "";
+                    const files = attachments.map(item => item.file).filter(Boolean);
+
+                    setChatInputValue("");
+                    setComposeOpen(false);
+
+                    const payload = {
+                      draft: { amount, notes },
+                      quickCapture: {
+                        ...(isSupplier ? { supplierId: id } : { customerId: id }),
+                        images: files,
+                      },
+                    };
+                    if (isSupplier) {
+                      dispatch({ type: "OPEN_TRANSACTION_FORM", payload });
+                    } else {
+                      dispatch({ type: "OPEN_UDHAR_FORM", payload });
+                    }
+                  }}
+                  disabled={!isOnline}
+                >
+                  {person.upiId && (
+                    <button
+                      type="button"
+                      onClick={handleUpiPay}
+                      className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Pay
+                    </button>
+                  )}
+
+                  {isSupplier ? (
+                    <LumpsumPaymentDrawer
+                      type="supplier"
+                      totalPending={totals.pending}
+                      pendingItems={pendingItems}
+                      onPayBills={handleLumpsumPay}
+                      disabled={!isOnline}
+                    />
+                  ) : (
+                    <LumpsumPaymentDrawer
+                      type="customer"
+                      totalPending={totals.pending}
+                      pendingItems={pendingItems}
+                      onPayBills={handleLumpsumPay}
+                      disabled={!isOnline}
+                    />
+                  )}
+                </ChatInputBar>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       {/* Transaction Detail Modal */}
