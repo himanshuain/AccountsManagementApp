@@ -326,10 +326,10 @@ function IncomeModal({ open, onClose }) {
                 <button
                   type="button"
                   onClick={() => setActiveIncomeForm(null)}
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   aria-label="Close add income"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -453,10 +453,10 @@ function IncomeModal({ open, onClose }) {
                 <button
                   type="button"
                   onClick={() => setActiveIncomeForm(null)}
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   aria-label="Close bulk add"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
               <BulkIncomeForm
@@ -1336,8 +1336,13 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
         <div className="p-4">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="font-heading text-xl">Biometric Lock</h2>
-            <button onClick={onClose} className="rounded-full p-2 transition-colors hover:bg-muted">
-              <X className="h-5 w-5" />
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              aria-label="Close"
+            >
+              <X className="h-5 w-5" strokeWidth={1.5} />
             </button>
           </div>
 

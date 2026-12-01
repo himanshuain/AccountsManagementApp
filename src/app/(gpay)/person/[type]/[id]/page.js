@@ -1444,9 +1444,12 @@ export default function PersonChatPage() {
   const [editingLumpsumGroup, setEditingLumpsumGroup] = useState(null);
   const [isSubmittingLumpsumEdit, setIsSubmittingLumpsumEdit] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(false);
   const [profileTab, setProfileTabState] = useState("bills");
   const [billsSortOrder, setBillsSortOrder] = useState("newest");
   const [chatInputValue, setChatInputValue] = useState("");
+  const searchInputRef = useRef(null);
 
   const blocksBackground = profileOverlayBlocksBackground({
     ...overlayGateState,
@@ -1694,6 +1697,26 @@ export default function PersonChatPage() {
       : personTransactions.length > 0
     : personTransactions.length > 0;
 
+  useEffect(() => {
+    if (!searchOpen) return;
+    const id = requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!composeOpen) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => setComposeOpen(false);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [composeOpen]);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    setSearchQuery("");
+  }, []);
+
   const scrollToTransaction = useCallback(
     txnId => {
       setProfileTab("bills");
@@ -1757,10 +1780,10 @@ export default function PersonChatPage() {
         setTimeout(() => setHighlightedTxn(null), 3000);
       }, 300);
     } else if (scrollRef.current && !highlightTxnId && personTransactions.length > 0) {
+      // Both sort modes put the "start" of the list at the top (newest or oldest).
       setTimeout(() => {
         if (scrollRef.current) {
-          scrollRef.current.scrollTop =
-            billsSortOrder === "newest" ? 0 : scrollRef.current.scrollHeight;
+          scrollRef.current.scrollTop = 0;
         }
       }, 100);
     }
@@ -2268,156 +2291,181 @@ export default function PersonChatPage() {
         ref={headerRef}
         className="header-glass fixed top-0 left-0 right-0 z-chrome border-b border-border"
       >
-        {/* Top row */}
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.back()}
-              className="-ml-1 rounded-full p-2 transition-colors hover:bg-accent"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
+        {/* Top row — person chrome, or search mode */}
+        <div className="flex items-center gap-2 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => (searchOpen ? closeSearch() : router.back())}
+            className="-ml-1 shrink-0 rounded-full p-2 transition-colors hover:bg-accent"
+            aria-label={searchOpen ? "Close search" : "Go back"}
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
 
-            <div
-              className="flex cursor-pointer items-center gap-3 active:scale-[0.98] transition-transform"
-              onClick={() => dispatch({ type: "SET_SHOW_PROFILE", payload: true })}
-            >
-              <PersonAvatar
-                name={person.companyName || person.name}
-                image={person.profilePicture}
-                size="lg"
-                className="avatar-hero ring-2 ring-primary/20"
-              />
-              <div className="flex flex-col">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-heading text-lg break-words">
-                    {person.companyName || person.name}
-                  </p>
-                  <span className="badge-role flex-shrink-0">
-                    {isSupplier ? "Supplier" : "Customer"}
-                  </span>
-                </div>
-                {person.phone && (
-                  <p className="text-xs text-muted-foreground font-mono">{person.phone}</p>
-                )}
+          {searchOpen ? (
+            <>
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="Search"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  onFocus={showChrome}
+                  className="h-10 w-full rounded-xl border-0 bg-muted pl-8 pr-3 text-base outline-none focus:ring-2 focus:ring-primary/50"
+                />
               </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1">
-            {person.phone && (
-              <button
-                onClick={handleCall}
-                className="rounded-full p-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 transition-colors hover:bg-emerald-500/20"
-              >
-                <Phone className="h-5 w-5" />
-              </button>
-            )}
-
-            <div className="relative">
-              <button
-                onClick={() => dispatch({ type: "SET_SHOW_MENU", payload: !showMenu })}
-                className="rounded-full p-2.5 transition-colors hover:bg-accent"
-              >
-                <MoreVertical className="h-5 w-5" />
-              </button>
-
-              {showMenu && (
-                <>
-                  <div
-                    className="fixed inset-0 z-drawer"
-                    onClick={() => dispatch({ type: "SET_SHOW_MENU", payload: false })}
-                  />
-                  <div className="absolute right-0 top-full z-popover mt-1 w-48 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
-                    <button
-                      onClick={() => {
-                        dispatch({ type: "SET_SHOW_MENU", payload: false });
-                        dispatch({ type: "SET_EDIT_FORM_OPEN", payload: true });
-                      }}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent"
-                    >
-                      <Pencil className="h-4 w-4" />
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => {
-                        dispatch({ type: "SET_SHOW_MENU", payload: false });
-                        dispatch({ type: "SET_DELETE_DIALOG_OPEN", payload: true });
-                      }}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left text-destructive transition-colors hover:bg-destructive/10"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      Delete
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Search Bar */}
-        <div className="px-4 pb-1.5">
-          <div className="flex items-center gap-1.5">
-            <div className="relative min-w-0 flex-1">
-              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder={
-                  isSupplier && profileTab === "payments"
-                    ? "Search payments..."
-                    : `Search ${isSupplier ? "bills" : "udhars"}, amounts, or bill text...`
-                }
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                onFocus={showChrome}
-                className="h-8 w-full rounded-lg border-0 bg-muted pl-8 pr-7 text-xs outline-none focus:ring-2 focus:ring-primary/50"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 transition-colors hover:bg-accent"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-            {showListSort && (
               <button
                 type="button"
-                onClick={() => setBillsSortOrder(prev => (prev === "newest" ? "oldest" : "newest"))}
-                className={cn(
-                  "flex h-8 shrink-0 items-center gap-1 rounded-lg bg-muted px-2 text-[11px] font-medium transition-colors hover:bg-accent",
-                  billsSortOrder === "newest"
-                    ? "text-primary ring-1 ring-primary/30"
-                    : "text-muted-foreground"
-                )}
-                aria-label={
-                  billsSortOrder === "newest"
-                    ? "Sort by newest, tap for oldest"
-                    : "Sort by oldest, tap for newest"
-                }
+                onClick={closeSearch}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                aria-label="Close search"
               >
-                {billsSortOrder === "newest" ? (
-                  <ArrowDownWideNarrow className="h-3.5 w-3.5 shrink-0" />
-                ) : (
-                  <ArrowUpWideNarrow className="h-3.5 w-3.5 shrink-0" />
-                )}
-                <span className="whitespace-nowrap">
-                  {billsSortOrder === "newest" ? "Newest" : "Oldest"}
-                </span>
+                <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
-            )}
-          </div>
-          {searchQuery && (
-            <p className="mt-1 text-[10px] text-muted-foreground">
-              {isSupplier && profileTab === "payments"
-                ? `${filteredPaymentCount} of ${supplierPaymentLedger.length} payments`
-                : `${filteredTransactions.length} of ${personTransactions.length} results`}
-            </p>
+            </>
+          ) : (
+            <>
+              <div
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 transition-transform active:scale-[0.98]"
+                onClick={() => dispatch({ type: "SET_SHOW_PROFILE", payload: true })}
+              >
+                <PersonAvatar
+                  name={person.companyName || person.name}
+                  image={person.profilePicture}
+                  size="lg"
+                  className="avatar-hero ring-2 ring-primary/20"
+                />
+                <div className="flex min-w-0 flex-col">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-heading text-lg break-words">
+                      {person.companyName || person.name}
+                    </p>
+                    <span className="badge-role flex-shrink-0">
+                      {isSupplier ? "Supplier" : "Customer"}
+                    </span>
+                  </div>
+                  {person.phone && (
+                    <p className="font-mono text-xs text-muted-foreground">{person.phone}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchOpen(true);
+                    showChrome();
+                  }}
+                  className="rounded-full p-2.5 transition-colors hover:bg-accent"
+                  aria-label="Search"
+                >
+                  <Search className="h-5 w-5" strokeWidth={1.5} />
+                </button>
+
+                {person.phone && (
+                  <button
+                    type="button"
+                    onClick={handleCall}
+                    className="rounded-full bg-emerald-500/10 p-2.5 text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                  >
+                    <Phone className="h-5 w-5" />
+                  </button>
+                )}
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => dispatch({ type: "SET_SHOW_MENU", payload: !showMenu })}
+                    className="rounded-full p-2.5 transition-colors hover:bg-accent"
+                  >
+                    <MoreVertical className="h-5 w-5" />
+                  </button>
+
+                  {showMenu && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-drawer"
+                        onClick={() => dispatch({ type: "SET_SHOW_MENU", payload: false })}
+                      />
+                      <div className="absolute right-0 top-full z-popover mt-1 w-56 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-lg">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            dispatch({ type: "SET_SHOW_MENU", payload: false });
+                            dispatch({ type: "SET_EDIT_FORM_OPEN", payload: true });
+                          }}
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent"
+                        >
+                          <Pencil className="h-4 w-4" />
+                          Edit
+                        </button>
+                        {showListSort && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              dispatch({ type: "SET_SHOW_MENU", payload: false });
+                              setBillsSortOrder(prev => (prev === "newest" ? "oldest" : "newest"));
+                            }}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent"
+                          >
+                            {billsSortOrder === "newest" ? (
+                              <ArrowUpWideNarrow className="h-4 w-4 shrink-0" />
+                            ) : (
+                              <ArrowDownWideNarrow className="h-4 w-4 shrink-0" />
+                            )}
+                            {billsSortOrder === "newest"
+                              ? "Sort by old first"
+                              : "Sort by new first"}
+                          </button>
+                        )}
+                        {isSupplier && personTransactions.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              dispatch({ type: "SET_SHOW_MENU", payload: false });
+                              try {
+                                exportSupplierTransactionsPDF(person, personTransactions);
+                                toast.success("PDF exported");
+                              } catch (err) {
+                                toast.error("Failed to export PDF");
+                              }
+                            }}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent"
+                          >
+                            <FileDown className="h-4 w-4" />
+                            Download PDF report
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            dispatch({ type: "SET_SHOW_MENU", payload: false });
+                            dispatch({ type: "SET_DELETE_DIALOG_OPEN", payload: true });
+                          }}
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-destructive transition-colors hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </>
           )}
         </div>
+
+        {searchOpen && searchQuery && (
+          <p className="px-4 pb-1.5 text-[10px] text-muted-foreground">
+            {isSupplier && profileTab === "payments"
+              ? `${filteredPaymentCount} of ${supplierPaymentLedger.length} payments`
+              : `${filteredTransactions.length} of ${personTransactions.length} results`}
+          </p>
+        )}
 
         {/* Supplier profile tabs */}
         {isSupplier && (
@@ -2465,64 +2513,63 @@ export default function PersonChatPage() {
           </div>
         )}
 
-        {/* Summary — hides on scroll (below tabs / search); top chrome stays visible */}
+        {/* Summary — hides on scroll; top chrome stays visible */}
         <div ref={summaryChromeRef} className="overflow-hidden">
-          <div className="px-4 pb-4 pt-0.5">
+          <div className="px-4 pb-2.5 pt-0.5">
             <div
               className={cn(
-                "overflow-hidden rounded-xl border px-3 py-2.5 shadow-sm",
+                "overflow-hidden rounded-xl border px-3 py-2 shadow-sm",
                 totals.pending <= 0 && totals.total > 0
                   ? "border-emerald-500/25 bg-emerald-500/10"
                   : "border-border bg-card"
               )}
             >
               {totals.pending > 0 ? (
-                <>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                    {isSupplier ? "You owe" : "They owe"}
-                    {pendingItems.length > 0 && (
-                      <span className="ml-1.5 font-normal normal-case tracking-normal text-muted-foreground/85">
-                        · {pendingItems.length}{" "}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    {pendingItems.length > 0 ? (
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                        {pendingItems.length} pending{" "}
                         {isSupplier
                           ? `bill${pendingItems.length === 1 ? "" : "s"}`
                           : `udhar${pendingItems.length === 1 ? "" : "s"}`}
                       </span>
+                    ) : (
+                      <span />
                     )}
-                  </p>
-
-                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums tracking-tight text-money-pending">
-                    ₹{totals.pending.toLocaleString("en-IN")}
-                  </p>
+                    <p className="font-mono text-base font-bold tabular-nums tracking-tight text-money-pending">
+                      ₹{totals.pending.toLocaleString("en-IN")}
+                      <span className="ml-1 text-[10px] font-medium normal-case tracking-normal text-muted-foreground">
+                        pending
+                      </span>
+                    </p>
+                  </div>
 
                   {totals.total > 0 && (
-                    <div className="mt-2 space-y-1.5 border-t border-border/50 pt-2">
-                      {totals.paid > 0 && (
-                        <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className="h-full w-full origin-left rounded-full bg-emerald-600 transition-transform duration-500 dark:bg-emerald-500"
-                            style={{
-                              transform: `scaleX(${Math.min(Math.max(totals.progress, 0), 100) / 100})`,
-                            }}
-                          />
-                        </div>
-                      )}
-                      <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="text-muted-foreground">
-                          Total{" "}
-                          <span className="font-mono font-semibold tabular-nums text-foreground">
-                            ₹{totals.total.toLocaleString("en-IN")}
-                          </span>
+                    <div className="flex items-center gap-2">
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                        Paid{" "}
+                        <span className="font-mono font-semibold tabular-nums text-money-positive">
+                          ₹{totals.paid.toLocaleString("en-IN")}
                         </span>
-                        <span className="text-muted-foreground">
-                          Paid{" "}
-                          <span className="font-mono font-semibold tabular-nums text-money-positive">
-                            ₹{totals.paid.toLocaleString("en-IN")}
-                          </span>
-                        </span>
+                      </span>
+                      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full w-full origin-left rounded-full bg-emerald-600 transition-transform duration-500 dark:bg-emerald-500"
+                          style={{
+                            transform: `scaleX(${Math.min(Math.max(totals.progress, 0), 100) / 100})`,
+                          }}
+                        />
                       </div>
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                        Total{" "}
+                        <span className="font-mono font-semibold tabular-nums text-foreground">
+                          ₹{totals.total.toLocaleString("en-IN")}
+                        </span>
+                      </span>
                     </div>
                   )}
-                </>
+                </div>
               ) : totals.total > 0 ? (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
@@ -2644,89 +2691,93 @@ export default function PersonChatPage() {
         )}
       </div>
 
-      {/* Chat Input Bar */}
-      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-sticky will-change-transform">
-        <ChatInputBar
-          className="!static w-full"
-          placeholder="Enter amount..."
-          inputValue={chatInputValue}
-          onInputChange={setChatInputValue}
-          submitLabel={isSupplier ? "Add transaction" : "Add udhar"}
-          onSubmit={(value, attachments) => {
-            if (!isOnline) {
-              toast.error("Cannot add while offline");
-              return;
-            }
+      {/* Compose: FAB by default; expands to input + lumpsum. Scroll collapses back to FAB (keeps draft). */}
+      <div ref={footerRef} className="fixed bottom-0 left-0 right-0 z-sticky">
+        {composeOpen ? (
+          <ChatInputBar
+            className="!static w-full"
+            placeholder="Enter amount..."
+            inputValue={chatInputValue}
+            onInputChange={setChatInputValue}
+            submitLabel={isSupplier ? "Add transaction" : "Add udhar"}
+            onSubmit={(value, attachments) => {
+              if (!isOnline) {
+                toast.error("Cannot add while offline");
+                return;
+              }
 
-            const amount = !isNaN(Number(value)) && value.trim() !== "" ? Number(value) : "";
-            const notes = isNaN(Number(value)) || value.trim() === "" ? value : "";
-            const files = attachments.map(item => item.file).filter(Boolean);
+              const amount = !isNaN(Number(value)) && value.trim() !== "" ? Number(value) : "";
+              const notes = isNaN(Number(value)) || value.trim() === "" ? value : "";
+              const files = attachments.map(item => item.file).filter(Boolean);
 
-            setChatInputValue("");
+              setChatInputValue("");
+              setComposeOpen(false);
 
-            const payload = {
-              draft: { amount, notes },
-              quickCapture: {
-                ...(isSupplier ? { supplierId: id } : { customerId: id }),
-                images: files,
-              },
-            };
-            if (isSupplier) {
-              dispatch({ type: "OPEN_TRANSACTION_FORM", payload });
-            } else {
-              dispatch({ type: "OPEN_UDHAR_FORM", payload });
-            }
-          }}
-          disabled={!isOnline}
-        >
-          {/* UPI Pay Button */}
-          {person.upiId && (
+              const payload = {
+                draft: { amount, notes },
+                quickCapture: {
+                  ...(isSupplier ? { supplierId: id } : { customerId: id }),
+                  images: files,
+                },
+              };
+              if (isSupplier) {
+                dispatch({ type: "OPEN_TRANSACTION_FORM", payload });
+              } else {
+                dispatch({ type: "OPEN_UDHAR_FORM", payload });
+              }
+            }}
+            disabled={!isOnline}
+          >
+            {person.upiId && (
+              <button
+                type="button"
+                onClick={handleUpiPay}
+                className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
+              >
+                <ExternalLink className="h-3 w-3" />
+                Pay
+              </button>
+            )}
+
+            {isSupplier ? (
+              <LumpsumPaymentDrawer
+                type="supplier"
+                totalPending={totals.pending}
+                pendingItems={pendingItems}
+                onPayBills={handleLumpsumPay}
+                disabled={!isOnline}
+              />
+            ) : (
+              <LumpsumPaymentDrawer
+                type="customer"
+                totalPending={totals.pending}
+                pendingItems={pendingItems}
+                onPayBills={handleLumpsumPay}
+                disabled={!isOnline}
+              />
+            )}
+          </ChatInputBar>
+        ) : (
+          <div className="flex justify-end px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] pt-2">
             <button
-              onClick={handleUpiPay}
-              className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
-            >
-              <ExternalLink className="h-3 w-3" />
-              Pay
-            </button>
-          )}
-
-          {/* PDF Export Button - Only for suppliers */}
-          {isSupplier && personTransactions.length > 0 && (
-            <button
+              type="button"
               onClick={() => {
-                try {
-                  exportSupplierTransactionsPDF(person, personTransactions);
-                  toast.success("PDF exported");
-                } catch (err) {
-                  toast.error("Failed to export PDF");
-                }
+                setComposeOpen(true);
+                showChrome();
               }}
-              className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
+              disabled={!isOnline}
+              aria-label={isSupplier ? "Add transaction" : "Add udhar"}
+              className={cn(
+                "flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-[transform,background-color,box-shadow,opacity]",
+                "bg-primary text-primary-foreground hover:scale-110 active:scale-95",
+                "disabled:pointer-events-none disabled:opacity-50",
+                "dark:shadow-[0_0_12px_hsl(var(--primary)/0.25),0_4px_16px_rgba(0,0,0,0.4)]"
+              )}
             >
-              <FileDown className="h-3 w-3" />
-              PDF
+              <Plus className="h-6 w-6" strokeWidth={1.5} />
             </button>
-          )}
-
-          {/* Lumpsum Payment Button */}
-          {isSupplier ? (
-            <LumpsumPaymentDrawer
-              type="supplier"
-              totalPending={totals.pending}
-              pendingItems={pendingItems}
-              onPayBills={handleLumpsumPay}
-              disabled={!isOnline}
-            />
-          ) : (
-            <LumpsumPaymentDrawer
-              type="customer"
-              totalPending={totals.pending}
-              pendingItems={pendingItems}
-              onPayBills={handleLumpsumPay}
-              disabled={!isOnline}
-            />
-          )}
-        </ChatInputBar>
+          </div>
+        )}
       </div>
 
       {/* Transaction Detail Modal */}

@@ -8,10 +8,11 @@ const HIDE_SCROLL_PX = 140;
 /** Px of upward scroll to fully show chrome */
 const SHOW_SCROLL_PX = 90;
 /** Summary block max height for collapse (px) — matches tallest summary card */
-const SUMMARY_MAX_HEIGHT_PX = 160;
+const SUMMARY_MAX_HEIGHT_PX = 100;
 
 /**
- * Scroll-linked chrome: 0 = fully visible, 1 = summary + footer hidden.
+ * Scroll-linked chrome: 0 = fully visible, 1 = summary hidden.
+ * Footer (compose FAB / sheet) stays put; draft compose collapses separately in the page.
  * DOM updates are imperative during scroll — no React re-renders per frame.
  */
 export function useProfileScrollChrome(scrollRef, { enabled = true, layoutKey = "default" } = {}) {
@@ -46,18 +47,13 @@ export function useProfileScrollChrome(scrollRef, { enabled = true, layoutKey = 
       summaryEl.style.pointerEvents = clamped >= 0.92 ? "none" : "";
     }
 
-    const footerEl = footerRef.current;
-    if (footerEl) {
-      footerEl.style.transform = `translate3d(0, ${clamped * 100}%, 0)`;
-      footerEl.style.pointerEvents = clamped >= 0.92 ? "none" : "";
-    }
-
     const compactH = compactHeaderH.current || expandedHeaderH.current;
     const expandedH = expandedHeaderH.current || compactH;
     const footH = expandedFooterH.current;
     const minPad = 12;
     const paddingTop = Math.max(minPad, expandedH - (expandedH - compactH) * clamped);
-    const paddingBottom = Math.max(minPad, footH - (footH - minPad) * clamped);
+    // Footer stays visible (FAB / compose) — only summary collapses with scroll.
+    const paddingBottom = Math.max(minPad, footH);
 
     const listEl = scrollRef.current;
     if (listEl) {

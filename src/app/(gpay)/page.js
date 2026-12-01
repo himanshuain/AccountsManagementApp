@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
@@ -157,8 +157,10 @@ function AppliedFilterPill({ label, onRemove }) {
 export default function GPayHomePage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchPickerOpen, setSearchPickerOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const searchInputRef = useRef(null);
   const [sortBy, setSortBy] = useState("amount");
   const [filterBy, setFilterBy] = useState("all");
 
@@ -340,6 +342,8 @@ export default function GPayHomePage() {
       case "search":
         setSearchQuery("");
         setSearchPickerOpen(false);
+        setSearchOpen(false);
+        searchInputRef.current?.blur();
         break;
       case "type":
         setFilterBy("all");
@@ -358,7 +362,15 @@ export default function GPayHomePage() {
   const clearSearch = useCallback(() => {
     setSearchQuery("");
     setSearchPickerOpen(false);
+    setSearchOpen(false);
+    searchInputRef.current?.blur();
   }, []);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const id = requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [searchOpen]);
 
   const searchSuggestions = useMemo(() => {
     const q = searchQuery.trim();
@@ -385,6 +397,8 @@ export default function GPayHomePage() {
   const openPersonFromSearch = useCallback(
     person => {
       setSearchQuery("");
+      setSearchPickerOpen(false);
+      setSearchOpen(false);
       router.push(`/person/${person.type}/${person.id}`);
     },
     [router]
@@ -501,10 +515,11 @@ export default function GPayHomePage() {
             <div className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                strokeWidth={2}
+                strokeWidth={1.5}
                 aria-hidden
               />
               <input
+                ref={searchInputRef}
                 type="text"
                 role="searchbox"
                 enterKeyHint="search"
@@ -512,6 +527,7 @@ export default function GPayHomePage() {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 onFocus={() => {
+                  setSearchOpen(true);
                   if (searchSuggestions.length > 0) setSearchPickerOpen(true);
                 }}
                 onKeyDown={e => {
@@ -520,42 +536,45 @@ export default function GPayHomePage() {
                     else clearSearch();
                   }
                 }}
-                className={cn("input-hero pl-11", searchQuery ? "pr-11" : "pr-4")}
+                className="input-hero pl-11 pr-4 text-base"
                 autoComplete="off"
               />
-              {searchQuery && (
+            </div>
+            {searchOpen ? (
+              <button
+                type="button"
+                onClick={clearSearch}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                aria-label="Close search"
+              >
+                <X className="h-5 w-5" strokeWidth={1.5} />
+              </button>
+            ) : (
+              <>
                 <button
                   type="button"
-                  onClick={clearSearch}
-                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
-                  aria-label="Clear search"
+                  onClick={() => setShowFilters(!showFilters)}
+                  aria-label={showFilters ? "Hide filters" : "Show filters"}
+                  aria-expanded={showFilters}
+                  className={cn(
+                    "relative shrink-0 rounded-xl p-3 transition-colors",
+                    showFilters ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-accent"
+                  )}
                 >
-                  <X className="h-4 w-4" strokeWidth={2} />
+                  <SlidersHorizontal className="h-5 w-5" />
+                  {hasActiveFilters && !showFilters && (
+                    <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-primary ring-2 ring-background" />
+                  )}
                 </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowFilters(!showFilters)}
-              aria-label={showFilters ? "Hide filters" : "Show filters"}
-              aria-expanded={showFilters}
-              className={cn(
-                "relative shrink-0 rounded-xl p-3 transition-colors",
-                showFilters ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-accent"
-              )}
-            >
-              <SlidersHorizontal className="h-5 w-5" />
-              {hasActiveFilters && !showFilters && (
-                <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-primary ring-2 ring-background" />
-              )}
-            </button>
-            <Link
-              href="/settings"
-              className="flex-shrink-0 rounded-xl bg-muted p-3 transition-colors hover:bg-accent"
-              aria-label="Settings"
-            >
-              <Settings className="h-5 w-5" />
-            </Link>
+                <Link
+                  href="/settings"
+                  className="flex-shrink-0 rounded-xl bg-muted p-3 transition-colors hover:bg-accent"
+                  aria-label="Settings"
+                >
+                  <Settings className="h-5 w-5" />
+                </Link>
+              </>
+            )}
           </div>
 
           <AnimatePresence>
@@ -985,10 +1004,12 @@ export default function GPayHomePage() {
               <div className="mb-6 flex items-center justify-between">
                 <h3 className="font-heading text-xl">Add New</h3>
                 <button
+                  type="button"
                   onClick={() => setAddMenuOpen(false)}
-                  className="rounded-full p-2 transition-colors hover:bg-muted"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  aria-label="Close"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" strokeWidth={1.5} />
                 </button>
               </div>
 

@@ -3924,8 +3924,14 @@ export default function CustomersPage() {
               <Receipt className="h-5 w-5" />
               All Receipts & Bills ({allReceipts.length})
             </DrawerTitle>
-            <Button variant="ghost" size="icon" onClick={() => setAllReceiptsSheetOpen(false)}>
-              <X className="h-4 w-4" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setAllReceiptsSheetOpen(false)}
+              className="rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} />
             </Button>
           </div>
         </DrawerHeader>

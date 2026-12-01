@@ -150,10 +150,10 @@ export function FormDrawerHeader({
           size="icon"
           onClick={onClose}
           disabled={isSubmitting}
-          className="h-9 w-9 shrink-0"
+          className="h-9 w-9 shrink-0 rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
           aria-label="Close"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5" strokeWidth={1.5} />
         </Button>
         <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
           <DrawerTitle className="flex items-center justify-center gap-2 text-base">
