@@ -350,6 +350,7 @@ export function UdharForm({
                 {...register("amount", { required: "Amount is required" })}
                 placeholder="0"
                 disabled={!isOnline}
+                autoFocus={!isEdit}
                 className={`input-hero h-14 pl-12 font-mono text-3xl font-bold tabular-nums tracking-tight ${NO_SPIN_INPUT}`}
               />
             </div>

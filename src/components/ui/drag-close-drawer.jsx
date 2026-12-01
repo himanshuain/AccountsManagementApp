@@ -66,6 +66,55 @@ function DragCloseDrawer({
     };
   }, [open]);
 
+  // First keyboard open on mobile: pin the sheet above the keyboard and
+  // center the focused field once so autofocused amount inputs stay visible.
+  useEffect(() => {
+    if (!open) return;
+    const root = contentRef.current;
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!root || !vv) return;
+
+    const panel = root.closest("#drawer");
+    let didCenter = false;
+
+    const clearPanelLift = () => {
+      if (!panel) return;
+      panel.style.bottom = "";
+      panel.style.maxHeight = "";
+    };
+
+    const syncToKeyboard = () => {
+      const isMobileSheet = window.matchMedia("(max-width: 767px)").matches;
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+
+      if (!isMobileSheet || kb < 150) {
+        clearPanelLift();
+        return;
+      }
+
+      if (panel) {
+        panel.style.bottom = `${kb}px`;
+        panel.style.maxHeight = `${Math.round(vv.height)}px`;
+      }
+
+      if (didCenter) return;
+      const el = document.activeElement;
+      if (!el || !root.contains(el)) return;
+      const tag = el.tagName;
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return;
+      didCenter = true;
+      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+    };
+
+    vv.addEventListener("resize", syncToKeyboard);
+    vv.addEventListener("scroll", syncToKeyboard);
+    return () => {
+      vv.removeEventListener("resize", syncToKeyboard);
+      vv.removeEventListener("scroll", syncToKeyboard);
+      clearPanelLift();
+    };
+  }, [open]);
+
   // Swipe-down-to-close from inside the scrollable content area.
   // Walks up from the touch target to find the nearest scrollable ancestor
   // so it works even inside nested ScrollArea / overflow-y-auto containers.
