@@ -64,7 +64,6 @@ import {
   PhotoViewer as ImageViewer,
 } from "@/components/PhotoViewer";
 import { LumpsumPaymentDrawer, EditLumpsumPaymentDrawer } from "@/components/gpay/LumpsumPaymentDrawer";
-import { ChatInputBar } from "@/components/gpay/ChatInputBar";
 import { resolveImageUrl, getImageUrls, isDataUrl } from "@/lib/image-url";
 import { exportSupplierTransactionsPDF } from "@/lib/export";
 import { cn, getPreferredScrollBehavior } from "@/lib/utils";
@@ -1458,9 +1457,9 @@ export default function PersonChatPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [composeOpen, setComposeOpen] = useState(false);
+  const [lumpsumDrawerOpen, setLumpsumDrawerOpen] = useState(false);
   const [profileTab, setProfileTabState] = useState("bills");
   const [billsSortOrder, setBillsSortOrder] = useState("newest");
-  const [chatInputValue, setChatInputValue] = useState("");
   const searchInputRef = useRef(null);
 
   const blocksBackground = profileOverlayBlocksBackground({
@@ -2703,13 +2702,13 @@ export default function PersonChatPage() {
         )}
       </div>
 
-      {/* Local blur near the bottom compose — tap dismisses */}
+      {/* Local blur near the FAB — tap dismisses */}
       <AnimatePresence>
         {composeOpen && (
           <motion.button
             key="compose-scrim"
             type="button"
-            aria-label="Dismiss compose"
+            aria-label="Dismiss menu"
             className="fixed inset-x-0 bottom-0 z-sticky h-[min(42dvh,22rem)] bg-gradient-to-t from-background/80 via-background/45 to-transparent backdrop-blur-[6px] dark:from-black/55 dark:via-black/30 dark:to-transparent [mask-image:linear-gradient(to_top,black_55%,transparent)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -2720,13 +2719,75 @@ export default function PersonChatPage() {
         )}
       </AnimatePresence>
 
-      {/* Compose: +/× stays in one bottom-right slot; panel opens under it. */}
+      {/* FAB speed-dial: Pay lumpsum → Add txn/udhar → +/× */}
       <div
         ref={footerRef}
         className="pointer-events-none fixed bottom-0 left-0 right-0 z-chrome"
       >
-        <div className="flex flex-col gap-2 px-4 pb-[calc(1.25rem_+_env(safe-area-inset-bottom,0px))] pt-2">
-          <div className="flex justify-end">
+        <div className="flex justify-end px-4 pb-[calc(1.25rem_+_env(safe-area-inset-bottom,0px))] pt-2">
+          <div className="flex flex-col items-end gap-3">
+            <AnimatePresence initial={false}>
+              {composeOpen && (
+                <motion.div
+                  key="compose-actions"
+                  className="pointer-events-auto flex flex-col items-end gap-3"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.85 }}
+                >
+                  <button
+                    type="button"
+                    disabled={!isOnline || totals.pending <= 0}
+                    onClick={() => {
+                      if (!isOnline) {
+                        toast.error("Cannot pay while offline");
+                        return;
+                      }
+                      if (totals.pending <= 0) {
+                        toast.info("No pending amount");
+                        return;
+                      }
+                      setComposeOpen(false);
+                      setLumpsumDrawerOpen(true);
+                    }}
+                    className={cn(
+                      "flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium shadow-lg transition-colors active:scale-95 disabled:opacity-50",
+                      totals.pending > 0
+                        ? isSupplier
+                          ? "bg-rose-500/15 text-rose-700 hover:bg-rose-500/25 dark:text-rose-400"
+                          : "bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-400"
+                        : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    <Wallet className="h-4 w-4" strokeWidth={1.5} />
+                    Pay lumpsum
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!isOnline}
+                    onClick={() => {
+                      if (!isOnline) {
+                        toast.error("Cannot add while offline");
+                        return;
+                      }
+                      setComposeOpen(false);
+                      if (isSupplier) {
+                        dispatch({ type: "OPEN_TRANSACTION_FORM", payload: {} });
+                      } else {
+                        dispatch({ type: "OPEN_UDHAR_FORM", payload: {} });
+                      }
+                    }}
+                    className="flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-lg ring-1 ring-border/50 transition-colors hover:bg-accent active:scale-95 disabled:opacity-50"
+                  >
+                    <Receipt className="h-4 w-4" strokeWidth={1.5} />
+                    {isSupplier ? "Add transaction" : "Add udhar"}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <button
               type="button"
               onClick={() => {
@@ -2738,9 +2799,7 @@ export default function PersonChatPage() {
                 showChrome();
               }}
               disabled={!isOnline}
-              aria-label={
-                composeOpen ? "Close" : isSupplier ? "Add transaction" : "Add udhar"
-              }
+              aria-label={composeOpen ? "Close" : "Open actions"}
               aria-expanded={composeOpen}
               className={cn(
                 "pointer-events-auto relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-lg",
@@ -2778,86 +2837,19 @@ export default function PersonChatPage() {
               </AnimatePresence>
             </button>
           </div>
-
-          <AnimatePresence initial={false}>
-            {composeOpen && (
-              <motion.div
-                key="compose-panel"
-                className="pointer-events-auto w-full origin-top overflow-hidden"
-                initial={{ opacity: 0, y: -8, height: 0 }}
-                animate={{ opacity: 1, y: 0, height: "auto" }}
-                exit={{ opacity: 0, y: -6, height: 0 }}
-                transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.85 }}
-              >
-                <ChatInputBar
-                  className="!static w-full !px-0 !pt-0 !pb-0"
-                  placeholder="Enter amount..."
-                  inputValue={chatInputValue}
-                  onInputChange={setChatInputValue}
-                  submitLabel={isSupplier ? "Add transaction" : "Add udhar"}
-                  onSubmit={(value, attachments) => {
-                    if (!isOnline) {
-                      toast.error("Cannot add while offline");
-                      return;
-                    }
-
-                    const amount =
-                      !isNaN(Number(value)) && value.trim() !== "" ? Number(value) : "";
-                    const notes = isNaN(Number(value)) || value.trim() === "" ? value : "";
-                    const files = attachments.map(item => item.file).filter(Boolean);
-
-                    setChatInputValue("");
-                    setComposeOpen(false);
-
-                    const payload = {
-                      draft: { amount, notes },
-                      quickCapture: {
-                        ...(isSupplier ? { supplierId: id } : { customerId: id }),
-                        images: files,
-                      },
-                    };
-                    if (isSupplier) {
-                      dispatch({ type: "OPEN_TRANSACTION_FORM", payload });
-                    } else {
-                      dispatch({ type: "OPEN_UDHAR_FORM", payload });
-                    }
-                  }}
-                  disabled={!isOnline}
-                >
-                  {person.upiId && (
-                    <button
-                      type="button"
-                      onClick={handleUpiPay}
-                      className="flex items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                      Pay
-                    </button>
-                  )}
-
-                  {isSupplier ? (
-                    <LumpsumPaymentDrawer
-                      type="supplier"
-                      totalPending={totals.pending}
-                      pendingItems={pendingItems}
-                      onPayBills={handleLumpsumPay}
-                      disabled={!isOnline}
-                    />
-                  ) : (
-                    <LumpsumPaymentDrawer
-                      type="customer"
-                      totalPending={totals.pending}
-                      pendingItems={pendingItems}
-                      onPayBills={handleLumpsumPay}
-                      disabled={!isOnline}
-                    />
-                  )}
-                </ChatInputBar>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </div>
+
+      <LumpsumPaymentDrawer
+        type={isSupplier ? "supplier" : "customer"}
+        totalPending={totals.pending}
+        pendingItems={pendingItems}
+        onPayBills={handleLumpsumPay}
+        disabled={!isOnline}
+        hideTrigger
+        open={lumpsumDrawerOpen}
+        onOpenChange={setLumpsumDrawerOpen}
+      />
 
       {/* Transaction Detail Modal */}
       {selectedTransaction && (

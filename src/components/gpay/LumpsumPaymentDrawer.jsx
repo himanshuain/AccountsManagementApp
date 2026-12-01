@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import {
   IndianRupee,
   Wallet,
@@ -213,8 +213,18 @@ export function LumpsumPaymentDrawer({
   pendingItems = [],
   onPayBills,
   disabled = false,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = openProp !== undefined;
+  const open = isControlled ? openProp : uncontrolledOpen;
+  const setOpen = next => {
+    const value = typeof next === "function" ? next(open) : next;
+    if (!isControlled) setUncontrolledOpen(value);
+    onOpenChange?.(value);
+  };
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(getLocalDate());
   const [notes, setNotes] = useState("");
@@ -242,6 +252,12 @@ export function LumpsumPaymentDrawer({
     setIsUploading(false);
     setIsSubmitting(false);
   }, []);
+
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (isControlled && open && !wasOpenRef.current) resetForm();
+    wasOpenRef.current = open;
+  }, [isControlled, open, resetForm]);
 
   const handleOpen = () => {
     if (disabled) {
@@ -323,22 +339,25 @@ export function LumpsumPaymentDrawer({
 
   return (
     <>
-      <button
-        onClick={handleOpen}
-        disabled={disabled || totalPending <= 0}
-        className={cn(
-          "flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
-          totalPending > 0
-            ? type === "supplier"
-              ? "bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-400"
-              : "bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
-            : "bg-muted text-muted-foreground",
-          "disabled:opacity-50"
-        )}
-      >
-        <Wallet className="h-3.5 w-3.5" />
-        Pay Lumpsum
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          onClick={handleOpen}
+          disabled={disabled || totalPending <= 0}
+          className={cn(
+            "flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+            totalPending > 0
+              ? type === "supplier"
+                ? "bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-400"
+                : "bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+              : "bg-muted text-muted-foreground",
+            "disabled:opacity-50"
+          )}
+        >
+          <Wallet className="h-3.5 w-3.5" />
+          Pay Lumpsum
+        </button>
+      )}
 
       <DragCloseDrawer
         open={open}
