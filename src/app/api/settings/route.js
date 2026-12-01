@@ -3,10 +3,6 @@ import { getServerClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-/**
- * GET: Read app settings
- * Query: ?key=backup_email (optional, returns all if omitted)
- */
 export async function GET(request) {
   try {
     if (!isSupabaseConfigured()) {
@@ -47,10 +43,6 @@ export async function GET(request) {
   }
 }
 
-/**
- * PUT: Upsert a setting
- * Body: { key: string, value: string }
- */
 export async function PUT(request) {
   try {
     if (!isSupabaseConfigured()) {

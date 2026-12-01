@@ -18,7 +18,6 @@ function notifySessionKeysRemoved(onSessionStorageKeysRemoved, keys) {
   if (deletable.length > 0) onSessionStorageKeysRemoved?.(deletable);
 }
 
-/** POST /api/upload with XMLHttpRequest so upload progress is available. */
 function uploadFormDataWithProgress(formData, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -37,7 +36,6 @@ function uploadFormDataWithProgress(formData, onProgress) {
       try {
         body = JSON.parse(xhr.responseText || "{}");
       } catch {
-        /* ignore */
       }
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(body);
@@ -51,7 +49,6 @@ function uploadFormDataWithProgress(formData, onProgress) {
   });
 }
 
-/** Camera + gallery pickers shared across hero and grid layouts. */
 function ImageSourceActions({
   onCamera,
   onGallery,
@@ -247,7 +244,6 @@ function ImageSourceActions({
   );
 }
 
-/** @param {{ phase: 'idle'|'compressing'|'uploading'|'success'|'error'; progress: number|null; label?: string; errorMessage?: string }} props */
 function UploadStatusBar({ phase, progress, label, errorMessage }) {
   if (phase === "idle") return null;
 
@@ -294,12 +290,10 @@ export function ImageUpload({
   aspectRatio = "square",
   disabled = false,
   onUploadingChange,
-  /** Called with deletable storage keys after each successful upload (for cancel cleanup). */
   onSessionStorageKeysAdded,
-  /** Called when a storage key is removed from the field (before R2 delete). */
   onSessionStorageKeysRemoved,
   folder = "general",
-  showHDToggle = true, // Show HD toggle by default
+  showHDToggle = true, 
   layout = "grid",
   attachLabel,
   attachHint,
@@ -309,7 +303,7 @@ export function ImageUpload({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [optimizedUrls, setOptimizedUrls] = useState({ src: "", lqip: "", medium: "" });
   const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const [isHDMode, setIsHDMode] = useState(false); // HD mode toggle state
+  const [isHDMode, setIsHDMode] = useState(false); 
   const [uploadPhase, setUploadPhase] = useState("idle");
   const [uploadProgress, setUploadProgress] = useState(null);
   const [uploadLabel, setUploadLabel] = useState("");
@@ -340,11 +334,9 @@ export function ImageUpload({
     };
   }, []);
 
-  // Sync preview with value and get optimized URLs
   useEffect(() => {
     if (value) {
       setPreview(value);
-      // Get optimized URLs (handles both storage keys and legacy URLs)
       if (!isDataUrl(value)) {
         const urls = getImageUrls(value);
         setOptimizedUrls(urls);
@@ -384,7 +376,7 @@ export function ImageUpload({
           maxHeight: 2048,
           quality: 0.9,
           maxSizeKB: 800,
-          useWebP: false, // Keep JPEG for better compatibility
+          useWebP: false, 
         });
       }
 
@@ -432,10 +424,8 @@ export function ImageUpload({
 
     notifySessionKeysRemoved(onSessionStorageKeysRemoved, value ? [value] : []);
 
-    // If the current value is a storage key (not data URL), delete it from R2
     if (value && typeof value === "string" && !isDataUrl(value)) {
       try {
-        // Delete from R2 in background - don't block UI
         fetch("/api/upload/delete", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -479,7 +469,6 @@ export function ImageUpload({
   const openCamera = () => cameraInputRef.current?.click();
   const openGallery = () => galleryInputRef.current?.click();
 
-  // Determine display URL
   const displayUrl = isDataUrl(preview) ? preview : optimizedUrls.medium || optimizedUrls.src || "";
   const lqipUrl = isDataUrl(preview) ? preview : optimizedUrls.lqip;
   const isBase64 = isDataUrl(preview);
@@ -562,7 +551,7 @@ export function ImageUpload({
   return (
     <>
       <div className={cn("relative", className)}>
-        {/* Hidden inputs for camera and gallery */}
+        {}
         <input
           ref={cameraInputRef}
           type="file"
@@ -673,7 +662,7 @@ export function ImageUpload({
         errorMessage={uploadError}
       />
 
-      {/* Image Viewer - pass original URL for full quality */}
+      {}
       <ImageViewer
         src={optimizedUrls.original || preview}
         alt="Preview"
@@ -693,15 +682,15 @@ export function MultiImageUpload({
   onSessionStorageKeysAdded,
   onSessionStorageKeysRemoved,
   folder = "general",
-  onImageTap, // Optional callback when image is tapped (index) => void
-  showHDToggle = true, // Show HD toggle by default
-  layout = "grid", // "grid" | "hero" — hero = larger attach area for forms
+  onImageTap, 
+  showHDToggle = true, 
+  layout = "grid", 
   attachLabel = "Attach photos",
 }) {
   const [isUploading, setIsUploading] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
-  const [isHDMode, setIsHDMode] = useState(false); // HD mode toggle state
+  const [isHDMode, setIsHDMode] = useState(false); 
   const [uploadPhase, setUploadPhase] = useState("idle");
   const [uploadProgress, setUploadProgress] = useState(null);
   const [uploadLabel, setUploadLabel] = useState("");
@@ -841,10 +830,8 @@ export function MultiImageUpload({
     const removedKey = value[index];
     notifySessionKeysRemoved(onSessionStorageKeysRemoved, removedKey ? [removedKey] : []);
 
-    // If the removed item is a storage key (not data URL), delete it from R2
     if (removedKey && typeof removedKey === "string" && !isDataUrl(removedKey)) {
       try {
-        // Delete from R2 in background - don't block UI
         fetch("/api/upload/delete", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -860,14 +847,11 @@ export function MultiImageUpload({
   };
 
   const handleViewImage = index => {
-    // Call external callback if provided
     onImageTap?.(index);
-    // Open internal viewer
     setViewerIndex(index);
     setViewerOpen(true);
   };
 
-  // Get resolved URLs for viewer
   const viewerImages = value.map(v => {
     const urls = getImageUrls(v);
     return urls.original || v;
@@ -932,7 +916,7 @@ export function MultiImageUpload({
   return (
     <>
       <div className="space-y-3">
-        {/* Hidden inputs for camera and gallery */}
+        {}
         <input
           ref={cameraInputRef}
           type="file"
@@ -1030,7 +1014,6 @@ export function MultiImageUpload({
             )}
           </div>
         ) : (
-          /* Default compact grid */
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {value.map((storageKey, index) => {
               const urls = getImageUrls(storageKey);
@@ -1093,7 +1076,7 @@ export function MultiImageUpload({
           </div>
         )}
 
-        {/* HD Toggle and info */}
+        {}
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <p className="text-xs text-muted-foreground">
             {value.length} of {maxImages}
@@ -1144,7 +1127,7 @@ export function MultiImageUpload({
         )}
       </div>
 
-      {/* Gallery Viewer */}
+      {}
       <ImageGalleryViewer
         images={viewerImages}
         initialIndex={viewerIndex}
@@ -1155,7 +1138,6 @@ export function MultiImageUpload({
   );
 }
 
-// Helper component for optimized thumbnails in MultiImageUpload
 function MultiImageThumbnail({ storageKey, urls, index, isBase64 }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);

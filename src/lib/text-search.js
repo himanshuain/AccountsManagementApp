@@ -52,14 +52,12 @@ function latinQueryToDevanagariVariants(query) {
         const dev = Sanscript.t(relaxed, scheme, "devanagari");
         if (dev) variants.add(dev);
       } catch {
-        /* ignore invalid roman */
       }
     }
   }
   return [...variants];
 }
 
-/** Match notes/items: Hindi in data, English (or Hindi) in search box */
 export function textMatchesIndicSearch(text, query) {
   const q = query.trim();
   if (!q || !text) return false;

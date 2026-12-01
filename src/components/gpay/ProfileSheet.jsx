@@ -28,19 +28,13 @@ import { PersonAvatar } from "./PersonAvatar";
 import { toast } from "sonner";
 import { haptics } from "@/hooks/useHaptics";
 
-/**
- * GPay-style profile sheet with contact info and actions
- * Includes UPI deep links for payment and chat
- */
-
-// Generate UPI payment URL
 const generateUpiPaymentUrl = (upiId, name, amount) => {
   if (!upiId) return null;
 
   const params = new URLSearchParams({
-    pa: upiId, // Payee address
-    pn: name || "", // Payee name
-    cu: "INR", // Currency
+    pa: upiId, 
+    pn: name || "", 
+    cu: "INR", 
   });
 
   if (amount && amount > 0) {
@@ -50,11 +44,8 @@ const generateUpiPaymentUrl = (upiId, name, amount) => {
   return `upi://pay?${params.toString()}`;
 };
 
-// Generate GPay specific URL
 const generateGPayUrl = (upiId, phoneNumber) => {
-  // Try GPay deep link first
   if (phoneNumber) {
-    // Remove country code if present
     const cleanPhone = phoneNumber.replace(/^\+91|^91/, "").replace(/\D/g, "");
     return `tez://upi/sendmoney?pn=&pa=&am=&tn=&mc=&mam=&mode=00&purpose=00&orgid=000000&refUrl=https://example.com&refId=ref&ver=01&sign=&qrdata=&psp=gpay&category=&extra=&phoneno=${cleanPhone}`;
   }
@@ -69,8 +60,8 @@ const generateGPayUrl = (upiId, phoneNumber) => {
 export function ProfileSheet({
   open,
   onOpenChange,
-  person, // supplier or customer object
-  type = "supplier", // "supplier" | "customer"
+  person, 
+  type = "supplier", 
   totalAmount = 0,
   paidAmount = 0,
   pendingAmount = 0,
@@ -89,7 +80,6 @@ export function ProfileSheet({
   const upiId = person.upiId;
   const address = person.address;
 
-  // Handle copy to clipboard
   const handleCopy = async (text, label) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -102,7 +92,6 @@ export function ProfileSheet({
     }
   };
 
-  // Handle phone call
   const handleCall = () => {
     if (!phone) return;
     haptics.light();
@@ -114,7 +103,6 @@ export function ProfileSheet({
     }
   };
 
-  // Handle UPI payment
   const handleUpiPay = (amount = 0) => {
     haptics.medium();
 
@@ -126,7 +114,6 @@ export function ProfileSheet({
     }
   };
 
-  // Handle Open in GPay
   const handleOpenGPay = () => {
     haptics.medium();
 
@@ -134,7 +121,6 @@ export function ProfileSheet({
     if (url) {
       window.location.href = url;
     } else {
-      // Fallback - try to open GPay app
       const fallbackUrl = `https://pay.google.com/`;
       window.open(fallbackUrl, "_blank");
     }
@@ -142,7 +128,7 @@ export function ProfileSheet({
 
   return (
     <DragCloseDrawer open={open} onOpenChange={onOpenChange} height="h-[85dvh]" className={className}>
-        {/* Header */}
+        {}
         <div className="flex flex-shrink-0 flex-row items-center justify-between border-b p-4">
           <Button
             variant="ghost"
@@ -179,9 +165,9 @@ export function ProfileSheet({
           </DropdownMenu>
         </div>
 
-        {/* Profile Content */}
+        {}
         <div>
-          {/* Avatar and Name */}
+          {}
           <div className="flex flex-col items-center py-6">
             <PersonAvatar name={name} image={person.profilePicture} size="xl" />
             <h2 className="mt-4 text-xl font-bold">{name}</h2>
@@ -193,9 +179,9 @@ export function ProfileSheet({
             )}
           </div>
 
-          {/* Contact Info Card */}
+          {}
           <div className="mx-4 mb-4 overflow-hidden rounded-2xl border bg-card">
-            {/* Phone */}
+            {}
             {phone && (
               <div className="flex items-center justify-between border-b p-4">
                 <div>
@@ -213,7 +199,7 @@ export function ProfileSheet({
               </div>
             )}
 
-            {/* UPI ID */}
+            {}
             {upiId && (
               <div className="flex items-center justify-between border-b p-4">
                 <div>
@@ -235,7 +221,7 @@ export function ProfileSheet({
               </div>
             )}
 
-            {/* Company (for suppliers) */}
+            {}
             {type === "supplier" && person.companyName && (
               <div className="flex items-center justify-between border-b p-4">
                 <div>
@@ -246,7 +232,7 @@ export function ProfileSheet({
               </div>
             )}
 
-            {/* Address */}
+            {}
             {address && (
               <div className="flex items-center justify-between p-4">
                 <div className="flex-1 pr-4">
@@ -258,7 +244,7 @@ export function ProfileSheet({
             )}
           </div>
 
-          {/* Payment Summary (if has transactions) */}
+          {}
           {totalAmount > 0 && (
             <div className="mx-4 mb-4 rounded-2xl bg-muted/50 p-4">
               <p className="mb-2 text-xs text-muted-foreground">Payment Summary</p>
@@ -282,9 +268,9 @@ export function ProfileSheet({
             </div>
           )}
 
-          {/* Action Buttons */}
+          {}
           <div className="mx-4 mb-6 space-y-3">
-            {/* Pay via GPay */}
+            {}
             {upiId && (
               <Button
                 className="h-12 w-full gap-2 bg-[#4285F4] text-white hover:bg-[#3367D6]"
@@ -295,7 +281,7 @@ export function ProfileSheet({
               </Button>
             )}
 
-            {/* Open in GPay */}
+            {}
             {(upiId || phone) && (
               <Button variant="outline" className="h-12 w-full gap-2" onClick={handleOpenGPay}>
                 <ExternalLink className="h-5 w-5" />

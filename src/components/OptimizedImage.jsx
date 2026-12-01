@@ -4,15 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { getImageUrls, isCdnConfigured, isDataUrl } from "@/lib/image-url";
 
-/**
- * Optimized image component with:
- * - LQIP (Low Quality Image Placeholder) for slow connections
- * - Lazy loading with IntersectionObserver
- * - Progressive loading
- * - Thumbnail generation
- *
- * Accepts both storage keys (new format) and full URLs (legacy)
- */
 export function OptimizedImage({
   src,
   alt = "",
@@ -34,23 +25,19 @@ export function OptimizedImage({
   const imgRef = useRef(null);
   const containerRef = useRef(null);
 
-  // Get optimized URLs from storage key or URL
   useEffect(() => {
     if (!src) return;
 
-    // Get optimized URLs (handles both storage keys and legacy URLs)
     if (!isDataUrl(src)) {
       const urls = getImageUrls(src, { width, height, quality });
       setLqipSrc(urls.lqip);
       setCurrentSrc(urls.src);
     } else {
-      // Data URL - use as-is
       setLqipSrc(src);
       setCurrentSrc(src);
     }
   }, [src, width, height, quality]);
 
-  // IntersectionObserver for lazy loading
   useEffect(() => {
     if (priority || !containerRef.current) {
       setIsInView(true);
@@ -67,7 +54,7 @@ export function OptimizedImage({
         });
       },
       {
-        rootMargin: "50px 0px", // Load images 50px before they come into view
+        rootMargin: "50px 0px", 
         threshold: 0.01,
       }
     );
@@ -77,7 +64,6 @@ export function OptimizedImage({
     return () => observer.disconnect();
   }, [priority]);
 
-  // Handle image load
   const handleLoad = () => {
     setIsLoaded(true);
     onLoad?.();
@@ -91,7 +77,7 @@ export function OptimizedImage({
       className={cn("relative overflow-hidden", containerClassName)}
       style={fill ? { position: "relative" } : { width, height }}
     >
-      {/* LQIP Background - shows while main image loads */}
+      {}
       {lqipSrc && !isLoaded && (
         <img
           src={lqipSrc}
@@ -105,7 +91,7 @@ export function OptimizedImage({
         />
       )}
 
-      {/* Main Image */}
+      {}
       {isInView && currentSrc && (
         <img
           ref={imgRef}
@@ -135,18 +121,12 @@ export function OptimizedImage({
         />
       )}
 
-      {/* Loading skeleton when not in view */}
+      {}
       {!isInView && <div className={cn("absolute inset-0 animate-pulse bg-muted", className)} />}
     </div>
   );
 }
 
-/**
- * Thumbnail version of OptimizedImage
- * Uses lower quality and smaller dimensions automatically
- *
- * Accepts both storage keys and full URLs
- */
 export function ThumbnailImage({ src, alt = "", className, size = 150, ...props }) {
   const [thumbSrc, setThumbSrc] = useState("");
   const [isLoaded, setIsLoaded] = useState(false);
@@ -173,10 +153,10 @@ export function ThumbnailImage({ src, alt = "", className, size = 150, ...props 
       className={cn("relative overflow-hidden", className)}
       style={{ width: size, height: size }}
     >
-      {/* Skeleton */}
+      {}
       {!isLoaded && <div className="absolute inset-0 animate-pulse bg-muted" />}
 
-      {/* Thumbnail */}
+      {}
       {thumbSrc && (
         <img
           src={thumbSrc}

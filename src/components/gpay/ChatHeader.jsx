@@ -12,18 +12,14 @@ import {
 import { PersonAvatar } from "./PersonAvatar";
 import { haptics } from "@/hooks/useHaptics";
 
-/**
- * GPay-style chat header with back button, avatar, name, and actions
- */
-
 export function ChatHeader({
   name,
-  subtitle, // phone number or secondary info
+  subtitle, 
   image,
   onBack,
   onCall,
   onProfileClick,
-  menuItems = [], // [{ label, icon, onClick, destructive }]
+  menuItems = [], 
   className,
 }) {
   const handleCall = () => {
@@ -47,7 +43,7 @@ export function ChatHeader({
         className
       )}
     >
-      {/* Back Button */}
+      {}
       <Button
         variant="ghost"
         size="icon"
@@ -60,7 +56,7 @@ export function ChatHeader({
         <ChevronLeft className="h-6 w-6" />
       </Button>
 
-      {/* Avatar and Name - Clickable for profile */}
+      {}
       <button
         onClick={handleProfile}
         className="flex min-w-0 flex-1 items-center gap-3 transition-opacity active:opacity-70"
@@ -73,9 +69,9 @@ export function ChatHeader({
         </div>
       </button>
 
-      {/* Action Buttons */}
+      {}
       <div className="flex flex-shrink-0 items-center gap-1">
-        {/* Call Button */}
+        {}
         {onCall && (
           <Button
             variant="ghost"
@@ -87,7 +83,7 @@ export function ChatHeader({
           </Button>
         )}
 
-        {/* Menu */}
+        {}
         {menuItems.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -117,9 +113,6 @@ export function ChatHeader({
   );
 }
 
-/**
- * Compact header variant for sheets/modals
- */
 export function CompactHeader({ title, subtitle, onClose, rightAction, className }) {
   return (
     <div
@@ -158,15 +151,12 @@ export function CompactHeader({ title, subtitle, onClose, rightAction, className
           {rightAction.label}
         </Button>
       ) : (
-        <div className="w-16" /> // Spacer for centering
+        <div className="w-16" /> 
       )}
     </div>
   );
 }
 
-/**
- * Section header for lists
- */
 export function SectionHeader({ title, action, onAction, className }) {
   return (
     <div className={cn("flex items-center justify-between px-1 py-2", className)}>

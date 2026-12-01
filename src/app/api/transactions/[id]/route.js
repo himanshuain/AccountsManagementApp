@@ -7,7 +7,6 @@ import {
   isImageRefInIndex,
 } from "@/lib/image-url";
 import { validatePersistedImagesOnPutBody } from "@/lib/validation";
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -19,7 +18,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -77,14 +75,12 @@ export async function PUT(request, { params }) {
 
     const supabase = getServerClient();
 
-    // Get existing transaction to check for image changes
     const { data: existingTransaction } = await supabase
       .from("transactions")
       .select("bill_images, payments")
       .eq("id", id)
       .single();
 
-    // Clean up empty date fields - Postgres doesn't accept empty strings for date type
     const cleanedBody = { ...body };
     if (cleanedBody.dueDate === "" || cleanedBody.dueDate === null) {
       delete cleanedBody.dueDate;
@@ -119,9 +115,6 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    // Clean up old images that were removed (best-effort, non-blocking).
-    // Only diff image fields explicitly sent in the PUT body — partial updates
-    // (e.g. recordPayment) must not treat omitted billImages as [].
     if (existingTransaction) {
       const imagesToDelete = [];
 
@@ -185,14 +178,12 @@ export async function DELETE(request, { params }) {
     const { id } = await params;
     const supabase = getServerClient();
 
-    // Get transaction data for images before deleting
     const { data: transaction } = await supabase
       .from("transactions")
       .select("bill_images, payments")
       .eq("id", id)
       .single();
 
-    // Collect and delete images from R2 storage (best-effort)
     if (transaction) {
       const imagesToDelete = collectTransactionImages(transaction);
       if (imagesToDelete.length > 0) {

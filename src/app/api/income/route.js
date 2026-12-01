@@ -5,7 +5,6 @@ import { incomeSchema, validateBody } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -17,7 +16,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -75,7 +73,6 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    // Validate input
     const validation = validateBody(body, incomeSchema);
     if (!validation.success) {
       return NextResponse.json({ success: false, error: validation.error }, { status: 400 });

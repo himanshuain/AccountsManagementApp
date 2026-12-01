@@ -50,7 +50,6 @@ export async function getImageSizeBytes(url, { allowDownload = false } = {}) {
       return length;
     }
   } catch {
-    // Ignore HEAD errors and optionally fall back to full download.
   }
 
   if (!allowDownload) return null;

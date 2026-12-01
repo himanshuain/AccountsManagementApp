@@ -5,10 +5,6 @@ import { parseFlexibleDate, getRelativeDayLabel } from "@/lib/date-utils";
 
 const TIME_RELATIVE_CLASS = "text-[11px] text-muted-foreground/50";
 
-/**
- * Renders date, optional time, then relative label (Today, Yesterday, …).
- * Order: date · time · relative — time and relative are smaller and muted.
- */
 export function DateWithRelative({
   date,
   dateFormat = "dd MMM yyyy",

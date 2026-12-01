@@ -5,9 +5,6 @@ import { TrendingUp, MoreVertical, Percent } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CHART_DURATION_OPTIONS } from "@/lib/constants";
 
-/**
- * Revenue / profit stacked bar chart for income tracker.
- */
 export function IncomeChart({
   data,
   duration,

@@ -5,12 +5,7 @@ import { ChevronDown, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PersonAvatarWithName, PersonAvatarSkeleton } from "./PersonAvatar";
 
-/**
- * GPay-style people grid with 4-column layout
- * Shows avatars with names and pending amounts
- */
-
-const DEFAULT_VISIBLE_COUNT = 8; // 2 rows of 4
+const DEFAULT_VISIBLE_COUNT = 8; 
 
 export function PeopleGrid({
   people = [],
@@ -24,7 +19,6 @@ export function PeopleGrid({
 }) {
   const [expanded, setExpanded] = useState(false);
 
-  // Sort by pending amount (highest first) then by name
   const sortedPeople = useMemo(() => {
     return [...people].sort((a, b) => {
       const amountA = a.pendingAmount || 0;
@@ -82,7 +76,7 @@ export function PeopleGrid({
 
   return (
     <div className={cn("space-y-2", className)}>
-      {/* Header */}
+      {}
       <div className="flex items-center justify-between px-1">
         <h3 className="text-sm font-semibold text-muted-foreground">{title}</h3>
         {hasMore && !expanded && (
@@ -96,7 +90,7 @@ export function PeopleGrid({
         )}
       </div>
 
-      {/* Grid */}
+      {}
       <div className="grid grid-cols-4 gap-0.5">
         {visiblePeople.map(person => (
           <PersonAvatarWithName
@@ -116,7 +110,7 @@ export function PeopleGrid({
           />
         ))}
 
-        {/* Add New Button */}
+        {}
         {onAddClick && (
           <div
             className={cn(
@@ -133,7 +127,7 @@ export function PeopleGrid({
           </div>
         )}
 
-        {/* More Button (within grid) */}
+        {}
         {hasMore && !expanded && remainingCount > 0 && (
           <div
             className={cn(
@@ -151,7 +145,7 @@ export function PeopleGrid({
         )}
       </div>
 
-      {/* Collapse Button */}
+      {}
       {expanded && hasMore && (
         <button
           onClick={() => setExpanded(false)}
@@ -165,9 +159,6 @@ export function PeopleGrid({
   );
 }
 
-/**
- * Compact people row (horizontal scroll)
- */
 export function PeopleRow({
   people = [],
   title = "Recent",

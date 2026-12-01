@@ -5,10 +5,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CACHE_SETTINGS } from "@/lib/constants";
 import { getPersonProfileKey } from "@/lib/entity-list-cache";
 
-/**
- * Resolve a supplier/customer for profile pages.
- * Uses the list cache first, then falls back to an id-specific fetch when needed.
- */
 export function usePersonProfile(
   type,
   id,

@@ -1,12 +1,5 @@
 import { LUMPSUM_NOTE_PREFIX } from "@/lib/payment-ledger";
 
-/**
- * After one lumpsum slice is removed, sync lumpsumTotal + auto note on remaining siblings.
- * @param {object[]} records — all transactions or udhar rows in scope
- * @param {string} lumpsumId
- * @param {string | number | null} removedPaymentId
- * @returns {{ txnId: string, payments: object[] }[]}
- */
 export function buildLumpsumSiblingPaymentUpdates(records, lumpsumId, removedPaymentId) {
   if (!lumpsumId) return [];
 
@@ -55,7 +48,6 @@ export function buildLumpsumSiblingPaymentUpdates(records, lumpsumId, removedPay
   return updates;
 }
 
-/** Lumpsum metadata still says ₹25k but only ₹850 remains on bills (e.g. slice deleted). */
 export function findStaleLumpsumPatches(records) {
   const lumpsumIds = new Set();
   for (const record of records) {

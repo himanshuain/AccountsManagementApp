@@ -3,9 +3,6 @@ import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Generate authentication parameters for ImageKit client-side uploads
- */
 export async function GET() {
   try {
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
@@ -15,9 +12,8 @@ export async function GET() {
     }
 
     const token = crypto.randomUUID();
-    const expire = Math.floor(Date.now() / 1000) + 3600; // 1 hour expiry
+    const expire = Math.floor(Date.now() / 1000) + 3600; 
 
-    // Create signature
     const signatureString = token + expire;
     const signature = crypto.createHmac("sha1", privateKey).update(signatureString).digest("hex");
 

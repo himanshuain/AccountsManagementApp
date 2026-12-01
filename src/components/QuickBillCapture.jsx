@@ -26,7 +26,7 @@ import { resolveImageUrl } from "@/lib/image-url";
 
 export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "button" }) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(1); // 1: select supplier, 2: capture photos
+  const [step, setStep] = useState(1); 
   const [selectedSupplier, setSelectedSupplier] = useState("");
   const [capturedImages, setCapturedImages] = useState([]);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -71,7 +71,6 @@ export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "bu
       const newImages = [];
 
       for (const file of files) {
-        // Create preview URL
         const previewUrl = URL.createObjectURL(file);
         newImages.push({
           file,
@@ -85,7 +84,6 @@ export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "bu
       console.error("Error processing images:", error);
     } finally {
       setIsCapturing(false);
-      // Reset file input
       e.target.value = "";
     }
   };
@@ -93,7 +91,6 @@ export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "bu
   const handleRemoveImage = imageId => {
     setCapturedImages(prev => {
       const updated = prev.filter(img => img.id !== imageId);
-      // Revoke URL for removed image
       const removed = prev.find(img => img.id === imageId);
       if (removed?.preview) {
         URL.revokeObjectURL(removed.preview);
@@ -210,7 +207,7 @@ export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "bu
 
           {step === 2 && (
             <div className="space-y-4 py-4">
-              {/* Captured Images Grid */}
+              {}
               {capturedImages.length > 0 && (
                 <div className="space-y-2">
                   <Label>Captured Bills ({capturedImages.length})</Label>
@@ -237,7 +234,7 @@ export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "bu
                 </div>
               )}
 
-              {/* Capture Buttons */}
+              {}
               <div className="grid grid-cols-2 gap-3">
                 <Button
                   variant="outline"
@@ -259,7 +256,7 @@ export function QuickBillCapture({ suppliers, onCapture, disabled, variant = "bu
                 </Button>
               </div>
 
-              {/* Hidden file inputs */}
+              {}
               <input
                 ref={cameraInputRef}
                 type="file"

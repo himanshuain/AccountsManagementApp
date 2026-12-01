@@ -53,7 +53,6 @@ export function TransactionForm({
   drawerClassName,
   overlayClassName,
 }) {
-  // Use stable reference for initialBillImages
   const stableInitialBillImages = useMemo(
     () => initialBillImages || EMPTY_ARRAY,
     [initialBillImages]
@@ -71,7 +70,6 @@ export function TransactionForm({
   const [isCash, setIsCash] = useState(initialData?.paymentMode === "cash" || false);
   const [isUploadingBills, setIsUploadingBills] = useState(false);
 
-  // Handle quickCaptureData (legacy support)
   useEffect(() => {
     if (open && quickCaptureData) {
       setSelectedSupplierId(quickCaptureData.supplierId);
@@ -81,10 +79,8 @@ export function TransactionForm({
     }
   }, [open, quickCaptureData]);
 
-  // Handle initialBillImages (new prop for captured images)
   useEffect(() => {
     if (open && stableInitialBillImages && stableInitialBillImages.length > 0) {
-      // initialBillImages are base64 data URLs, set them directly as previews
       setBillImages(stableInitialBillImages);
     }
   }, [open, stableInitialBillImages]);
@@ -101,14 +97,11 @@ export function TransactionForm({
     }
   }, [open, initialData?.id]);
 
-  // Reset form state when opening
   useEffect(() => {
     if (open) {
       setIsPaid(initialData?.paymentStatus === "paid" || false);
       setIsCash(initialData?.paymentMode === "cash" || false);
-      // Set supplier from initialData or defaultSupplierId
       setSelectedSupplierId(initialData?.supplierId || defaultSupplierId || "");
-      // Reset bill images only if no initialBillImages provided
       if (stableInitialBillImages.length === 0 && !quickCaptureData?.images?.length) {
         setBillImages(initialData?.billImages || []);
       }
@@ -118,7 +111,6 @@ export function TransactionForm({
     }
   }, [open, initialData, defaultSupplierId, stableInitialBillImages, quickCaptureData]);
 
-  // Get today's date in local timezone (YYYY-MM-DD format)
   const today = getLocalDate();
 
   const {
@@ -136,7 +128,6 @@ export function TransactionForm({
     },
   });
 
-  // Reset form values when initialData changes (for editing)
   useEffect(() => {
     if (open && initialData) {
       reset({
@@ -155,7 +146,6 @@ export function TransactionForm({
     }
   }, [open, initialData, reset]);
 
-  // Helper function to convert base64 data URL to File
   const base64ToFile = (dataUrl, filename) => {
     const arr = dataUrl.split(",");
     const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
@@ -168,7 +158,6 @@ export function TransactionForm({
     return new File([u8arr], filename, { type: mime });
   };
 
-  /** Storage key or http(s) URL only — never data:/blob: in the database */
   const isPersistableBillRef = s =>
     typeof s === "string" &&
     s.length > 0 &&
@@ -254,7 +243,6 @@ export function TransactionForm({
 
       const finalBillImages = billStorageKeys;
 
-      // Calculate payment status based on existing payments and new amount
       const newAmount = Number(data.amount) || 0;
       const existingPaidAmount = initialData?.paidAmount || 0;
       const existingPayments = initialData?.payments || [];
@@ -263,7 +251,6 @@ export function TransactionForm({
       if (isPaid) {
         calculatedPaymentStatus = "paid";
       } else if (existingPaidAmount > 0) {
-        // If there are existing payments, check if they cover the new amount
         if (existingPaidAmount >= newAmount) {
           calculatedPaymentStatus = "paid";
         } else {
@@ -280,7 +267,6 @@ export function TransactionForm({
         paymentMode: isCash ? "cash" : "upi",
         billImages: finalBillImages,
         amount: newAmount,
-        // Preserve existing payments and paidAmount when editing
         ...(initialData && {
           payments: existingPayments,
           paidAmount: existingPaidAmount,
@@ -381,7 +367,7 @@ export function TransactionForm({
           </div>
         )}
 
-        {/* Bill photos — minimal chrome, smart layout inside MultiImageUpload */}
+        {}
         <div className="space-y-2">
           <p className="px-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             Bill photos
@@ -418,7 +404,7 @@ export function TransactionForm({
           )}
         </div>
 
-        {/* Amount — primary field, directly under photos */}
+        {}
         <div className="amount-highlight-card overflow-hidden rounded-2xl p-4 shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/[0.08]">
           <label
             htmlFor="amount"
@@ -435,7 +421,6 @@ export function TransactionForm({
               pattern="[0-9]*"
               {...register("amount", { required: "Amount is required" })}
               placeholder="0"
-              autoFocus={!isEdit}
               className={cn(
                 "input-hero h-14 pl-12 font-mono text-3xl font-bold tabular-nums tracking-tight",
                 NO_SPIN_INPUT
@@ -463,7 +448,7 @@ export function TransactionForm({
           )}
         </div>
 
-        {/* Vyapari picker — only when not opened from a supplier chat/profile */}
+        {}
         {!isSupplierLocked && (
           <FormSection title="Vyapari">
             <div className="rounded-xl bg-muted/50 px-1 py-0.5">
@@ -518,7 +503,7 @@ export function TransactionForm({
           </FormSection>
         )}
 
-        {/* Item & date */}
+        {}
         <FormSection title="Details" icon={Package}>
           <div className="space-y-3">
             <div>

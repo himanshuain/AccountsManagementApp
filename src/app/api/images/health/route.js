@@ -25,11 +25,6 @@ function collectRefsFromTransaction(t) {
   return refs.filter(r => r && typeof r === "string" && !isDataUrl(r));
 }
 
-/**
- * GET /api/images/health
- * Reports how many stored image refs are missing from R2 (likely deleted / never uploaded).
- * Optional: ?limit=50 (default 100 transactions, newest first)
- */
 export async function GET(request) {
   try {
     if (!isSupabaseConfigured()) {

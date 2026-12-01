@@ -57,7 +57,7 @@ export function Sidebar() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
   const [passwordSheetOpen, setPasswordSheetOpen] = useState(false);
-  const [passwordStep, setPasswordStep] = useState("current"); // "current", "new", "confirm"
+  const [passwordStep, setPasswordStep] = useState("current"); 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -151,7 +151,6 @@ export function Sidebar() {
   const handleClearSiteData = async () => {
     setIsClearing(true);
     try {
-      // Clear IndexedDB
       const databases = await indexedDB.databases();
       for (const db of databases) {
         if (db.name) {
@@ -159,13 +158,10 @@ export function Sidebar() {
         }
       }
 
-      // Clear localStorage
       localStorage.clear();
 
-      // Clear sessionStorage
       sessionStorage.clear();
 
-      // Clear cache storage
       if ("caches" in window) {
         const cacheNames = await caches.keys();
         await Promise.all(cacheNames.map(name => caches.delete(name)));
@@ -173,7 +169,6 @@ export function Sidebar() {
 
       toast.success("Site data cleared! Reloading...");
 
-      // Reload the page after a short delay
       setTimeout(() => {
         window.location.reload();
       }, 1000);
@@ -186,7 +181,7 @@ export function Sidebar() {
 
   return (
     <aside className="hidden border-r bg-card/95 backdrop-blur-sm lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
-      {/* Logo */}
+      {}
       <div className="flex h-16 items-center gap-2 border-b px-6">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
           <Store className="h-5 w-5 text-primary-foreground" />
@@ -194,7 +189,7 @@ export function Sidebar() {
         <span className="text-lg font-semibold">Shop Manager</span>
       </div>
 
-      {/* Navigation */}
+      {}
       <nav className="flex-1 space-y-1 px-4 py-4">
         {navItems.map(item => {
           const isActive =
@@ -218,11 +213,11 @@ export function Sidebar() {
         })}
       </nav>
 
-      {/* Bottom section */}
+      {}
       <div className="space-y-4 p-4">
         <Separator />
 
-        {/* Storage Usage */}
+        {}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Activity className="h-4 w-4" />
@@ -232,7 +227,7 @@ export function Sidebar() {
             <div className="h-2 animate-pulse rounded-full bg-muted" />
           ) : storageInfo ? (
             <div className="space-y-2">
-              {/* Progress bar */}
+              {}
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
                   className={cn(
@@ -291,7 +286,7 @@ export function Sidebar() {
         </div>
         <Separator />
 
-        {/* Backup & Restore Button */}
+        {}
         <Button
           variant="ghost"
           className="w-full justify-start text-muted-foreground"
@@ -301,7 +296,7 @@ export function Sidebar() {
           Backup & Restore
         </Button>
 
-        {/* Change Password Button */}
+        {}
         <Button
           variant="ghost"
           className="w-full justify-start text-muted-foreground"
@@ -311,7 +306,7 @@ export function Sidebar() {
           Change Password
         </Button>
 
-        {/* Clear Site Data Button */}
+        {}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
@@ -348,7 +343,7 @@ export function Sidebar() {
         </Button>
       </div>
 
-      {/* Change Password Sheet */}
+      {}
       <DragCloseDrawer
         open={passwordSheetOpen}
         onOpenChange={open => {
@@ -369,7 +364,7 @@ export function Sidebar() {
         </DrawerHeader>
 
           <div className="space-y-4 py-4">
-            {/* Current Password */}
+            {}
             <div className="space-y-2">
               <Label htmlFor="current-password">Current Password</Label>
               <div className="relative">
@@ -398,7 +393,7 @@ export function Sidebar() {
               </div>
             </div>
 
-            {/* New Password */}
+            {}
             <div className="space-y-2">
               <Label htmlFor="new-password">New Password</Label>
               <div className="relative">
@@ -423,7 +418,7 @@ export function Sidebar() {
               </div>
             </div>
 
-            {/* Confirm Password */}
+            {}
             <div className="space-y-2">
               <Label htmlFor="confirm-password">Confirm New Password</Label>
               <div className="relative">
@@ -473,7 +468,7 @@ export function Sidebar() {
         </div>
       </DragCloseDrawer>
 
-      {/* Backup Manager Sheet */}
+      {}
       <BackupManager open={backupSheetOpen} onOpenChange={setBackupSheetOpen} />
     </aside>
   );

@@ -10,12 +10,10 @@ export function getPreferredScrollBehavior() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
 
-// Get dynamic text size class based on amount length
 export function getAmountTextSize(amount, baseSize = "2xl") {
   const formatted = Math.abs(amount || 0).toLocaleString();
   const length = formatted.length;
 
-  // Map base sizes to their smaller variants
   const sizeMap = {
     "3xl": { small: "xl", medium: "2xl", large: "3xl" },
     "2xl": { small: "base", medium: "lg", large: "2xl" },
@@ -30,7 +28,6 @@ export function getAmountTextSize(amount, baseSize = "2xl") {
   return `text-${sizes.large}`;
 }
 
-// Format amount with dynamic sizing
 export function formatAmount(amount) {
   return `₹${Math.abs(amount || 0).toLocaleString()}`;
 }

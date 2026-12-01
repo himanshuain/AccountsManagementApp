@@ -3,17 +3,12 @@
 import { cn } from "@/lib/utils";
 import { TrendingUp, TrendingDown, CheckCircle2 } from "lucide-react";
 
-/**
- * Payment progress header - Fixed at top of chat view
- * Shows total amount, paid amount, and pending amount with visual progress bar
- */
-
 export function PaymentProgress({
   totalAmount = 0,
   paidAmount = 0,
   label = "Payment Progress",
   showTrend = false,
-  trend = 0, // Positive or negative percentage
+  trend = 0, 
   className,
 }) {
   const pendingAmount = Math.max(0, totalAmount - paidAmount);
@@ -29,7 +24,7 @@ export function PaymentProgress({
         className
       )}
     >
-      {/* Label */}
+      {}
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {label}
@@ -47,13 +42,13 @@ export function PaymentProgress({
         )}
       </div>
 
-      {/* Total Amount */}
+      {}
       <div className="mb-3 flex items-center gap-2">
         <span className="text-2xl font-bold">₹{totalAmount.toLocaleString("en-IN")}</span>
         {isFullyPaid && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
       </div>
 
-      {/* Progress Bar */}
+      {}
       <div className="mb-3 h-2 overflow-hidden rounded-full bg-muted">
         <div
           className={cn(
@@ -66,7 +61,7 @@ export function PaymentProgress({
         />
       </div>
 
-      {/* Stats Row */}
+      {}
       <div className="flex items-center justify-between text-sm">
         <div className="flex items-center gap-1">
           <div className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -95,9 +90,6 @@ export function PaymentProgress({
   );
 }
 
-/**
- * Compact progress bar for list items
- */
 export function ProgressBar({ total = 0, paid = 0, size = "sm", showLabels = false, className }) {
   const percent = total > 0 ? (paid / total) * 100 : 0;
   const isComplete = paid >= total && total > 0;
@@ -133,9 +125,6 @@ export function ProgressBar({ total = 0, paid = 0, size = "sm", showLabels = fal
   );
 }
 
-/**
- * Summary stats card for dashboard
- */
 export function SummaryStats({
   totalAmount = 0,
   paidAmount = 0,
@@ -145,7 +134,7 @@ export function SummaryStats({
 }) {
   return (
     <div className={cn("rounded-2xl bg-gradient-to-br from-muted/50 to-muted/30 p-4", className)}>
-      {/* Main Pending Amount */}
+      {}
       <div className="mb-4 text-center">
         <span className="mb-1 block text-xs text-muted-foreground">Total Pending</span>
         <span className="text-3xl font-bold text-amber-500">
@@ -153,7 +142,7 @@ export function SummaryStats({
         </span>
       </div>
 
-      {/* Breakdown */}
+      {}
       <div className="flex items-center justify-around border-t border-border pt-3">
         <div className="text-center">
           <span className="block text-[10px] text-muted-foreground">You Owe</span>

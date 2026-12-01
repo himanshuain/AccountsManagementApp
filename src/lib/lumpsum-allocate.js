@@ -8,14 +8,6 @@ export function paymentBelongsToLumpsumEdit(p, lumpsumId, childPaymentIds) {
   return false;
 }
 
-/**
- * Pending pool for add (items already have pendingAmount) or edit (restore slices being replaced).
- * @param {object[]} records
- * @param {string | null} lumpsumId
- * @param {Set<string>} childPaymentIds
- * @param {(record: object) => number} getTotalAmount
- * @param {(record: object) => { description?: string, date?: string }} [getMeta]
- */
 export function buildLumpsumPendingPool(
   records,
   lumpsumId,
@@ -54,11 +46,6 @@ export function buildLumpsumPendingPool(
   return items;
 }
 
-/**
- * Apply lumpsum total to pending items (earliest first).
- * @param {{ id: string, pendingAmount: number }[]} items
- * @param {number} totalAmount
- */
 export function allocateLumpsumAmount(items, totalAmount) {
   let remaining = Math.max(0, Number(totalAmount) || 0);
   const allocations = [];
@@ -86,9 +73,6 @@ export function allocateLumpsumAmount(items, totalAmount) {
   return { allocations, preview, unapplied: remaining };
 }
 
-/**
- * @returns {{ id: string, payments: object[], paidAmount: number, paymentStatus: string, paidDate: string | null }[]}
- */
 export function planLumpsumReplace(
   records,
   {
@@ -193,10 +177,6 @@ export function planLumpsumReplace(
   return { ok: true, updates, lumpsumId: effectiveLumpsumId };
 }
 
-/**
- * Remove every payment in a lumpsum group in one pass (no per-slice sibling churn).
- * @returns {{ ok: boolean, error?: string, updates: object[] }}
- */
 export function planLumpsumRemoval(records, { lumpsumId = null, childPaymentIds = new Set(), getTotalAmount }) {
   const childIds =
     childPaymentIds instanceof Set

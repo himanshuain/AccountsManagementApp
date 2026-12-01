@@ -2,10 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/**
- * Profile list padding synced to fixed header + footer heights.
- * Pending summary stays visible (no scroll-hide).
- */
 export function useProfileScrollChrome(scrollRef, { enabled = true, layoutKey = "default" } = {}) {
   const [, setScrollEl] = useState(null);
   const headerRef = useRef(null);

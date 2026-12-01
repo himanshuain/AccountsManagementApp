@@ -5,7 +5,6 @@ import { customerSchema, validateBody } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -17,7 +16,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -40,9 +38,8 @@ export async function GET(request) {
 
     const { searchParams } = new URL(request.url);
 
-    // Pagination parameters
     const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "0", 10); // 0 = no limit (backward compatible)
+    const limit = parseInt(searchParams.get("limit") || "0", 10); 
     const offset = (page - 1) * (limit || 0);
 
     const supabase = getServerClient();
@@ -51,7 +48,6 @@ export async function GET(request) {
       .select("*", { count: "exact" })
       .order("updated_at", { ascending: false });
 
-    // Apply pagination only if limit is specified
     if (limit > 0) {
       query = query.range(offset, offset + limit - 1);
     }
@@ -68,7 +64,6 @@ export async function GET(request) {
       data: (data || []).map(toCamelCase),
     };
 
-    // Include pagination metadata if limit was specified
     if (limit > 0) {
       responseData.pagination = {
         page,
@@ -102,7 +97,6 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    // Validate input
     const validation = validateBody(body, customerSchema);
     if (!validation.success) {
       return NextResponse.json({ success: false, error: validation.error }, { status: 400 });

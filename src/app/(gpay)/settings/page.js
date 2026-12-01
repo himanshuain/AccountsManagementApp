@@ -62,7 +62,6 @@ import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
 import { InfiniteScrollTrigger } from "@/components/InfiniteScrollTrigger";
 import { IncomeItem, IncomeChart, BulkIncomeForm, StorageInfo } from "@/components/settings";
 
-// Income Modal Component
 function IncomeModal({ open, onClose }) {
   const { incomeList = [], addIncome, updateIncome, deleteIncome } = useIncome();
   const today = getLocalDate();
@@ -81,7 +80,6 @@ function IncomeModal({ open, onClose }) {
   const [displayCount, setDisplayCount] = useState(ITEMS_PER_PAGE);
   const [activeIncomeForm, setActiveIncomeForm] = useState(null);
 
-  // Load profit margin from localStorage on mount
   useEffect(() => {
     const saved = localStorage.getItem("income-profit-margin");
     if (saved) {
@@ -92,7 +90,6 @@ function IncomeModal({ open, onClose }) {
     }
   }, []);
 
-  // Save profit margin to localStorage when changed
   const handleProfitMarginChange = value => {
     setProfitMargin(value);
     localStorage.setItem("income-profit-margin", String(value));
@@ -109,17 +106,14 @@ function IncomeModal({ open, onClose }) {
     }
   }, [open]);
 
-  // Reset display count when filter changes
   useEffect(() => {
     setDisplayCount(ITEMS_PER_PAGE);
   }, [filter, selectedFilterMonth, showOnlyMonthlyEntries]);
 
-  // Load more items
   const handleLoadMore = () => {
     setDisplayCount(prev => prev + ITEMS_PER_PAGE);
   };
 
-  // Filter income list
   const filteredIncomeList = useMemo(() => {
     const now = new Date();
     let startDate;
@@ -129,7 +123,6 @@ function IncomeModal({ open, onClose }) {
     switch (filter) {
       case "monthly":
         if (!selectedFilterMonth) {
-          // If no month selected, show current month
           const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
           filtered = incomeList.filter(i => {
             const d = new Date(i.date);
@@ -143,11 +136,9 @@ function IncomeModal({ open, onClose }) {
             return itemMonth === selectedFilterMonth;
           });
         }
-        // Apply "monthly only" filter if toggle is on
         if (showOnlyMonthlyEntries) {
           filtered = filtered.filter(i => i.type === "monthly");
         }
-        // Sort by date within the month (newest first)
         return [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
       case "3months":
         startDate = subMonths(now, 3);
@@ -171,16 +162,13 @@ function IncomeModal({ open, onClose }) {
       return d >= startDate && d <= endDate;
     });
 
-    // Sort by date (newest first)
     return [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
   }, [incomeList, filter, selectedFilterMonth, showOnlyMonthlyEntries]);
 
-  // Chart data - dynamic based on selected duration
   const chartData = useMemo(() => {
     const now = new Date();
     const data = [];
 
-    // Get number of months based on duration
     const durationOption = CHART_DURATION_OPTIONS.find(o => o.value === chartDuration);
     const numMonths = durationOption?.months || 6;
 
@@ -210,7 +198,6 @@ function IncomeModal({ open, onClose }) {
     return data;
   }, [incomeList, chartDuration]);
 
-  // Calculate totals
   const totals = useMemo(() => {
     const income = incomeList || [];
 
@@ -247,7 +234,6 @@ function IncomeModal({ open, onClose }) {
 
     setSubmitting(true);
 
-    // For monthly, use first day of selected month
     const incomeDate = isMonthly ? `${selectedMonth}-01` : date;
 
     const incomeData = {
@@ -486,7 +472,7 @@ function IncomeModal({ open, onClose }) {
             className="mb-6"
           />
 
-          {/* Filter Chips */}
+          {}
           <div className="my-4">
             <div className="scrollbar-none flex gap-2 overflow-x-auto pb-2">
               {INCOME_FILTER_OPTIONS.map(opt => (
@@ -494,7 +480,6 @@ function IncomeModal({ open, onClose }) {
                   key={opt.value}
                   onClick={() => {
                     setFilter(opt.value);
-                    // Reset selected month when switching to monthly filter
                     if (opt.value === "monthly" && availableFilterMonths.length > 0) {
                       setSelectedFilterMonth(availableFilterMonths[0].value);
                     }
@@ -511,7 +496,7 @@ function IncomeModal({ open, onClose }) {
               ))}
             </div>
 
-            {/* Month Selector when Monthly filter is active */}
+            {}
             {filter === "monthly" && availableFilterMonths.length > 0 && (
               <div className="mt-3 space-y-3">
                 <select
@@ -526,7 +511,7 @@ function IncomeModal({ open, onClose }) {
                   ))}
                 </select>
 
-                {/* Toggle for Monthly entries only */}
+                {}
                 <div className="flex items-center justify-between rounded-xl bg-muted/50 p-3">
                   <span className="text-sm font-medium">Monthly entries only</span>
                   <button
@@ -561,7 +546,7 @@ function IncomeModal({ open, onClose }) {
             )}
           </div>
 
-          {/* Recent Income */}
+          {}
           <div>
             <h3 className="mb-2 font-medium">Recent Income</h3>
             <p className="mb-3 text-xs text-muted-foreground">Tap to expand and edit or delete</p>
@@ -606,7 +591,6 @@ function IncomeModal({ open, onClose }) {
   );
 }
 
-// Backup Modal Component
 const BROKEN_BILLS_CACHE_KEY = "broken_bills_report_v1";
 
 function BackupModal({ open, onClose }) {
@@ -650,7 +634,6 @@ function BackupModal({ open, onClose }) {
         const cached = sessionStorage.getItem(BROKEN_BILLS_CACHE_KEY);
         if (cached) hydrateBrokenBillsCache(JSON.parse(cached));
       } catch {
-        /* ignore */
       }
     }
   }, [open, hydrateBrokenBillsCache]);
@@ -661,7 +644,6 @@ function BackupModal({ open, onClose }) {
       try {
         sessionStorage.setItem(BROKEN_BILLS_CACHE_KEY, JSON.stringify(data));
       } catch {
-        /* ignore */
       }
     },
     [brokenBillsTask]
@@ -987,7 +969,7 @@ function BackupModal({ open, onClose }) {
             </button>
           </div>
 
-          {/* Auto Backup Email Config */}
+          {}
           <div className="theme-card mb-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20">
@@ -1021,7 +1003,7 @@ function BackupModal({ open, onClose }) {
             </p>
           </div>
 
-          {/* Broken Bill Images */}
+          {}
           <div className="theme-card mb-4 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/20">
@@ -1132,7 +1114,7 @@ function BackupModal({ open, onClose }) {
             title="Edit Transaction"
           />
 
-          {/* Storage Cleanup */}
+          {}
           <div className="theme-card p-4">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/20">
@@ -1191,7 +1173,6 @@ function BackupModal({ open, onClose }) {
   );
 }
 
-// Change PIN Modal Component
 function ChangePinModal({ open, onClose }) {
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -1315,16 +1296,13 @@ function ChangePinModal({ open, onClose }) {
   );
 }
 
-// Biometric Settings Modal
 function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAvailable }) {
   usePreventBodyScroll(open);
 
   const handleToggle = key => {
     if (key === "enabled" && !settings.enabled) {
-      // When enabling, also enable protection for both sections by default
       updateSettings({ enabled: true, protectIncome: true });
     } else if (key === "enabled" && settings.enabled) {
-      // When disabling, disable all protections
       updateSettings({ enabled: false, protectIncome: false });
     } else {
       updateSettings({ [key]: !settings[key] });
@@ -1356,7 +1334,7 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
           )}
 
           <div className="space-y-4">
-            {/* Main Enable Toggle */}
+            {}
             <div
               className={cn(
                 "flex items-center justify-between rounded-xl p-4 transition-colors",
@@ -1400,7 +1378,7 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
               </button>
             </div>
 
-            {/* Protected Sections */}
+            {}
             {settings.enabled && (
               <AnimatePresence>
                 <motion.div
@@ -1411,7 +1389,7 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
                 >
                   <p className="px-1 text-sm text-muted-foreground">Protected Sections</p>
 
-                  {/* Income Tracker */}
+                  {}
                   <div className="flex items-center justify-between rounded-xl bg-muted/50 p-3">
                     <div className="flex items-center gap-3">
                       <IndianRupee className="h-5 w-5 text-emerald-500" />
@@ -1436,7 +1414,7 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
               </AnimatePresence>
             )}
 
-            {/* Info */}
+            {}
             <div className="mt-4 rounded-xl bg-primary/5 p-3">
               <p className="text-xs text-muted-foreground">
                 <Shield className="mr-1 inline h-3 w-3" />
@@ -1450,7 +1428,6 @@ function BiometricSettingsModal({ open, onClose, settings, updateSettings, isAva
   );
 }
 
-// Main Settings Page
 export default function SettingsPage() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -1459,7 +1436,6 @@ export default function SettingsPage() {
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [changePinModalOpen, setChangePinModalOpen] = useState(false);
   const [biometricModalOpen, setBiometricModalOpen] = useState(false);
-  // Biometric lock settings
   const {
     settings: biometricSettings,
     updateSettings: updateBiometricSettings,
@@ -1471,14 +1447,10 @@ export default function SettingsPage() {
     cancelRelockTimer,
   } = useBiometricLock();
 
-  // Handle opening protected modals with biometric check
   const handleOpenProtectedModal = async (section, openFn) => {
-    // Cancel any pending relock timer when opening
     cancelRelockTimer();
 
-    // If the section is protected and user doesn't have access
     if (isProtected(section) && !canAccess(section)) {
-      // Request biometric unlock
       const result = await requestUnlock();
       if (result.success) {
         openFn(true);
@@ -1486,21 +1458,17 @@ export default function SettingsPage() {
         toast.error(result.error);
       }
     } else {
-      // Not protected or already unlocked
       openFn(true);
     }
   };
 
-  // Handle closing protected modals - start relock timer
   const handleCloseProtectedModal = (section, closeFn) => {
     closeFn(false);
-    // Start relock timer if the section is protected
     if (isProtected(section)) {
       startRelockTimer();
     }
   };
 
-  // Prevent hydration mismatch for theme
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -1519,7 +1487,6 @@ export default function SettingsPage() {
     toast.success(theme === "dark" ? "Light mode" : "Dark mode");
   };
 
-  // Use stable defaults for SSR, then update on client
   const isDark = mounted ? theme === "dark" : false;
   const incomeProtected = mounted ? isProtected("income") : false;
 

@@ -6,9 +6,8 @@ import { normalizeToStorageKey, isStorageKey } from "@/lib/image-url";
 import { S3Client, ListObjectsV2Command } from "@aws-sdk/client-s3";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60; // Allow up to 60 seconds for cleanup
+export const maxDuration = 60; 
 
-// R2 Configuration
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID;
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID;
 const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY;
@@ -25,9 +24,6 @@ function getR2Client() {
   });
 }
 
-/**
- * List all files in R2 bucket
- */
 async function listAllR2Files() {
   const client = getR2Client();
   const allFiles = [];
@@ -56,7 +52,6 @@ async function listAllR2Files() {
   return allFiles;
 }
 
-/** R2 object key is referenced if it appears in the DB index (key or legacy URL form). */
 function isR2KeyReferenced(r2Key, dbRefs) {
   if (dbRefs.has(r2Key)) return true;
   for (const ref of dbRefs) {
@@ -66,10 +61,6 @@ function isR2KeyReferenced(r2Key, dbRefs) {
   return false;
 }
 
-/**
- * GET: Analyze orphaned files (dry run)
- * POST: Delete orphaned files
- */
 export async function GET(request) {
   try {
     if (!isR2Configured()) {
@@ -88,19 +79,15 @@ export async function GET(request) {
 
     console.log("[Cleanup] Starting orphaned files analysis...");
 
-    // Get all files from R2
     const r2Files = await listAllR2Files();
     console.log(`[Cleanup] Found ${r2Files.length} files in R2`);
 
-    // Get all image references from database
     const dbImages = await collectAllDatabaseImageRefs();
     console.log(`[Cleanup] Found ${dbImages.size} image references in database`);
 
-    // Find orphaned files (in R2 but not in database)
     const orphanedFiles = r2Files.filter(file => !isR2KeyReferenced(file, dbImages));
     console.log(`[Cleanup] Found ${orphanedFiles.length} orphaned files`);
 
-    // Group orphaned files by folder for better visibility
     const byFolder = {};
     orphanedFiles.forEach(file => {
       const folder = file.split("/")[0] || "root";
@@ -149,7 +136,6 @@ export async function POST(request) {
       );
     }
 
-    // Optional: Check for confirmation in body
     const body = await request.json().catch(() => ({}));
     if (!body.confirm) {
       return NextResponse.json(
@@ -163,15 +149,12 @@ export async function POST(request) {
 
     console.log("[Cleanup] Starting orphaned files deletion...");
 
-    // Get all files from R2
     const r2Files = await listAllR2Files();
     console.log(`[Cleanup] Found ${r2Files.length} files in R2`);
 
-    // Get all image references from database
     const dbImages = await collectAllDatabaseImageRefs();
     console.log(`[Cleanup] Found ${dbImages.size} image references in database`);
 
-    // Find orphaned files
     const orphanedFiles = r2Files.filter(file => !isR2KeyReferenced(file, dbImages));
     console.log(`[Cleanup] Found ${orphanedFiles.length} orphaned files to delete`);
 
@@ -184,7 +167,6 @@ export async function POST(request) {
       });
     }
 
-    // Delete orphaned files
     const result = await deleteMultipleFromR2(orphanedFiles);
 
     console.log(`[Cleanup] Deletion complete: ${result.deleted} deleted, ${result.failed} failed`);

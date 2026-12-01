@@ -1,20 +1,13 @@
-/** Display-only note tag from LumpsumPaymentDrawer (not used for grouping) */
 export const LUMPSUM_NOTE_PREFIX = "Paid in Lumpsum of ₹";
 
-/** User-facing note on a payment row (hides auto lumpsum tag text). */
 export function getPaymentDisplayNote(notes) {
   if (!notes?.trim()) return null;
   if (notes.startsWith(LUMPSUM_NOTE_PREFIX)) return null;
   return notes.trim();
 }
 
-/** Legacy records: cluster lumpsum lines within this window (ms) */
 const LEGACY_LUMPSUM_WINDOW_MS = 60 * 60 * 1000;
 
-/**
- * Hydrate structured lumpsum fields on legacy payments (notes → lumpsumTotal once).
- * Grouping always uses lumpsumId / lumpsumTotal / lumpsumPaidAt — never note text.
- */
 function parseLegacyLumpsumTotal(notes) {
   if (!notes || !notes.startsWith(LUMPSUM_NOTE_PREFIX)) return null;
   const match = notes.match(/Paid in Lumpsum of ₹([\d,]+(?:\.\d+)?)/);
@@ -23,9 +16,6 @@ function parseLegacyLumpsumTotal(notes) {
   return Number.isFinite(value) ? value : null;
 }
 
-/**
- * @param {import('./payment-ledger').PaymentLedgerEntry} entry
- */
 export function normalizeLedgerEntry(entry) {
   const p = entry.payment;
   let lumpsumId = p.lumpsumId ?? null;
@@ -61,14 +51,12 @@ function paymentLedgerKey(payment, origIdx) {
   return payment?.id != null ? `id:${payment.id}` : `idx:${origIdx}`;
 }
 
-/** Chronological order on the bill (date → createdAt → record order). */
 export function paymentsMatch(a, b) {
   if (!a || !b) return false;
   if (a === b) return true;
   return a.id != null && b.id != null && String(a.id) === String(b.id);
 }
 
-/** Newest payment line on this bill (by date → createdAt → record order). */
 export function getLatestPaymentOnBill(payments) {
   const ordered = paymentsChronological(payments);
   if (ordered.length === 0) return null;
@@ -94,11 +82,6 @@ export function paymentsChronological(payments) {
     });
 }
 
-/**
- * @param {number} billAmount
- * @param {object[]} payments
- * @returns {Map<string, { dueBefore: number, dueAfter: number }>}
- */
 export function computePaymentDuesForBill(billAmount, payments) {
   const bill = Number(billAmount) || 0;
   const ordered = paymentsChronological(payments);
@@ -120,14 +103,6 @@ export function lookupPaymentDue(duesMap, payment, origIdx) {
   return duesMap.get(paymentLedgerKey(payment, origIdx)) ?? { dueBefore: 0, dueAfter: 0 };
 }
 
-/**
- * Pending on the bill before and after one payment (chronological order on the bill).
- * @param {number} billAmount
- * @param {object[]} payments
- * @param {object} targetPayment
- * @param {number} [origIdx] — index in txn.payments (required when id missing)
- * @returns {{ dueBefore: number, dueAfter: number }}
- */
 export function paymentDueSnapshot(billAmount, payments, targetPayment, origIdx) {
   const map = computePaymentDuesForBill(billAmount, payments);
   const key = paymentLedgerKey(targetPayment, origIdx ?? -1);
@@ -148,10 +123,6 @@ export function paymentDueSnapshot(billAmount, payments, targetPayment, origIdx)
   return { dueBefore: 0, dueAfter: 0 };
 }
 
-/**
- * @param {import('./payment-ledger').PaymentLedgerEntry[]} entries
- * @returns {string[]} parallel group keys; empty string = not lumpsum
- */
 function assignLumpsumGroupKeys(entries) {
   const keys = entries.map(entry => {
     const p = entry.payment;
@@ -171,7 +142,6 @@ function assignLumpsumGroupKeys(entries) {
   );
 
   let clusterSeq = 0;
-  /** @type {{ total: number, lastMs: number, key: string } | null} */
   let open = null;
 
   for (const { entry, index } of legacy) {
@@ -196,31 +166,10 @@ function assignLumpsumGroupKeys(entries) {
   return keys;
 }
 
-/**
- * @typedef {object} PaymentLedgerEntry
- * @property {string} key
- * @property {object} payment
- * @property {string} txnId
- * @property {string} billLabel
- * @property {number} billAmount
- * @property {string} billDate
- */
-
-/**
- * @typedef {{ type: 'single', entry: PaymentLedgerEntry }} SingleLedgerGroup
- * @typedef {{ type: 'lumpsum', groupKey: string, lumpsumTotal: number, date: string, children: PaymentLedgerEntry[] }} LumpsumLedgerGroup
- * @typedef {SingleLedgerGroup | LumpsumLedgerGroup} PaymentLedgerGroup
- */
-
-/**
- * @param {PaymentLedgerEntry[]} entries — already in display order (e.g. newest first)
- * @returns {PaymentLedgerGroup[]}
- */
 export function groupPaymentLedgerEntries(entries) {
   const normalized = entries.map(normalizeLedgerEntry);
   const groupKeys = assignLumpsumGroupKeys(normalized);
 
-  /** @type {Map<string, PaymentLedgerEntry[]>} */
   const lumpsumBuckets = new Map();
 
   normalized.forEach((entry, index) => {
@@ -232,7 +181,6 @@ export function groupPaymentLedgerEntries(entries) {
   });
 
   const emitted = new Set();
-  /** @type {PaymentLedgerGroup[]} */
   const result = [];
 
   normalized.forEach((entry, index) => {
@@ -278,9 +226,6 @@ export function groupPaymentLedgerEntries(entries) {
   return result;
 }
 
-/**
- * @param {PaymentLedgerEntry} entry
- */
 export function paymentLedgerEntryMatchesQuery(entry, query, numQuery) {
   const { payment, billLabel, billAmount } = entry;
   if (String(payment.amount || "").includes(query)) return true;
@@ -293,18 +238,10 @@ export function paymentLedgerEntryMatchesQuery(entry, query, numQuery) {
   return false;
 }
 
-/**
- * @param {PaymentLedgerGroup[]} groups
- */
 export function countPaymentLedgerEntries(groups) {
   return groups.reduce((n, g) => n + (g.type === "single" ? 1 : g.children.length), 0);
 }
 
-/**
- * @param {PaymentLedgerGroup[]} groups
- * @param {string} rawQuery
- * @param {(date: string, fmt: string) => string} formatDate — e.g. date-fns format(parseISO(...))
- */
 export function filterPaymentLedgerGroups(groups, rawQuery, formatDate) {
   const query = rawQuery.toLowerCase().trim();
   if (!query) return groups;
@@ -323,7 +260,6 @@ export function filterPaymentLedgerGroups(groups, rawQuery, formatDate) {
           return true;
         }
       } catch {
-        /* ignore */
       }
       return false;
     }
@@ -335,7 +271,6 @@ export function filterPaymentLedgerGroups(groups, rawQuery, formatDate) {
     try {
       if (formatDate(group.date, "dd MMM yyyy").toLowerCase().includes(query)) return true;
     } catch {
-      /* ignore */
     }
 
     return false;

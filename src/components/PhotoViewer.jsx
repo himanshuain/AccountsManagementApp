@@ -12,9 +12,6 @@ import { cn } from "@/lib/utils";
 
 import "react-photo-view/dist/react-photo-view.css";
 
-/**
- * Floating toolbar overlay for the photo viewer
- */
 function FloatingToolbar({
   onDownload,
   onShare,
@@ -94,7 +91,7 @@ function ViewerFilmstrip({ images, current, onSelect }) {
                 : "opacity-45 hover:opacity-75"
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {}
             <img src={img.src} alt="" className="h-full w-full object-cover" />
           </button>
         ))}
@@ -103,7 +100,6 @@ function ViewerFilmstrip({ images, current, onSelect }) {
   );
 }
 
-// ChevronDown icon for swipe hint
 function ChevronDown({ className }) {
   return (
     <svg
@@ -118,10 +114,6 @@ function ChevronDown({ className }) {
   );
 }
 
-/**
- * Carousel dot indicators for multi-image viewers.
- * Shows up to MAX_VISIBLE dots with a sliding window for large sets.
- */
 const MAX_VISIBLE_DOTS = 7;
 
 function CarouselDots({ total, current, onDotClick }) {
@@ -170,9 +162,6 @@ function CarouselDots({ total, current, onDotClick }) {
   );
 }
 
-/**
- * Custom broken/loading elements
- */
 function LoadingElement() {
   return (
     <motion.div
@@ -219,11 +208,6 @@ function BrokenElement({ onRetry }) {
   );
 }
 
-/**
- * PhotoViewerProvider - Wrap this around your app or page to enable PhotoView
- * Any PhotoViewTrigger inside will be part of the same gallery
- * Note: This uses the default toolbar from react-photo-view
- */
 export function PhotoViewerProvider({ children, loop = true }) {
   return (
     <PhotoProvider
@@ -243,11 +227,7 @@ export function PhotoViewerProvider({ children, loop = true }) {
   );
 }
 
-/**
- * PhotoViewTrigger - Click trigger that opens the photo in gallery
- */
 export function PhotoViewTrigger({ src, alt, children, className }) {
-  // Use original quality for full view
   const imageUrl = useMemo(() => {
     if (!src) return "";
     if (isDataUrl(src)) return src;
@@ -275,22 +255,16 @@ export function PhotoViewTrigger({ src, alt, children, className }) {
   );
 }
 
-/**
- * Standalone Photo Viewer - Controlled modal for single image
- * Uses portal to render at document body level to avoid z-index/touch conflicts
- */
 export function PhotoViewer({ src, alt = "Image", open, onOpenChange }) {
   const [scale, setScale] = useState(1);
   const [rotate, setRotate] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [sizeLabel, setSizeLabel] = useState("");
 
-  // Ensure we only render portal on client
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Use original quality for full view
   const imageUrl = useMemo(() => {
     if (!src) return "";
     if (isDataUrl(src)) return src;
@@ -302,7 +276,6 @@ export function PhotoViewer({ src, alt = "Image", open, onOpenChange }) {
     }
   }, [src]);
 
-  // Reset on open
   useEffect(() => {
     if (open) {
       setScale(1);
@@ -329,7 +302,6 @@ export function PhotoViewer({ src, alt = "Image", open, onOpenChange }) {
   const handleDownload = async () => {
     if (!imageUrl) return;
     try {
-      // For data URLs, convert directly
       if (isDataUrl(imageUrl)) {
         const link = document.createElement("a");
         link.href = imageUrl;
@@ -355,35 +327,28 @@ export function PhotoViewer({ src, alt = "Image", open, onOpenChange }) {
   const handleShare = async () => {
     if (!imageUrl) return;
     try {
-      // Always share the actual image file, not just a link
       if (navigator.share && navigator.canShare) {
-        // Fetch the image and convert to blob
         const response = await fetch(imageUrl);
         const blob = await response.blob();
         const extension = blob.type.split("/")[1] || "jpg";
         const file = new File([blob], `image-${Date.now()}.${extension}`, { type: blob.type });
 
-        // Check if the browser supports sharing files
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
             title: alt || "Shared Image",
           });
         } else {
-          // Fallback to sharing URL if file sharing not supported
           await navigator.share({ url: imageUrl, title: alt || "Shared Image" });
         }
       } else if (navigator.share) {
-        // Browser supports share but not canShare - try sharing URL
         await navigator.share({ url: imageUrl, title: alt || "Shared Image" });
       } else {
-        // No share API - copy to clipboard
         await navigator.clipboard.writeText(imageUrl);
         toast.success("Link copied to clipboard");
       }
     } catch (e) {
       if (e.name !== "AbortError") {
-        // If sharing failed, try copying to clipboard as fallback
         try {
           await navigator.clipboard.writeText(imageUrl);
           toast.success("Link copied to clipboard");
@@ -415,7 +380,7 @@ export function PhotoViewer({ src, alt = "Image", open, onOpenChange }) {
         loadingElement={<LoadingElement />}
         brokenElement={<BrokenElement />}
       />
-      {/* Floating toolbar rendered separately for maximum visibility */}
+      {}
       <FloatingToolbar
         index={0}
         total={1}
@@ -427,14 +392,9 @@ export function PhotoViewer({ src, alt = "Image", open, onOpenChange }) {
     </>
   );
 
-  // Render via portal to document body
   return createPortal(viewer, document.body);
 }
 
-/**
- * Photo Gallery Viewer - For multiple images with navigation
- * Uses portal to render at document body level to avoid z-index/touch conflicts
- */
 export function PhotoGalleryViewer({
   images = [],
   imageRefs,
@@ -446,12 +406,10 @@ export function PhotoGalleryViewer({
   const [mounted, setMounted] = useState(false);
   const [sizeLabel, setSizeLabel] = useState("");
 
-  // Ensure we only render portal on client
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Normalize and resolve images - use original quality for full view
   const normalizedImages = useMemo(() => {
     return images.map((img, idx) => {
       const src = typeof img === "string" ? img : img.url || img.src;
@@ -459,14 +417,12 @@ export function PhotoGalleryViewer({
       if (isDataUrl(src) || (typeof src === "string" && src.startsWith("blob:"))) {
         resolvedUrl = src;
       } else {
-        // Use getImageUrls to get original quality URL
         const urls = getImageUrls(src);
         resolvedUrl = urls.original || resolveImageUrl(src);
       }
       return {
         src: resolvedUrl,
         key: `${resolvedUrl}-${idx}`,
-        // Keep additional metadata
         amount: img?.amount,
         date: img?.date,
         customerName: img?.customerName,
@@ -474,7 +430,6 @@ export function PhotoGalleryViewer({
     });
   }, [images]);
 
-  // Reset index when opening
   useEffect(() => {
     if (open) {
       setCurrentIndex(initialIndex);
@@ -485,7 +440,6 @@ export function PhotoGalleryViewer({
     const url = normalizedImages[currentIndex]?.src;
     if (!url) return;
     try {
-      // For data URLs, convert directly
       if (isDataUrl(url)) {
         const link = document.createElement("a");
         link.href = url;
@@ -512,35 +466,28 @@ export function PhotoGalleryViewer({
     const url = normalizedImages[currentIndex]?.src;
     if (!url) return;
     try {
-      // Always share the actual image file, not just a link
       if (navigator.share && navigator.canShare) {
-        // Fetch the image and convert to blob
         const response = await fetch(url);
         const blob = await response.blob();
         const extension = blob.type.split("/")[1] || "jpg";
         const file = new File([blob], `image-${Date.now()}.${extension}`, { type: blob.type });
 
-        // Check if the browser supports sharing files
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
             title: "Shared Image",
           });
         } else {
-          // Fallback to sharing URL if file sharing not supported
           await navigator.share({ url, title: "Shared Image" });
         }
       } else if (navigator.share) {
-        // Browser supports share but not canShare - try sharing URL
         await navigator.share({ url, title: "Shared Image" });
       } else {
-        // No share API - copy to clipboard
         await navigator.clipboard.writeText(url);
         toast.success("Link copied to clipboard");
       }
     } catch (e) {
       if (e.name !== "AbortError") {
-        // If sharing failed, try copying to clipboard as fallback
         try {
           await navigator.clipboard.writeText(url);
           toast.success("Link copied to clipboard");
@@ -591,7 +538,6 @@ export function PhotoGalleryViewer({
         brokenElement={<BrokenElement />}
         overlayRender={({ index }) => {
           const img = normalizedImages[index];
-          // Show transaction info overlay if available
           if (img?.amount !== undefined) {
             return (
               <motion.div
@@ -620,7 +566,7 @@ export function PhotoGalleryViewer({
           return null;
         }}
       />
-      {/* Floating toolbar rendered separately for maximum visibility */}
+      {}
       <FloatingToolbar
         index={currentIndex}
         total={normalizedImages.length}
@@ -637,20 +583,16 @@ export function PhotoGalleryViewer({
     </>
   );
 
-  // Render via portal to document body
   return createPortal(viewer, document.body);
 }
 
-/**
- * Image Thumbnail with zoom preview trigger
- */
 export function ImageThumbnail({
   src,
   alt,
   className,
   onClick,
   showExpandIcon = true,
-  aspectRatio = "square", // square, video, portrait
+  aspectRatio = "square", 
 }) {
   const imageUrl = useMemo(() => {
     if (!src) return "";
@@ -702,7 +644,7 @@ export function ImageThumbnail({
       )}
       onClick={onClick}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {}
       <img
         src={imageUrl}
         alt={alt || "Image"}
@@ -732,7 +674,6 @@ export function ImageThumbnail({
   );
 }
 
-// Named exports for backward compatibility
 export { PhotoViewer as ImageViewer };
 export { PhotoGalleryViewer as ImageGalleryViewer };
 

@@ -1,6 +1,5 @@
 import { isWithinInterval, parseISO, subMonths } from "date-fns";
 
-/** Paid amount on a supplier transaction (paidAmount field or sum of payments). */
 export function getTransactionPaidAmount(transaction) {
   if (!transaction) return 0;
   const fromField = Number(transaction.paidAmount);
@@ -24,7 +23,6 @@ function parseTransactionDate(dateStr) {
   }
 }
 
-/** @param {'all' | '1month' | '3months' | '6months' | '1year'} period */
 export function getSupplierPeriodRange(period) {
   const end = new Date();
   if (period === "all") return null;
@@ -43,10 +41,6 @@ export function isTransactionInPeriod(transaction, period) {
   return isWithinInterval(date, range);
 }
 
-/**
- * @param {Array} transactions - all supplier transactions
- * @param {'all' | '1month' | '3months' | '6months' | '1year'} period
- */
 export function getSupplierPurchaseStats(transactions, period = "all") {
   const list = (transactions || []).filter(t => isTransactionInPeriod(t, period));
   let totalPurchase = 0;

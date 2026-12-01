@@ -136,7 +136,6 @@ export function FormDrawerHeader({
   onSubmit,
   isSubmitting,
   isEdit,
-  /** Matches bottom FormSubmitButton when set (e.g. "Save changes", "Add transaction") */
   actionLabel,
   canSubmit = true,
 }) {

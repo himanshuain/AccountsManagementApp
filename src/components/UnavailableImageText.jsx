@@ -3,9 +3,6 @@
 import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * Inline text for a bill/photo that failed to load (no placeholder box).
- */
 export function UnavailableImageText({
   label = "Photo",
   index,

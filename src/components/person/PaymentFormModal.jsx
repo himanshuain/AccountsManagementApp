@@ -15,9 +15,6 @@ import {
   NO_SPIN_INPUT,
 } from "@/components/form/FormDrawerUI";
 
-/**
- * Payment Form Modal Component with hero receipt upload
- */
 export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
   const today = getLocalDate();
   const [amount, setAmount] = useState("");
@@ -116,7 +113,6 @@ export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
                 "input-hero h-14 pl-12 font-mono text-3xl font-bold tabular-nums tracking-tight",
                 NO_SPIN_INPUT
               )}
-              autoFocus
             />
           </div>
           <button

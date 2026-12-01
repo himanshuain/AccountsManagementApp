@@ -1,7 +1,3 @@
-/**
- * Collect every image reference stored in Supabase (all comparable forms).
- * Shared by R2 and ImageKit orphan cleanup so keys and legacy URLs match.
- */
 
 import { getServerClient } from "@/lib/supabase";
 import { getComparableImageRefs } from "@/lib/image-url";
@@ -26,9 +22,6 @@ function addRefsFromPayments(set, payments) {
   });
 }
 
-/**
- * @returns {Promise<Set<string>>}
- */
 export async function collectAllDatabaseImageRefs() {
   const supabase = getServerClient();
   const allImages = new Set();

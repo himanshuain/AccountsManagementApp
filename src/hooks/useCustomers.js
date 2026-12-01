@@ -18,11 +18,6 @@ import {
 const CUSTOMERS_KEY = ["customers"];
 const STATS_KEY = ["stats"];
 
-/**
- * @param {Object} options
- * @param {boolean} options.fetchAll - If true, fetches all customers in one request (home page, search)
- * @param {boolean} options.enabled - If false, skips all network work
- */
 export function useCustomers({ fetchAll = false, enabled = true } = {}) {
   const queryClient = useQueryClient();
 
@@ -105,7 +100,6 @@ export function useCustomers({ fetchAll = false, enabled = true } = {}) {
     return data?.pages?.[0]?.pagination?.total ?? customers.length;
   }, [data, customers.length, fetchAll]);
 
-  // Add customer mutation with cache update for home (fetchAll) and paginated lists
   const addMutation = useMutation({
     mutationFn: async customerData => {
       const response = await fetch("/api/customers", {
@@ -151,7 +145,6 @@ export function useCustomers({ fetchAll = false, enabled = true } = {}) {
     },
   });
 
-  // Update customer mutation with optimistic update
   const updateMutation = useMutation({
     mutationFn: async ({ id, updates }) => {
       const response = await fetch(`/api/customers/${id}`, {
@@ -187,7 +180,6 @@ export function useCustomers({ fetchAll = false, enabled = true } = {}) {
     },
   });
 
-  // Delete customer mutation with optimistic update
   const deleteMutation = useMutation({
     mutationFn: async id => {
       const response = await fetch(`/api/customers/${id}`, {
@@ -281,7 +273,6 @@ export function useCustomers({ fetchAll = false, enabled = true } = {}) {
     queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
   }, [queryClient]);
 
-  // Load all remaining pages (for components that need complete data)
   const loadAll = useCallback(async () => {
     let hasMore = true;
     let safety = 0;
@@ -305,7 +296,6 @@ export function useCustomers({ fetchAll = false, enabled = true } = {}) {
     searchCustomers,
     getCustomerById,
     refresh,
-    // Pagination helpers
     totalCount,
     fetchNextPage,
     hasNextPage,

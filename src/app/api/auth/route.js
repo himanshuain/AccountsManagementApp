@@ -6,17 +6,15 @@ import { verifyPassword, hashPassword } from "@/lib/password";
 
 const DEFAULT_PASSWORD = process.env.APP_PASSWORD || process.env.APP_PIN || "admin123";
 const AUTH_COOKIE_NAME = "shop_auth";
-const AUTH_UI_COOKIE_NAME = "shop_auth_ui"; // Client-readable indicator for UI
+const AUTH_UI_COOKIE_NAME = "shop_auth_ui"; 
 const SESSION_VERSION_COOKIE = "shop_session_version";
-const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60; // 7 days
+const SESSION_DURATION_SECONDS = 7 * 24 * 60 * 60; 
 
-// Rate limit settings for login attempts
 const LOGIN_RATE_LIMIT = {
-  limit: 5, // 5 attempts
-  windowMs: 60 * 1000, // per 1 minute
+  limit: 5, 
+  windowMs: 60 * 1000, 
 };
 
-// Helper to get password from database or env
 async function getStoredPassword() {
   if (!isSupabaseConfigured()) {
     return { value: DEFAULT_PASSWORD, fromDb: false };
@@ -31,7 +29,6 @@ async function getStoredPassword() {
       .single();
 
     if (error || !data) {
-      // Try legacy app_pin key for backwards compatibility
       const { data: legacyData, error: legacyError } = await supabase
         .from("app_settings")
         .select("value")
@@ -51,7 +48,6 @@ async function getStoredPassword() {
   }
 }
 
-// Helper to upgrade plaintext password to hashed version
 async function upgradeToHashedPassword(password) {
   if (!isSupabaseConfigured()) return;
 
@@ -72,7 +68,6 @@ async function upgradeToHashedPassword(password) {
   }
 }
 
-// Helper to get current session version from database
 async function getSessionVersion() {
   if (!isSupabaseConfigured()) {
     return "1";
@@ -98,11 +93,9 @@ async function getSessionVersion() {
 
 export async function POST(request) {
   try {
-    // Get client IP for rate limiting
     const clientIp = getClientIp(request);
     const rateLimitKey = `login_auth:${clientIp}`;
 
-    // Check rate limit before processing
     const rateLimit = checkRateLimit(rateLimitKey, LOGIN_RATE_LIMIT);
 
     if (!rateLimit.success) {
@@ -123,7 +116,6 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    // Support both 'password' and legacy 'pin' field names
     const password = body.password || body.pin;
 
     if (!password) {
@@ -144,33 +136,26 @@ export async function POST(request) {
 
     const storedPasswordData = await getStoredPassword();
 
-    // Verify password (handles both hashed and legacy plaintext)
     const { valid, needsUpgrade } = await verifyPassword(password, storedPasswordData.value);
 
     if (valid) {
-      // Reset rate limit on successful login
       resetRateLimit(rateLimitKey);
 
-      // Upgrade legacy plaintext password to hashed version (background, non-blocking)
       if (needsUpgrade && storedPasswordData.fromDb) {
-        upgradeToHashedPassword(password).catch(() => {}); // Fire and forget
+        upgradeToHashedPassword(password).catch(() => {}); 
       }
 
       const sessionVersion = await getSessionVersion();
       const cookieStore = await cookies();
 
-      // Set main auth cookie (httpOnly for security - can't be stolen via XSS)
       cookieStore.set(AUTH_COOKIE_NAME, "authenticated", {
-        httpOnly: true, // SECURE: Not accessible via JavaScript
+        httpOnly: true, 
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: SESSION_DURATION_SECONDS,
         path: "/",
       });
 
-      // Set UI indicator cookie (NOT httpOnly - for client-side UI state only)
-      // This is NOT used for authentication, only for UI rendering decisions
-      // The actual auth check happens via the httpOnly cookie in middleware/API
       cookieStore.set(AUTH_UI_COOKIE_NAME, "1", {
         httpOnly: false,
         secure: process.env.NODE_ENV === "production",
@@ -179,7 +164,6 @@ export async function POST(request) {
         path: "/",
       });
 
-      // Set session version cookie - this will be invalidated when password changes
       cookieStore.set(SESSION_VERSION_COOKIE, sessionVersion, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -229,16 +213,12 @@ export async function GET() {
     const authCookie = cookieStore.get(AUTH_COOKIE_NAME);
     const sessionVersionCookie = cookieStore.get(SESSION_VERSION_COOKIE);
 
-    // If not authenticated, return false
     if (authCookie?.value !== "authenticated") {
       return NextResponse.json({ authenticated: false });
     }
 
-    // Check if session version matches current version (for logout other devices)
     const currentSessionVersion = await getSessionVersion();
     if (sessionVersionCookie?.value !== currentSessionVersion) {
-      // Session has been invalidated (password was changed)
-      // Clear the cookies
       cookieStore.delete(AUTH_COOKIE_NAME);
       cookieStore.delete(AUTH_UI_COOKIE_NAME);
       cookieStore.delete(SESSION_VERSION_COOKIE);

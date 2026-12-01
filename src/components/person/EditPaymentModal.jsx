@@ -136,7 +136,6 @@ export function EditPaymentModal({ payment, txn, onClose, onSave, isSubmitting }
                 "input-hero h-14 pl-12 font-mono text-3xl font-bold tabular-nums tracking-tight",
                 NO_SPIN_INPUT
               )}
-              autoFocus
             />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">

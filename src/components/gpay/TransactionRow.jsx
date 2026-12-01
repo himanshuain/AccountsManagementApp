@@ -4,18 +4,13 @@ import { cn } from "@/lib/utils";
 import { PersonAvatar } from "./PersonAvatar";
 import { CheckCircle2, XCircle, Clock } from "lucide-react";
 
-/**
- * GPay-style transaction row for history list view
- * Shows avatar, name, date, amount, and status
- */
-
 export function TransactionRow({
   name,
   image,
   date,
   amount,
-  type = "expense", // "expense" | "income" | "payment"
-  status = "success", // "success" | "pending" | "failed"
+  type = "expense", 
+  status = "success", 
   description,
   onClick,
   className,
@@ -24,7 +19,6 @@ export function TransactionRow({
   const isFailed = status === "failed";
   const isPending = status === "pending";
 
-  // Format date
   const formatDate = dateStr => {
     if (!dateStr) return "";
     const d = new Date(dateStr);
@@ -44,10 +38,10 @@ export function TransactionRow({
         className
       )}
     >
-      {/* Avatar */}
+      {}
       <PersonAvatar name={name} image={image} size="md" />
 
-      {/* Info */}
+      {}
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{name}</p>
         <p className="text-xs text-muted-foreground">
@@ -56,7 +50,7 @@ export function TransactionRow({
         </p>
       </div>
 
-      {/* Amount and Status */}
+      {}
       <div className="flex-shrink-0 text-right">
         <p
           className={cn(
@@ -69,7 +63,7 @@ export function TransactionRow({
           {isIncome && !isFailed && "+"} ₹{amount?.toLocaleString("en-IN")}
         </p>
 
-        {/* Status indicator */}
+        {}
         {isFailed && (
           <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-red-500">
             <XCircle className="h-3 w-3" />
@@ -87,9 +81,6 @@ export function TransactionRow({
   );
 }
 
-/**
- * Skeleton loader for transaction row
- */
 export function TransactionRowSkeleton() {
   return (
     <div className="-mx-3 flex items-center gap-3 border-b border-border/50 p-3">
@@ -105,9 +96,6 @@ export function TransactionRowSkeleton() {
   );
 }
 
-/**
- * Grouped transactions by month (for history view)
- */
 export function TransactionGroup({
   month,
   year,
@@ -119,7 +107,7 @@ export function TransactionGroup({
 }) {
   return (
     <div className={cn("mb-4", className)}>
-      {/* Month Header */}
+      {}
       <div className="sticky top-0 z-sticky flex items-center justify-between bg-background/95 py-3 backdrop-blur-sm">
         <div>
           <span className="block text-[10px] text-muted-foreground">{year}</span>
@@ -137,7 +125,7 @@ export function TransactionGroup({
         )}
       </div>
 
-      {/* Transactions */}
+      {}
       <div className="overflow-hidden rounded-xl border bg-card">
         {transactions.map((txn, index) => (
           <TransactionRow

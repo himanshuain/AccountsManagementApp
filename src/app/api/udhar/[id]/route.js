@@ -9,7 +9,6 @@ import {
 } from "@/lib/image-url";
 import { validatePersistedImagesOnPutBody } from "@/lib/validation";
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -21,7 +20,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -33,7 +31,6 @@ const toCamelCase = obj => {
   }, {});
 };
 
-// Helper to update customer's total pending
 async function updateCustomerTotalPending(customerId) {
   const supabase = getServerClient();
   const { data: udharRecords } = await supabase
@@ -104,7 +101,6 @@ export async function PUT(request, { params }) {
 
     const supabase = getServerClient();
 
-    // Get the current udhar to find customer ID and check for image changes
     const { data: currentUdhar } = await supabase
       .from("udhar")
       .select("customer_id, khata_photos, bill_image, payments")
@@ -137,8 +133,6 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    // Clean up old images that were removed (best-effort, non-blocking).
-    // Only diff image fields explicitly sent in the PUT body.
     if (currentUdhar) {
       const imagesToDelete = [];
 
@@ -185,7 +179,6 @@ export async function PUT(request, { params }) {
       }
     }
 
-    // Update customer's total pending
     if (currentUdhar?.customer_id) {
       await updateCustomerTotalPending(currentUdhar.customer_id);
     }
@@ -211,14 +204,12 @@ export async function DELETE(request, { params }) {
     const { id } = await params;
     const supabase = getServerClient();
 
-    // Get the udhar data including images before deleting
     const { data: udhar } = await supabase
       .from("udhar")
       .select("customer_id, khata_photos, bill_image, payments")
       .eq("id", id)
       .single();
 
-    // Collect and delete images from R2 storage (best-effort)
     if (udhar) {
       const imagesToDelete = collectUdharImages(udhar);
       if (imagesToDelete.length > 0) {
@@ -235,7 +226,6 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    // Update customer's total pending
     if (udhar?.customer_id) {
       await updateCustomerTotalPending(udhar.customer_id);
     }

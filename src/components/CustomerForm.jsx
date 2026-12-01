@@ -61,14 +61,12 @@ export function CustomerForm({
     defaultValues: defaultFormValues,
   });
 
-  // Handle contact picker selection
   const handlePickContact = async () => {
     const contact = await pickContact();
     if (contact) {
       if (contact.phone) {
         setValue("phone", contact.phone, { shouldDirty: true });
       }
-      // Optionally fill name if empty
       if (contact.name) {
         const currentName = document.getElementById("name")?.value;
         if (!currentName) {
@@ -318,17 +316,7 @@ export function CustomerForm({
           />
         </FormSection>
 
-        {/* Khata Photos
-        <FormSection title="Khata photos">
-          <MultiImageUpload
-            value={khataPhotos}
-            onChange={setKhataPhotos}
-            maxImages={5}
-            disabled={!isOnline}
-            onUploadingChange={setUploadingKhata}
-            folder="khata"
-          />
-        </FormSection> */}
+        {}
 
         <div className="md:col-span-2">
           <FormSubmitButton disabled={!canSubmit} isSubmitting={isSubmitting}>

@@ -57,7 +57,6 @@ const IncomeQuickModal = dynamic(
 
 const INITIAL_HOME_LIST_LIMIT = 6;
 
-/** Supplier / Customer quick-add — emerald plus matches pay / positive actions. */
 function AddPersonTypeCard({ icon: Icon, title, subtitle, onClick, className }) {
   return (
     <button
@@ -80,7 +79,6 @@ function AddPersonTypeCard({ icon: Icon, title, subtitle, onClick, className }) 
   );
 }
 
-// Filter Chip Component
 function FilterChip({ active, onClick, children, icon: Icon }) {
   return (
     <button
@@ -98,14 +96,12 @@ function FilterChip({ active, onClick, children, icon: Icon }) {
   );
 }
 
-// Sort Options
 const SORT_OPTIONS = [
   { id: "amount", label: "Amount", icon: IndianRupee },
   { id: "name", label: "Name", icon: ArrowDownAZ },
   { id: "recent", label: "Recent", icon: Clock },
 ];
 
-// Filter Options
 const FILTER_OPTIONS = [
   { id: "all", label: "All", icon: Users },
   { id: "supplier", label: "Suppliers", icon: Store },
@@ -164,7 +160,6 @@ export default function GPayHomePage() {
   const [sortBy, setSortBy] = useState("amount");
   const [filterBy, setFilterBy] = useState("all");
 
-  // Form states
   const [supplierFormOpen, setSupplierFormOpen] = useState(false);
   const [customerFormOpen, setCustomerFormOpen] = useState(false);
   const [transactionFormOpen, setTransactionFormOpen] = useState(false);
@@ -172,7 +167,6 @@ export default function GPayHomePage() {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [incomeModalOpen, setIncomeModalOpen] = useState(false);
 
-  // Section collapse states
   const [suppliersExpanded, setSuppliersExpanded] = useState(true);
   const [customersExpanded, setCustomersExpanded] = useState(true);
   const [supplierSpendingExpanded, setSupplierSpendingExpanded] = useState(false);
@@ -180,17 +174,14 @@ export default function GPayHomePage() {
   const [showAllSuppliers, setShowAllSuppliers] = useState(false);
   const [showAllCustomers, setShowAllCustomers] = useState(false);
 
-  // Prevent body scroll when modal is open
   usePreventBodyScroll(addMenuOpen || incomeModalOpen);
 
-  // Load people plus compact account summaries; defer transaction history until it is needed.
   const { suppliers, addSupplier, loading: suppliersLoading } = useSuppliers({ fetchAll: true });
   const { customers, addCustomer, loading: customersLoading } = useCustomers({ fetchAll: true });
   const { addTransaction } = useTransactions(null, { enabled: false });
   const { addUdhar } = useUdhar({ enabled: false });
   const { addIncome, updateIncome, incomeList } = useIncome({ enabled: incomeModalOpen });
 
-  // Fetch aggregated stats from API (totals without loading all data)
   const { data: statsData, isLoading: statsLoading } = useQuery({
     queryKey: ["stats"],
     queryFn: async () => {
@@ -199,16 +190,14 @@ export default function GPayHomePage() {
       const result = await response.json();
       return result.data;
     },
-    staleTime: 1000 * 30, // 30 seconds - refresh more often
+    staleTime: 1000 * 30, 
     refetchOnWindowFocus: true,
     refetchOnMount: true,
   });
 
-  // Combine suppliers and customers for "People" grid
   const allPeople = useMemo(() => {
     const people = [];
 
-    // Per-person balances and latest activity are returned as compact aggregates.
     suppliers.forEach(s => {
       const summary = statsData?.supplierSummaryById?.[s.id];
 
@@ -225,7 +214,6 @@ export default function GPayHomePage() {
       });
     });
 
-    // Add customers with pending udhar
     customers.forEach(c => {
       const summary = statsData?.customerSummaryById?.[c.id];
 
@@ -252,7 +240,6 @@ export default function GPayHomePage() {
       result = result.filter(p => personMatchesSearch(p, searchQuery));
     }
 
-    // Apply sorting only
     switch (sortBy) {
       case "amount":
         result.sort((a, b) => b.pendingAmount - a.pendingAmount);
@@ -279,7 +266,6 @@ export default function GPayHomePage() {
       result = result.filter(p => personMatchesSearch(p, searchQuery));
     }
 
-    // Apply sorting only
     switch (sortBy) {
       case "amount":
         result.sort((a, b) => b.pendingAmount - a.pendingAmount);
@@ -404,7 +390,6 @@ export default function GPayHomePage() {
     [router]
   );
 
-  // Statistics - Use API data for accurate totals, fall back to loaded data
   const stats = useMemo(() => {
     if (statsData) {
       return {
@@ -415,7 +400,6 @@ export default function GPayHomePage() {
       };
     }
 
-    // Fallback to loaded data while API loads
     const totalSupplierPending = allPeople
       .filter(p => p.type === "supplier")
       .reduce((sum, p) => sum + p.pendingAmount, 0);
@@ -438,7 +422,6 @@ export default function GPayHomePage() {
       transactionCount: 0,
     };
 
-  // Handlers
   const handleAddSupplier = async data => {
     const result = await addSupplier(data);
     if (result.success) {
@@ -492,8 +475,6 @@ export default function GPayHomePage() {
     <div className="min-h-dvh lg:mx-auto lg:max-w-6xl xl:max-w-7xl">
       <AnimatePresence>
         {showSearchMenu && (
-          /* Keep the scrim below the sticky search header so suggestion
-             buttons remain above it and can receive pointer events. */
           <motion.button
             type="button"
             key="search-scrim"
@@ -508,7 +489,7 @@ export default function GPayHomePage() {
         )}
       </AnimatePresence>
 
-      {/* Search Bar */}
+      {}
       <div className="header-glass sticky top-0 z-chrome overflow-visible border-b border-border px-4 py-3">
         <div className="relative">
           <div className="flex items-center gap-2">
@@ -598,7 +579,6 @@ export default function GPayHomePage() {
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">
                       {person.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={resolveImageUrl(person.image)}
                           alt={person.name || "Avatar"}
@@ -626,10 +606,10 @@ export default function GPayHomePage() {
           </AnimatePresence>
         </div>
 
-        {/* Filter & Sort Options */}
+        {}
         {showFilters && (
           <div className="animate-slide-up mt-3 space-y-3">
-            {/* Type Filter */}
+            {}
             <div>
               <p className="mb-2 text-xs text-muted-foreground">Filter by</p>
               <div className="flex flex-wrap gap-2">
@@ -646,7 +626,7 @@ export default function GPayHomePage() {
               </div>
             </div>
 
-            {/* Sort Options */}
+            {}
             <div>
               <p className="mb-2 text-xs text-muted-foreground">Sort by</p>
               <div className="flex flex-wrap gap-2">
@@ -678,7 +658,7 @@ export default function GPayHomePage() {
         )}
       </div>
 
-      {/* Supplier purchase & payments */}
+      {}
       <section className="px-4 pt-4 pb-1">
         <button
           type="button"
@@ -775,7 +755,7 @@ export default function GPayHomePage() {
         </AnimatePresence>
       </section>
 
-      {/* Stats Summary */}
+      {}
       <div className="px-4 pt-2 pb-2">
         <div className="grid grid-cols-2 gap-3">
           <motion.div
@@ -815,7 +795,7 @@ export default function GPayHomePage() {
         </div>
       </div>
 
-      {/* Suppliers Section */}
+      {}
       {(filterBy === "all" || filterBy === "supplier") && (
       <section className="mt-4 px-4">
         <button
@@ -891,7 +871,7 @@ export default function GPayHomePage() {
       </section>
       )}
 
-      {/* Customers Section */}
+      {}
       {(filterBy === "all" || filterBy === "customer") && (
       <section className="mt-5 px-4 pb-2">
         <button
@@ -967,7 +947,7 @@ export default function GPayHomePage() {
       </section>
       )}
 
-      {/* Quick Action FAB */}
+      {}
       <motion.button
         type="button"
         onClick={() => setAddMenuOpen(true)}
@@ -982,7 +962,7 @@ export default function GPayHomePage() {
         <Plus className="h-6 w-6" />
       </motion.button>
 
-      {/* Add Menu Modal - Fixed with proper bottom padding */}
+      {}
       <AnimatePresence>
         {addMenuOpen && (
           <motion.div
@@ -1075,7 +1055,7 @@ export default function GPayHomePage() {
         )}
       </AnimatePresence>
 
-      {/* Forms */}
+      {}
       {supplierFormOpen && (
         <SupplierForm
           open
@@ -1113,7 +1093,7 @@ export default function GPayHomePage() {
         />
       )}
 
-      {/* Quick Income Modal */}
+      {}
       {incomeModalOpen && (
         <IncomeQuickModal
           open

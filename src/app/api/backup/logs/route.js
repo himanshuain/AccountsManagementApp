@@ -3,7 +3,6 @@ import { getServerClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -15,9 +14,6 @@ const toCamelCase = obj => {
   }, {});
 };
 
-/**
- * GET: Fetch backup logs
- */
 export async function GET(request) {
   try {
     if (!isSupabaseConfigured()) {
@@ -53,9 +49,6 @@ export async function GET(request) {
   }
 }
 
-/**
- * POST: Create a manual log entry (for downloads)
- */
 export async function POST(request) {
   try {
     if (!isSupabaseConfigured()) {

@@ -2,13 +2,9 @@
 
 import { cn } from "@/lib/utils";
 
-/**
- * Styled money display with proper typography
- * Uses monospace font for numbers and theme-aware colors
- */
 export function AmountDisplay({
   amount,
-  type = "neutral", // "positive" | "negative" | "pending" | "neutral"
+  type = "neutral", 
   size = "md",
   showSign = false,
   showCurrency = true,
@@ -16,7 +12,6 @@ export function AmountDisplay({
 }) {
   const numAmount = Number(amount) || 0;
 
-  // Determine display type based on amount if not specified
   const displayType =
     type === "neutral" && numAmount !== 0 ? (numAmount > 0 ? "positive" : "negative") : type;
 
@@ -56,9 +51,6 @@ export function AmountDisplay({
   );
 }
 
-/**
- * Compact amount badge for list items
- */
 export function AmountBadge({ amount, type = "neutral", className }) {
   const numAmount = Number(amount) || 0;
 
@@ -89,9 +81,6 @@ export function AmountBadge({ amount, type = "neutral", className }) {
   );
 }
 
-/**
- * Status indicator with amount
- */
 export function PaymentStatus({ total, paid, className }) {
   const pending = (Number(total) || 0) - (Number(paid) || 0);
   const progress = total > 0 ? (paid / total) * 100 : 0;

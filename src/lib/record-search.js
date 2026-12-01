@@ -1,8 +1,5 @@
 import { textMatchesIndicSearch } from "@/lib/text-search";
 
-/**
- * Match a supplier transaction or customer udhar row against a search query.
- */
 export function recordMatchesBillSearch(record, query) {
   if (!query?.trim()) return true;
   const q = query.toLowerCase().trim();

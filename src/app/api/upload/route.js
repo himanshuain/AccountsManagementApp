@@ -4,8 +4,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-// Security constants
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB max file size
+const MAX_FILE_SIZE = 10 * 1024 * 1024; 
 const ALLOWED_MIME_TYPES = [
   "image/jpeg",
   "image/jpg",
@@ -27,29 +26,21 @@ const ALLOWED_FOLDERS = [
   "qr-codes",
 ];
 
-/**
- * Validate file type by checking magic bytes (file signature)
- * This prevents content-type spoofing attacks
- */
 function validateFileSignature(buffer) {
   const bytes = new Uint8Array(buffer.slice(0, 12));
 
-  // JPEG: FF D8 FF
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return "image/jpeg";
   }
 
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
     return "image/png";
   }
 
-  // GIF: 47 49 46 38
   if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) {
     return "image/gif";
   }
 
-  // WebP: 52 49 46 46 ... 57 45 42 50
   if (
     bytes[0] === 0x52 &&
     bytes[1] === 0x49 &&
@@ -63,7 +54,6 @@ function validateFileSignature(buffer) {
     return "image/webp";
   }
 
-  // HEIC/HEIF: Check for ftyp box with heic/heif brand
   if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
     return "image/heic";
   }
@@ -71,20 +61,6 @@ function validateFileSignature(buffer) {
   return null;
 }
 
-/**
- * Upload image to Cloudflare R2
- *
- * Security features:
- * - File type validation (MIME type + magic bytes)
- * - File size limit (10MB)
- * - Folder whitelist
- * - Sanitized storage keys
- *
- * Returns only the storage key (not full URL).
- * The client resolves the storage key to a CDN URL at display time.
- *
- * Example response: { success: true, storageKey: "suppliers/1703520000000-abc123.jpg" }
- */
 export async function POST(request) {
   try {
     const formData = await request.formData();
@@ -95,7 +71,6 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: "No file provided" }, { status: 400 });
     }
 
-    // Check if R2 is configured
     if (!isR2Configured()) {
       return NextResponse.json(
         { success: false, error: "Storage not configured. Please set up R2 credentials." },
@@ -103,7 +78,6 @@ export async function POST(request) {
       );
     }
 
-    // Validate folder (whitelist approach)
     const sanitizedFolder = folder.toLowerCase().replace(/[^a-z0-9-]/g, "");
     if (!ALLOWED_FOLDERS.includes(sanitizedFolder)) {
       console.warn(`[Upload] Invalid folder attempted: ${folder}`);
@@ -113,7 +87,6 @@ export async function POST(request) {
       );
     }
 
-    // Validate file size
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         {
@@ -124,7 +97,6 @@ export async function POST(request) {
       );
     }
 
-    // Get file extension and validate
     const extension = file.name?.split(".").pop()?.toLowerCase() || "";
     if (!ALLOWED_EXTENSIONS.includes(extension)) {
       return NextResponse.json(
@@ -133,7 +105,6 @@ export async function POST(request) {
       );
     }
 
-    // Validate MIME type
     const declaredMimeType = file.type?.toLowerCase() || "";
     if (!ALLOWED_MIME_TYPES.includes(declaredMimeType)) {
       return NextResponse.json(
@@ -142,10 +113,8 @@ export async function POST(request) {
       );
     }
 
-    // Get file data
     const arrayBuffer = await file.arrayBuffer();
 
-    // Validate file signature (magic bytes) to prevent content-type spoofing
     const detectedMimeType = validateFileSignature(arrayBuffer);
     if (!detectedMimeType) {
       console.warn(`[Upload] File signature validation failed for: ${file.name}`);
@@ -155,10 +124,8 @@ export async function POST(request) {
       );
     }
 
-    // Generate storage key
     const storageKey = generateStorageKey(sanitizedFolder, file.name);
 
-    // Upload to R2 with detected content type for security
     const result = await uploadToR2(arrayBuffer, storageKey, detectedMimeType);
 
     if (!result.success) {
@@ -173,13 +140,9 @@ export async function POST(request) {
       console.warn("[Upload] HeadObject miss after PutObject (continuing):", result.storageKey);
     }
 
-    // Return only the storage key (not the full URL)
-    // Client will resolve this to a CDN URL at display time
     return NextResponse.json({
       success: true,
       storageKey: result.storageKey,
-      // For backwards compatibility, also include url
-      // This is resolved from the storage key
       url: result.storageKey,
     });
   } catch (error) {

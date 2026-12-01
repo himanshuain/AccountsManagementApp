@@ -7,7 +7,6 @@ import {
   collectTransactionImages,
 } from "@/lib/imagekit-server";
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -19,7 +18,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -42,7 +40,6 @@ export async function GET(request, { params }) {
 
     const { id } = await params;
 
-    // Validate UUID
     if (!validateUUID(id)) {
       return NextResponse.json(
         { success: false, error: "Invalid supplier ID format" },
@@ -78,7 +75,6 @@ export async function PUT(request, { params }) {
 
     const { id } = await params;
 
-    // Validate UUID
     if (!validateUUID(id)) {
       return NextResponse.json(
         { success: false, error: "Invalid supplier ID format" },
@@ -88,7 +84,6 @@ export async function PUT(request, { params }) {
 
     const body = await request.json();
 
-    // Validate input
     const validation = validateBody(body, supplierSchema);
     if (!validation.success) {
       return NextResponse.json({ success: false, error: validation.error }, { status: 400 });
@@ -96,7 +91,6 @@ export async function PUT(request, { params }) {
 
     const supabase = getServerClient();
 
-    // Get existing supplier to check for image changes
     const { data: existingSupplier } = await supabase
       .from("suppliers")
       .select("profile_picture, upi_qr_code")
@@ -122,8 +116,6 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    // Clean up old images that were replaced (best-effort, non-blocking).
-    // Only diff image fields explicitly sent in the PUT body.
     if (existingSupplier) {
       const imagesToDelete = [];
 
@@ -170,7 +162,6 @@ export async function DELETE(request, { params }) {
 
     const { id } = await params;
 
-    // Validate UUID
     if (!validateUUID(id)) {
       return NextResponse.json(
         { success: false, error: "Invalid supplier ID format" },
@@ -180,10 +171,8 @@ export async function DELETE(request, { params }) {
 
     const supabase = getServerClient();
 
-    // Collect all images to delete before removing records
     const imagesToDelete = [];
 
-    // Get supplier data for images (include all image fields)
     const { data: supplier } = await supabase
       .from("suppliers")
       .select("profile_picture, upi_qr_code, logo, photos")
@@ -194,7 +183,6 @@ export async function DELETE(request, { params }) {
       imagesToDelete.push(...collectSupplierImages(supplier));
     }
 
-    // Get all related transactions and their images
     const { data: transactions } = await supabase
       .from("transactions")
       .select("bill_images, payments")
@@ -206,17 +194,14 @@ export async function DELETE(request, { params }) {
       });
     }
 
-    // Delete images from R2 storage (best-effort)
     if (imagesToDelete.length > 0) {
       deleteImagesFromStorage(imagesToDelete).catch(err => {
         console.error("[Supplier Delete] Storage cleanup error:", err);
       });
     }
 
-    // Delete related transactions first
     await supabase.from("transactions").delete().eq("supplier_id", id);
 
-    // Delete the supplier
     const { error } = await supabase.from("suppliers").delete().eq("id", id);
 
     if (error) {

@@ -60,13 +60,10 @@ const SheetContent = React.forwardRef(
     ref
   ) => {
     const handleClose = React.useCallback(() => {
-      // If onSwipeClose is provided, call it and let it handle the close
-      // This allows forms to show confirmation dialogs
       if (onSwipeClose) {
         onSwipeClose();
         return;
       }
-      // Trigger close via the close button programmatically
       const closeButton = document.querySelector("[data-sheet-close]");
       if (closeButton) {
         closeButton.click();
@@ -75,30 +72,23 @@ const SheetContent = React.forwardRef(
 
     const isSwipeable = (side === "bottom" || side === "top") && !disableSwipeClose;
 
-    // Swipe handlers that ONLY work from the drag handle area
     const touchStartRef = React.useRef({ y: 0, x: 0, fromDragHandle: false });
     const [isDragging, setIsDragging] = React.useState(false);
 
     const handleContentTouchStart = React.useCallback(
       e => {
-        // Skip if swipe close is disabled
         if (disableSwipeClose) return;
 
-        // Check if touch started on or near the drag handle
-        // The drag handle is the div with the rounded bar at the top
         const dragHandle = e.target.closest("[data-drag-handle]");
         const isFromDragHandle = !!dragHandle;
         const sheetSwipeMargin = 120;
 
-        // Also check if touch started in the header area (first ~60px of the sheet)
-        // This provides a larger touch target for closing
         const sheetContent = e.currentTarget;
         const rect = sheetContent.getBoundingClientRect();
         const touchY = e.touches[0].clientY;
         const isNearTop = side === "bottom" && touchY - rect.top < sheetSwipeMargin;
         const isNearBottom = side === "top" && rect.bottom - touchY < sheetSwipeMargin;
 
-        // Only allow swipe from drag handle area or very top of sheet
         const canSwipe = isFromDragHandle || isNearTop || isNearBottom;
 
         touchStartRef.current = {
@@ -113,13 +103,11 @@ const SheetContent = React.forwardRef(
 
     const handleContentTouchMove = React.useCallback(
       e => {
-        // Skip if swipe close is disabled or touch didn't start from drag handle
         if (disableSwipeClose || !touchStartRef.current.fromDragHandle) return;
 
         const deltaY = e.touches[0].clientY - touchStartRef.current.y;
         const deltaX = Math.abs(e.touches[0].clientX - touchStartRef.current.x);
 
-        // Check swipe direction based on sheet side
         if (side === "bottom" && deltaY > 10 && deltaX < 50) {
           setIsDragging(true);
         } else if (side === "top" && deltaY < -10 && deltaX < 50) {
@@ -131,7 +119,6 @@ const SheetContent = React.forwardRef(
 
     const handleContentTouchEnd = React.useCallback(
       e => {
-        // Skip if swipe close is disabled
         if (disableSwipeClose) return;
         if (!isDragging || !touchStartRef.current.fromDragHandle) {
           setIsDragging(false);
@@ -141,7 +128,6 @@ const SheetContent = React.forwardRef(
         const deltaY = e.changedTouches[0].clientY - touchStartRef.current.y;
         const deltaX = Math.abs(e.changedTouches[0].clientX - touchStartRef.current.x);
 
-        // Close if swiped enough (80px or more) in the correct direction
         if (side === "bottom" && deltaY > 80 && deltaX < 100) {
           handleClose();
         } else if (side === "top" && deltaY < -80 && deltaX < 100) {
@@ -173,7 +159,7 @@ const SheetContent = React.forwardRef(
               <span className="sr-only">Close</span>
             </SheetPrimitive.Close>
           )}
-          {/* Hidden close button for swipe gesture */}
+          {}
           {hideClose && (
             <SheetPrimitive.Close data-sheet-close className="sr-only">
               <span>Close</span>

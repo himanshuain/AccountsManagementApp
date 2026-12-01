@@ -1,0 +1,8 @@
+---
+description: Never autofocus inputs inside drawers
+alwaysApply: true
+---
+
+# No drawer autofocus
+
+Do not add `autoFocus` (or focus-on-open effects) to inputs inside drawers or sheet modals. Do not lift/resize drawers for the keyboard around autofocused fields.

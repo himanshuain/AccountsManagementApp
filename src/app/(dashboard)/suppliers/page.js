@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -112,15 +111,12 @@ export default function SuppliersPage() {
   const [imageViewerSrc, setImageViewerSrc] = useState("");
   const [pdfExportSheetOpen, setPdfExportSheetOpen] = useState(false);
 
-  // Filter chips state for mobile-first UX
-  const [activeFilter, setActiveFilter] = useState("all"); // all, pending, partial, paid, high
-  const [sortOrder, setSortOrder] = useState("smart"); // smart, highest, lowest, oldest, newest
+  const [activeFilter, setActiveFilter] = useState("all"); 
+  const [sortOrder, setSortOrder] = useState("smart"); 
 
-  // Ref to track if image viewer was just closed (to prevent drawer from closing)
   const imageViewerJustClosedRef = useRef(false);
   const [expandedTransactionId, setExpandedTransactionId] = useState(null);
 
-  // Transaction management states
   const [transactionFormOpen, setTransactionFormOpen] = useState(false);
   const [transactionToEdit, setTransactionToEdit] = useState(null);
   const [transactionToDelete, setTransactionToDelete] = useState(null);
@@ -134,24 +130,19 @@ export default function SuppliersPage() {
   const [deletePaymentDialogOpen, setDeletePaymentDialogOpen] = useState(false);
   const [paymentToDelete, setPaymentToDelete] = useState(null);
 
-  // Bill gallery viewer
   const [billGalleryOpen, setBillGalleryOpen] = useState(false);
   const [billGalleryImages, setBillGalleryImages] = useState([]);
 
-  // Supplier profile bill gallery (view all bills for selected supplier)
   const [supplierBillGalleryOpen, setSupplierBillGalleryOpen] = useState(false);
 
-  // Collapsible sections state
   const [profilesExpanded, setProfilesExpanded] = useState(true);
   const [transactionsExpanded, setTransactionsExpanded] = useState(false);
 
-  // All transactions section state
   const [allTxnSubTab, setAllTxnSubTab] = useState("list");
   const [allTxnStatusFilter, setAllTxnStatusFilter] = useState("all");
   const [allTxnSupplierFilter, setAllTxnSupplierFilter] = useState("all");
   const [allTxnAmountSort, setAllTxnAmountSort] = useState("newest");
 
-  // Calculate stats for each supplier
   const suppliersWithStats = useMemo(() => {
     return suppliers.map(supplier => {
       const supplierTransactions = transactions.filter(t => t.supplierId === supplier.id);
@@ -163,7 +154,6 @@ export default function SuppliersPage() {
       }, 0);
       const pendingAmount = totalAmount - paidAmount;
 
-      // Get the last transaction date for sorting
       const lastTransactionDate =
         supplierTransactions.length > 0
           ? supplierTransactions.reduce((latest, t) => {
@@ -183,7 +173,6 @@ export default function SuppliersPage() {
     });
   }, [suppliers, transactions]);
 
-  // Calculate summary stats
   const summaryStats = useMemo(() => {
     const totalAmount = suppliersWithStats.reduce((sum, s) => sum + s.totalAmount, 0);
     const totalPaid = suppliersWithStats.reduce((sum, s) => sum + s.paidAmount, 0);
@@ -209,20 +198,17 @@ export default function SuppliersPage() {
     };
   }, [suppliersWithStats]);
 
-  // Handle filter chip click with haptic feedback
   const handleFilterChange = filter => {
     haptics.light();
     setActiveFilter(filter);
     setSortOrder("smart");
   };
 
-  // Handle sort order change with haptic feedback
   const handleSortChange = order => {
     haptics.light();
     setSortOrder(order);
   };
 
-  // Helper to format relative date
   const formatRelativeDate = dateString => {
     const date = new Date(dateString);
     const now = new Date();
@@ -239,11 +225,9 @@ export default function SuppliersPage() {
     });
   };
 
-  // Filter suppliers based on search and filter chips
   const filteredSuppliers = useMemo(() => {
-    let filtered = [...suppliersWithStats]; // Create copy to avoid mutating source
+    let filtered = [...suppliersWithStats]; 
 
-    // Search filter - context-aware (name, phone, or amount)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       const numericQuery = parseFloat(query.replace(/[^\d.]/g, ""));
@@ -252,14 +236,12 @@ export default function SuppliersPage() {
           s.name?.toLowerCase().includes(query) ||
           s.companyName?.toLowerCase().includes(query) ||
           s.phone?.includes(query) ||
-          // Also search by pending amount
           (!isNaN(numericQuery) &&
             s.pendingAmount >= numericQuery * 0.9 &&
             s.pendingAmount <= numericQuery * 1.1)
       );
     }
 
-    // Apply filter chips
     if (activeFilter === "pending") {
       filtered = filtered.filter(s => s.pendingAmount > 0 && s.paidAmount === 0);
     } else if (activeFilter === "partial") {
@@ -270,7 +252,6 @@ export default function SuppliersPage() {
       filtered = filtered.filter(s => s.pendingAmount >= 10000);
     }
 
-    // Smart sorting based on active filter
     const effectiveSort =
       sortOrder === "smart"
         ? activeFilter === "pending" || activeFilter === "high"
@@ -279,7 +260,7 @@ export default function SuppliersPage() {
             ? "oldest"
             : activeFilter === "paid"
               ? "newest"
-              : "highest" // default: show highest pending first
+              : "highest" 
         : sortOrder;
 
     if (effectiveSort === "highest") {
@@ -315,30 +296,25 @@ export default function SuppliersPage() {
     return filtered.sort((a, b) => b.pendingAmount - a.pendingAmount);
   }, [suppliersWithStats, searchQuery, activeFilter, sortOrder]);
 
-  // Handle opening supplier from URL query parameter (e.g., from global search)
   useEffect(() => {
     const openSupplierId = searchParams.get("open");
     if (openSupplierId && suppliersWithStats.length > 0 && !loading) {
       const supplierToOpen = suppliersWithStats.find(s => s.id === openSupplierId);
       if (supplierToOpen) {
         setSelectedSupplier(supplierToOpen);
-        // Clear the query parameter from URL without triggering a navigation
         router.replace("/suppliers", { scroll: false });
       }
     }
   }, [searchParams, suppliersWithStats, loading, router]);
 
-  // Handle filter URL parameter (e.g., from dashboard)
   useEffect(() => {
     const filterParam = searchParams.get("filter");
     if (filterParam && ["all", "pending", "partial", "paid", "high"].includes(filterParam)) {
       setActiveFilter(filterParam);
-      // Clear the query parameter from URL without triggering a navigation
       router.replace("/suppliers", { scroll: false });
     }
   }, [searchParams, router]);
 
-  // Handle scrollToSupplier URL parameter (e.g., from dashboard camera capture)
   useEffect(() => {
     const scrollToSupplierId = searchParams.get("scrollToSupplier");
     const highlightTxnId = searchParams.get("highlight");
@@ -346,16 +322,12 @@ export default function SuppliersPage() {
     if (scrollToSupplierId && suppliersWithStats.length > 0 && !loading) {
       const supplierToScrollTo = suppliersWithStats.find(s => s.id === scrollToSupplierId);
       if (supplierToScrollTo) {
-        // Clear URL params first
         router.replace("/suppliers", { scroll: false });
 
-        // Open the supplier detail drawer
         setSelectedSupplier(supplierToScrollTo);
 
-        // If a transaction ID is provided for highlighting, expand it
         if (highlightTxnId) {
           setExpandedTransactionId(highlightTxnId);
-          // Scroll to the transaction after a small delay to allow drawer to open
           setTimeout(() => {
             const txnElement = document.getElementById(`transaction-${highlightTxnId}`);
             if (txnElement) {
@@ -363,7 +335,6 @@ export default function SuppliersPage() {
                 behavior: getPreferredScrollBehavior(),
                 block: "center",
               });
-              // Add a brief highlight effect
               txnElement.classList.add("ring-2", "ring-primary", "ring-offset-2");
               setTimeout(() => {
                 txnElement.classList.remove("ring-2", "ring-primary", "ring-offset-2");
@@ -375,7 +346,6 @@ export default function SuppliersPage() {
     }
   }, [searchParams, suppliersWithStats, loading, router]);
 
-  // Keep selectedSupplier in sync with updated data (fixes totalAmount not updating after transaction)
   useEffect(() => {
     if (selectedSupplier) {
       const updatedSupplier = suppliersWithStats.find(s => s.id === selectedSupplier.id);
@@ -391,7 +361,6 @@ export default function SuppliersPage() {
     }
   }, [suppliersWithStats, selectedSupplier]);
 
-  // Collect all bill images for the selected supplier
   const selectedSupplierBillImages = useMemo(() => {
     if (!selectedSupplier) return [];
     const bills = [];
@@ -407,7 +376,6 @@ export default function SuppliersPage() {
     return bills;
   }, [selectedSupplier, transactions]);
 
-  // All filtered transactions for the transactions section
   const allFilteredTransactions = useMemo(() => {
     let filtered = [...transactions];
     if (allTxnStatusFilter !== "all") {
@@ -417,23 +385,19 @@ export default function SuppliersPage() {
       filtered = filtered.filter(t => t.supplierId === allTxnSupplierFilter);
     }
 
-    // Sort based on selected option
     if (allTxnAmountSort === "highest") {
       return filtered.sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
     } else if (allTxnAmountSort === "lowest") {
       return filtered.sort((a, b) => (Number(a.amount) || 0) - (Number(b.amount) || 0));
     } else if (allTxnAmountSort === "oldest") {
       return [...filtered].sort((a, b) => {
-        // Use createdAt (full timestamp) as primary, date as fallback
         const dateA = new Date(a.createdAt || a.date || 0);
         const dateB = new Date(b.createdAt || b.date || 0);
         return dateA.getTime() - dateB.getTime();
       });
     }
 
-    // Default: newest first
     return [...filtered].sort((a, b) => {
-      // Use createdAt (full timestamp) as primary, date as fallback
       const dateA = new Date(a.createdAt || a.date || 0);
       const dateB = new Date(b.createdAt || b.date || 0);
       return dateB.getTime() - dateA.getTime();
@@ -470,7 +434,6 @@ export default function SuppliersPage() {
     const result = await updateSupplier(editingSupplier.id, data);
     if (result.success) {
       toast.success("Supplier updated successfully");
-      // Update the selected supplier with the new data to keep drawer content fresh
       if (selectedSupplier?.id === editingSupplier.id) {
         setSelectedSupplier(prev => ({ ...prev, ...data }));
       }
@@ -515,10 +478,8 @@ export default function SuppliersPage() {
   const handleEditSupplier = supplier => {
     setEditingSupplier(supplier);
     setSupplierFormOpen(true);
-    // Don't close the drawer - keep selectedSupplier so we can return to it after editing
   };
 
-  // Transaction handlers
   const handleEditTransaction = (txn, e) => {
     e?.stopPropagation();
     if (!isOnline) {
@@ -676,7 +637,7 @@ export default function SuppliersPage() {
 
   return (
     <div className="space-y-3 p-4 lg:p-6">
-      {/* Header - Simplified */}
+      {}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Vyapari</h1>
         <div className="flex gap-2">
@@ -693,7 +654,7 @@ export default function SuppliersPage() {
         </div>
       </div>
 
-      {/* HERO: Pending Amount Card - Most Important */}
+      {}
       {summaryStats.totalPending > 0 && (
         <Card className="border-amber-500/30 bg-amber-500/10">
           <CardContent className="p-4">
@@ -720,7 +681,7 @@ export default function SuppliersPage() {
         </Card>
       )}
 
-      {/* Search - Context-aware placeholder */}
+      {}
       <div className="relative">
         <Input
           placeholder="Search name or amount..."
@@ -740,10 +701,10 @@ export default function SuppliersPage() {
         )}
       </div>
 
-      {/* Sticky Filter Chips */}
+      {}
       <div className="sticky top-0 z-sticky -mx-4 bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
-          {/* All button - always first */}
+          {}
           <Button
             variant={activeFilter === "all" ? "default" : "outline"}
             size="sm"
@@ -753,7 +714,7 @@ export default function SuppliersPage() {
             All ({suppliersTotalCount})
           </Button>
 
-          {/* Active filter chips - shown immediately after All */}
+          {}
           {activeFilter !== "all" && (
             <>
               <div className="mx-1 h-8 w-px shrink-0 bg-border" />
@@ -806,7 +767,7 @@ export default function SuppliersPage() {
             </>
           )}
 
-          {/* Active sort chips - shown after active filter */}
+          {}
           {sortOrder !== "smart" && sortOrder !== "newest" && (
             <>
               {activeFilter === "all" && <div className="mx-1 h-8 w-px shrink-0 bg-border" />}
@@ -849,7 +810,7 @@ export default function SuppliersPage() {
             </>
           )}
 
-          {/* Sorting Chips */}
+          {}
           <div className="mx-1 h-8 w-px shrink-0 bg-border" />
           <Button
             variant={sortOrder === "newest" ? "default" : "outline"}
@@ -899,7 +860,7 @@ export default function SuppliersPage() {
           )}
           <div className="mx-1 h-8 w-px shrink-0 bg-border" />
 
-          {/* Status filter chips - only show if not already shown as active */}
+          {}
           {activeFilter !== "pending" && (
             <Button
               variant="outline"
@@ -945,7 +906,7 @@ export default function SuppliersPage() {
         </div>
       </div>
 
-      {/* Profiles Section - Collapsible */}
+      {}
       <Collapsible open={profilesExpanded} onOpenChange={setProfilesExpanded}>
         <CollapsibleTrigger asChild>
           <button className="sticky top-14 z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between border-b bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[57px]">
@@ -976,7 +937,7 @@ export default function SuppliersPage() {
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          {/* Vyapari List Cards - Better Information Hierarchy */}
+          {}
           {loading ? (
             <div className="space-y-3 py-2">
               {[...Array(5)].map((_, i) => (
@@ -1047,14 +1008,12 @@ export default function SuppliersPage() {
           ) : (
             <div className="space-y-3 py-2">
               {filteredSuppliers.map(supplier => {
-                // Get last transaction for this supplier
                 const supplierTxns = transactions
                   .filter(t => t.supplierId === supplier.id)
                   .sort((a, b) => new Date(b.date) - new Date(a.date));
                 const lastTxn = supplierTxns[0];
                 const lastTxnAmount = lastTxn ? Number(lastTxn.amount) || 0 : 0;
 
-                // Determine payment status
                 const isPaid = supplier.pendingAmount === 0 && supplier.totalAmount > 0;
                 const isPartial = supplier.pendingAmount > 0 && supplier.paidAmount > 0;
                 const isPending = supplier.pendingAmount > 0 && supplier.paidAmount === 0;
@@ -1079,7 +1038,7 @@ export default function SuppliersPage() {
                   >
                     <CardContent className="p-3">
                       <div className="flex items-start gap-3">
-                        {/* Avatar - smaller */}
+                        {}
                         <div
                           className={cn(
                             "h-10 w-10 shrink-0 rounded-full p-0.5",
@@ -1107,9 +1066,9 @@ export default function SuppliersPage() {
                           </div>
                         </div>
 
-                        {/* Info - Hierarchy: Name → Pending → Status → Last Txn */}
+                        {}
                         <div className="min-w-0 flex-1">
-                          {/* Row 1: Name + Status Badge */}
+                          {}
                           <div className="flex items-center gap-2">
                             <p className="truncate font-semibold">{supplier.companyName}</p>
                             <Badge
@@ -1134,14 +1093,14 @@ export default function SuppliersPage() {
                             </Badge>
                           </div>
 
-                          {/* Row 2: Pending Amount (HERO) */}
+                          {}
                           {supplier.pendingAmount > 0 && (
                             <p className="mt-0.5 text-lg font-bold text-amber-600 dark:text-amber-400">
                               ₹{supplier.pendingAmount.toLocaleString()}
                             </p>
                           )}
 
-                          {/* Row 3: Last transaction info */}
+                          {}
                           {lastTxn && (
                             <p className="mt-0.5 text-xs text-muted-foreground">
                               Latest Vypari bill of: ₹{lastTxnAmount.toLocaleString()} ·{" "}
@@ -1152,7 +1111,7 @@ export default function SuppliersPage() {
                           )}
                         </div>
 
-                        {/* Chevron */}
+                        {}
                         <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
                       </div>
                     </CardContent>
@@ -1160,7 +1119,7 @@ export default function SuppliersPage() {
                 );
               })}
 
-              {/* Infinite scroll trigger for loading more suppliers */}
+              {}
               <InfiniteScrollTrigger
                 onLoadMore={fetchNextSuppliers}
                 hasMore={hasMoreSuppliers}
@@ -1173,7 +1132,7 @@ export default function SuppliersPage() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* All Transactions & Bills Section - Collapsible */}
+      {}
       <Collapsible open={transactionsExpanded} onOpenChange={setTransactionsExpanded}>
         <CollapsibleTrigger asChild>
           <button className="sticky top-[57px] z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between rounded-lg border border-purple-200 bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[105px]">
@@ -1194,7 +1153,7 @@ export default function SuppliersPage() {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="space-y-4 py-3">
-            {/* Filter Chips - One-tap toggles - Sticky when expanded */}
+            {}
             <div className="scrollbar-none sticky top-[102px] z-sticky -mx-4 flex gap-2 overflow-x-auto border-b bg-background/95 px-5 pb-2 pt-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:top-[153px]">
               <Button
                 variant={allTxnStatusFilter === "all" ? "default" : "outline"}
@@ -1209,7 +1168,7 @@ export default function SuppliersPage() {
                 All ({transactions.length})
               </Button>
 
-              {/* Active filter chips - shown immediately after All */}
+              {}
               {allTxnStatusFilter !== "all" && (
                 <>
                   <div className="mx-1 h-8 w-px shrink-0 bg-border" />
@@ -1260,7 +1219,7 @@ export default function SuppliersPage() {
                 </>
               )}
 
-              {/* Active sort chips - shown after active filter */}
+              {}
               {allTxnAmountSort !== "newest" && (
                 <>
                   {allTxnStatusFilter === "all" && (
@@ -1314,7 +1273,7 @@ export default function SuppliersPage() {
                 </>
               )}
 
-              {/* Sorting Chips */}
+              {}
               <div className="mx-1 h-8 w-px shrink-0 bg-border" />
               <Button
                 variant={allTxnAmountSort === "newest" ? "default" : "outline"}
@@ -1376,7 +1335,7 @@ export default function SuppliersPage() {
               )}
               <div className="mx-1 h-8 w-px shrink-0 bg-border" />
 
-              {/* Status filter chips - only show if not already shown as active */}
+              {}
               {allTxnStatusFilter !== "pending" && (
                 <Button
                   variant="outline"
@@ -1418,7 +1377,7 @@ export default function SuppliersPage() {
                   All Paid Up
                 </Button>
               )}
-              {/* Vyapari filter as autocomplete */}
+              {}
               <Autocomplete
                 options={[{ id: "all", companyName: "All Vyapari" }, ...suppliers]}
                 value={
@@ -1502,7 +1461,7 @@ export default function SuppliersPage() {
               />
             </div>
 
-            {/* Stats + View toggle */}
+            {}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Badge
@@ -1523,7 +1482,7 @@ export default function SuppliersPage() {
               </div>
             </div>
 
-            {/* Sub-tabs for List and Bills view */}
+            {}
             <Tabs value={allTxnSubTab} onValueChange={setAllTxnSubTab}>
               <TabsList className="grid w-full max-w-xs grid-cols-2">
                 <TabsTrigger value="list" className="gap-1.5">
@@ -1589,7 +1548,7 @@ export default function SuppliersPage() {
                       }}
                       loading={false}
                     />
-                    {/* Infinite scroll trigger for loading more transactions */}
+                    {}
                     <InfiniteScrollTrigger
                       onLoadMore={fetchNextTransactions}
                       hasMore={hasMoreTransactions}
@@ -1609,12 +1568,10 @@ export default function SuppliersPage() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Supplier Detail Drawer */}
+      {}
       <DragCloseDrawer
         open={!!selectedSupplier}
         onOpenChange={open => {
-          // Don't close if image viewer, bill gallery, or supplier form is open
-          // Also don't close if image viewer was just closed (ref check)
           if (
             !open &&
             (imageViewerOpen ||
@@ -1646,10 +1603,10 @@ export default function SuppliersPage() {
 
             return (
               <>
-                {/* Header with profile and actions */}
+                {}
                 <DrawerHeader className="border-b px-4 pb-3">
                   <div className="flex items-center gap-3">
-                    {/* Profile Picture */}
+                    {}
                     <div
                       className={cn(
                         "h-14 w-14 flex-shrink-0 cursor-pointer rounded-full p-0.5",
@@ -1681,7 +1638,7 @@ export default function SuppliersPage() {
                       </div>
                     </div>
 
-                    {/* Name and info */}
+                    {}
                     <div className="min-w-0 flex-1">
                       <DrawerTitle className="truncate pb-2 text-xl font-bold">
                         {selectedSupplier.companyName}
@@ -1697,7 +1654,7 @@ export default function SuppliersPage() {
                       )}
                     </div>
 
-                    {/* Actions */}
+                    {}
                     <div className="flex gap-1">
                       <Button
                         variant="ghost"
@@ -1752,7 +1709,7 @@ export default function SuppliersPage() {
                 </DrawerHeader>
                 <ScrollArea className="h-[calc(90dvh_-_100px)] flex-1">
                   <div className="space-y-4 p-4">
-                    {/* UPI QR Code if available */}
+                    {}
                     {selectedSupplier.upiQrCode && (
                       <div className="rounded-xl bg-muted/30 p-4 text-center">
                         <p className="mb-2 text-xs text-muted-foreground">UPI QR Code</p>
@@ -1781,7 +1738,7 @@ export default function SuppliersPage() {
                       </div>
                     )}
 
-                    {/* Stats */}
+                    {}
                     <div className="grid grid-cols-3 gap-2">
                       <div className="rounded-xl bg-muted/50 p-3 text-center">
                         <p className="text-[10px] text-muted-foreground">Total</p>
@@ -1803,7 +1760,7 @@ export default function SuppliersPage() {
                       </div>
                     </div>
 
-                    {/* Profile Details */}
+                    {}
                     {(selectedSupplier.name ||
                       selectedSupplier.address ||
                       selectedSupplier.gstNumber ||
@@ -1834,7 +1791,7 @@ export default function SuppliersPage() {
                               </span>
                             </div>
                           )}
-                          {/* Only show UPI ID here if there's no QR code */}
+                          {}
                           {selectedSupplier.upiId && !selectedSupplier.upiQrCode && (
                             <div className="flex items-start gap-3">
                               <span className="min-w-[80px] text-muted-foreground">UPI ID:</span>
@@ -1851,7 +1808,7 @@ export default function SuppliersPage() {
                       </div>
                     )}
 
-                    {/* Bills Section - View all bills from transactions */}
+                    {}
                     {selectedSupplierBillImages.length > 0 && (
                       <div className="mb-4">
                         <div className="mb-2 flex items-center justify-between">
@@ -1868,7 +1825,7 @@ export default function SuppliersPage() {
                       </div>
                     )}
 
-                    {/* Transactions Section */}
+                    {}
                     <div>
                       <div className="mb-3 flex items-center justify-between">
                         <h3 className="font-semibold">
@@ -1973,7 +1930,7 @@ export default function SuppliersPage() {
                                       )}
                                     </div>
 
-                                    {/* Progress bar for partial */}
+                                    {}
                                     {isPartial && (
                                       <div className="mt-2">
                                         <div className="mb-1 flex items-center justify-between text-xs">
@@ -1999,7 +1956,7 @@ export default function SuppliersPage() {
                                     )}
                                   </div>
 
-                                  {/* Action Buttons - Always visible */}
+                                  {}
                                   <div className="flex flex-wrap items-center gap-2 border-t bg-muted/10 px-3 py-2">
                                     <Button
                                       variant="outline"
@@ -2046,7 +2003,7 @@ export default function SuppliersPage() {
                                     </Button>
                                   </div>
 
-                                  {/* Expanded Section - Payment History */}
+                                  {}
                                   {isExpanded && hasPayments && (
                                     <div className="border-t bg-primary/5 px-3 pb-3">
                                       <div className="pt-3">
@@ -2132,7 +2089,7 @@ export default function SuppliersPage() {
                       )}
                     </div>
 
-                    {/* Notes */}
+                    {}
                     {selectedSupplier.notes && (
                       <div className="rounded-xl bg-muted/30 p-3">
                         <p className="mb-1 text-xs text-muted-foreground">Notes</p>
@@ -2146,13 +2103,12 @@ export default function SuppliersPage() {
           })()}
       </DragCloseDrawer>
 
-      {/* Image Viewer */}
+      {}
       <ImageViewer
         open={imageViewerOpen}
         onOpenChange={open => {
           if (!open) {
             imageViewerJustClosedRef.current = true;
-            // Reset the ref after a short delay
             setTimeout(() => {
               imageViewerJustClosedRef.current = false;
             }, 100);
@@ -2162,7 +2118,7 @@ export default function SuppliersPage() {
         src={imageViewerSrc}
       />
 
-      {/* Bill Gallery Viewer */}
+      {}
       <ImageGalleryViewer
         open={billGalleryOpen}
         onOpenChange={open => {
@@ -2177,7 +2133,7 @@ export default function SuppliersPage() {
         images={billGalleryImages}
       />
 
-      {/* Supplier Profile Bill Gallery Viewer */}
+      {}
       <ImageGalleryViewer
         open={supplierBillGalleryOpen}
         onOpenChange={open => {
@@ -2192,7 +2148,7 @@ export default function SuppliersPage() {
         images={selectedSupplierBillImages}
       />
 
-      {/* Supplier Form (Add/Edit) */}
+      {}
       <SupplierForm
         open={supplierFormOpen}
         onOpenChange={open => {
@@ -2204,7 +2160,7 @@ export default function SuppliersPage() {
         title={editingSupplier ? "Edit Vyapari" : "Add Vyapari"}
       />
 
-      {/* Delete Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
@@ -2214,7 +2170,7 @@ export default function SuppliersPage() {
         itemName={supplierToDelete?.name}
       />
 
-      {/* Transaction Form (Add/Edit) */}
+      {}
       <TransactionForm
         open={transactionFormOpen}
         onOpenChange={open => {
@@ -2227,7 +2183,7 @@ export default function SuppliersPage() {
         defaultSupplierId={selectedSupplier?.id}
       />
 
-      {/* Transaction Delete Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={txnDeleteDialogOpen}
         onOpenChange={setTxnDeleteDialogOpen}
@@ -2239,7 +2195,7 @@ export default function SuppliersPage() {
         }
       />
 
-      {/* Payment Delete Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={deletePaymentDialogOpen}
         onOpenChange={setDeletePaymentDialogOpen}
@@ -2249,7 +2205,7 @@ export default function SuppliersPage() {
         itemName={paymentToDelete ? `₹${paymentToDelete.amount?.toLocaleString()}` : ""}
       />
 
-      {/* Payment Sheet */}
+      {}
       <DragCloseDrawer open={paymentSheetOpen} onOpenChange={setPaymentSheetOpen} height="h-[70dvh]">
         <DrawerHeader className="px-4 pb-2">
           <DrawerTitle>Record Payment</DrawerTitle>
@@ -2265,7 +2221,7 @@ export default function SuppliersPage() {
 
             return (
               <div className="space-y-4 px-4 pb-6">
-                {/* Summary */}
+                {}
                 <div className="space-y-2 rounded-xl bg-muted/50 p-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Total Amount</span>
@@ -2285,7 +2241,7 @@ export default function SuppliersPage() {
                   </div>
                 </div>
 
-                {/* Amount Input */}
+                {}
                 <div className="space-y-2">
                   <Label htmlFor="paymentAmount">Payment Amount</Label>
                   <Input
@@ -2304,7 +2260,7 @@ export default function SuppliersPage() {
                   )}
                 </div>
 
-                {/* Payment Date */}
+                {}
                 <div className="space-y-2">
                   <Label htmlFor="paymentDate">Payment Date</Label>
                   <Input
@@ -2314,7 +2270,6 @@ export default function SuppliersPage() {
                     onChange={e => {
                       const selectedDate = e.target.value;
                       const today = new Date().toISOString().split("T")[0];
-                      // Prevent future dates (iOS Safari ignores max attribute)
                       if (selectedDate > today) {
                         setPaymentDate(today);
                       } else {
@@ -2326,7 +2281,7 @@ export default function SuppliersPage() {
                   />
                 </div>
 
-                {/* Receipt Upload */}
+                {}
                 <div className="space-y-2">
                   <Label>Payment Receipt (Optional)</Label>
                   <ImageUpload
@@ -2341,7 +2296,7 @@ export default function SuppliersPage() {
                   />
                 </div>
 
-                {/* Action Buttons */}
+                {}
                 <div className="flex gap-2">
                   <Button
                     className="flex-1"
@@ -2371,7 +2326,7 @@ export default function SuppliersPage() {
           })()}
       </DragCloseDrawer>
 
-      {/* PDF Export Sheet */}
+      {}
       <DragCloseDrawer
         open={pdfExportSheetOpen}
         onOpenChange={setPdfExportSheetOpen}
@@ -2407,7 +2362,7 @@ export default function SuppliersPage() {
                   }}
                   className="flex w-full items-center gap-3 rounded-xl p-3 text-left transition-[background-color,transform] hover:bg-muted/50 active:scale-[0.99]"
                 >
-                  {/* Avatar */}
+                  {}
                   <div
                     className={cn(
                       "h-12 w-12 flex-shrink-0 rounded-full p-0.5",
@@ -2433,7 +2388,7 @@ export default function SuppliersPage() {
                     </div>
                   </div>
 
-                  {/* Info */}
+                  {}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{supplier.companyName}</p>
                     <p className="text-xs text-muted-foreground">
@@ -2442,7 +2397,7 @@ export default function SuppliersPage() {
                     </p>
                   </div>
 
-                  {/* Export icon */}
+                  {}
                   <FileText className="h-5 w-5 text-muted-foreground" />
                 </button>
               );

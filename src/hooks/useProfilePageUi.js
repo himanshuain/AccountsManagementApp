@@ -26,10 +26,6 @@ export const initialProfilePageUi = {
   editingPaymentTxn: null,
 };
 
-/**
- * @param {typeof initialProfilePageUi} state
- * @param {{ type: string, payload?: unknown }} action
- */
 export function profilePageUiReducer(state, action) {
   switch (action.type) {
     case "RESET_OVERLAYS":
@@ -183,7 +179,6 @@ export function profilePageUiReducer(state, action) {
   }
 }
 
-/** @param {typeof initialProfilePageUi} ui */
 export function selectOverlayGateState(ui) {
   return {
     showProfile: ui.showProfile,

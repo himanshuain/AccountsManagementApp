@@ -14,9 +14,6 @@ import {
   NO_SPIN_INPUT,
 } from "@/components/form/FormDrawerUI";
 
-/**
- * Quick Income Modal — single-day / monthly add or month-wise bulk entry
- */
 export function IncomeQuickModal({
   open,
   onClose,

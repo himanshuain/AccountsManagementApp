@@ -79,7 +79,7 @@ export function FormPhotoStrip({
               }}
               className="h-full w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm outline-none transition-transform active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {}
               <img src={displayUrl(url)} alt="" className="h-full w-full object-cover" />
             </button>
             {!disabled && (

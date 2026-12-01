@@ -6,10 +6,6 @@ import { resolveImageUrl, isDataUrl } from "@/lib/image-url";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/**
- * GET /api/images/broken-bills
- * Bills that fail to load in the app (CDN 404, or missing from R2 when CDN unreachable).
- */
 export async function GET() {
   try {
     if (!isSupabaseConfigured()) {

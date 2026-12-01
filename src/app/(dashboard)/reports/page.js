@@ -74,30 +74,25 @@ import { BiometricLock } from "@/components/BiometricLock";
 
 const COLORS = ["#22c55e", "#3b82f6", "#f59e0b", "#a855f7", "#ec4899"];
 
-// Custom Y-axis formatter: show in thousands till 1 lac, then 50k gaps
 const formatYAxis = value => {
   if (value === 0) return "₹0";
   if (value < 100000) {
     return `₹${(value / 1000).toFixed(0)}k`;
   }
-  // For 1 lac and above, show in lakhs
   return `₹${(value / 100000).toFixed(1)}L`;
 };
 
-// Generate Y-axis ticks
 const getYAxisTicks = maxValue => {
   if (maxValue <= 0) return [0];
 
   const ticks = [0];
 
   if (maxValue <= 100000) {
-    // Show in 10k increments up to 1 lac
     const increment = maxValue <= 50000 ? 10000 : 20000;
     for (let i = increment; i <= maxValue * 1.1; i += increment) {
       ticks.push(i);
     }
   } else {
-    // Show in 50k increments above 1 lac
     for (let i = 50000; i <= maxValue * 1.1; i += 50000) {
       ticks.push(i);
     }
@@ -129,13 +124,11 @@ export default function ReportsPage() {
   const [monthlyListExpanded, setMonthlyListExpanded] = useState(false);
   const [chartsExpanded, setChartsExpanded] = useState(false);
 
-  // Refs for scrolling and input focus
   const incomeListRef = useRef(null);
   const monthlyListRef = useRef(null);
   const chartsRef = useRef(null);
   const cashInputRef = useRef(null);
 
-  // Auto-focus cash input when income form opens
   useEffect(() => {
     if (incomeFormOpen && cashInputRef.current) {
       setTimeout(() => {
@@ -144,14 +137,12 @@ export default function ReportsPage() {
     }
   }, [incomeFormOpen]);
 
-  // Handle URL params for scrolling and expanding sections (e.g., from dashboard)
   useEffect(() => {
     const scrollTo = searchParams.get("scrollTo");
     const expandIncome = searchParams.get("expandIncome");
     const expandMonthly = searchParams.get("expandMonthly");
 
     if (scrollTo || expandIncome || expandMonthly) {
-      // Expand relevant sections
       if (expandIncome === "true") {
         setIncomeListExpanded(true);
       }
@@ -159,15 +150,11 @@ export default function ReportsPage() {
         setMonthlyListExpanded(true);
       }
 
-      // Clear the query parameters from URL immediately
       router.replace("/reports", { scroll: false });
 
-      // Scroll to relevant section after a longer delay to allow expansion and render
-      // Use requestAnimationFrame for smoother scrolling on mobile
       const scrollToSection = () => {
         const targetRef = scrollTo === "monthly" ? monthlyListRef : incomeListRef;
         if (targetRef.current) {
-          // Calculate offset for fixed header (56px on mobile)
           const headerOffset = 80;
           const elementPosition = targetRef.current.getBoundingClientRect().top;
           const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
@@ -179,19 +166,16 @@ export default function ReportsPage() {
         }
       };
 
-      // Wait for sections to expand and DOM to update
       setTimeout(() => {
         requestAnimationFrame(scrollToSection);
       }, 400);
     }
   }, [searchParams, router]);
 
-  // Scroll to section handler
   const scrollToSection = ref => {
     ref.current?.scrollIntoView({ behavior: getPreferredScrollBehavior(), block: "start" });
   };
 
-  // Income form state - with cash and online amounts
   const [formData, setFormData] = useState({
     type: "daily",
     cashAmount: "",
@@ -200,7 +184,6 @@ export default function ReportsPage() {
     description: "",
   });
 
-  // Calculate date range
   const dateRange = useMemo(() => {
     const end = new Date();
     let start;
@@ -223,7 +206,6 @@ export default function ReportsPage() {
     return { start, end };
   }, [timeRange]);
 
-  // Filter income by date range
   const filteredIncome = useMemo(() => {
     return incomeList.filter(i => {
       const date = new Date(i.date);
@@ -234,19 +216,15 @@ export default function ReportsPage() {
     });
   }, [incomeList, dateRange]);
 
-  // Get total amount for an income entry (cash + online)
   const getIncomeTotal = income => {
-    // Use cashAmount + onlineAmount if available, otherwise fall back to amount
     const cash = income.cashAmount || 0;
     const online = income.onlineAmount || 0;
-    // If both are 0, use the legacy amount field
     if (cash === 0 && online === 0) {
       return income.amount || 0;
     }
     return cash + online;
   };
 
-  // Monthly income data for chart
   const monthlyData = useMemo(() => {
     const months = [];
     let current = new Date(dateRange.start);
@@ -277,14 +255,11 @@ export default function ReportsPage() {
 
       const onlineIncome = monthIncome.reduce((sum, i) => sum + (i.onlineAmount || 0), 0);
 
-      // Helper functions for udhar amounts
       const getTotal = u => u.amount || (u.cashAmount || 0) + (u.onlineAmount || 0);
       const getPaid = u => {
-        // First check payments array (new format)
         if (u.payments && u.payments.length > 0) {
           return u.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
         }
-        // Fall back to legacy fields
         return u.paidAmount || (u.paidCash || 0) + (u.paidOnline || 0);
       };
 
@@ -314,7 +289,6 @@ export default function ReportsPage() {
     return months;
   }, [incomeList, udharList, dateRange]);
 
-  // Income type distribution
   const incomeTypeData = useMemo(() => {
     const cash = filteredIncome.reduce((sum, i) => sum + (i.cashAmount || 0), 0);
     const online = filteredIncome.reduce((sum, i) => sum + (i.onlineAmount || 0), 0);
@@ -325,11 +299,8 @@ export default function ReportsPage() {
     ].filter(d => d.value > 0);
   }, [filteredIncome]);
 
-  // Summary stats
   const stats = useMemo(() => {
-    // Total Revenue = ALL income ever added (not filtered)
     const totalRevenue = incomeList.reduce((sum, i) => sum + getIncomeTotal(i), 0);
-    // Filtered stats for the selected time range
     const totalIncome = filteredIncome.reduce((sum, i) => sum + getIncomeTotal(i), 0);
     const totalCash = filteredIncome.reduce((sum, i) => sum + (i.cashAmount || 0), 0);
     const totalOnline = filteredIncome.reduce((sum, i) => sum + (i.onlineAmount || 0), 0);
@@ -340,7 +311,6 @@ export default function ReportsPage() {
       .filter(i => i.type === "monthly")
       .reduce((sum, i) => sum + getIncomeTotal(i), 0);
 
-    // Supplier transaction stats (amounts paid to suppliers)
     const totalSupplierTransactions = transactions.reduce(
       (sum, t) => sum + (Number(t.amount) || 0),
       0
@@ -352,15 +322,11 @@ export default function ReportsPage() {
       return sum + Math.max(0, amount - paid);
     }, 0);
 
-    // Udhar stats - support both old (cashAmount + onlineAmount) and new (amount) format
     const getUdharTotal = u => u.amount || (u.cashAmount || 0) + (u.onlineAmount || 0);
-    // Calculate paid from payments array (accurate), fall back to legacy fields
     const getUdharPaid = u => {
-      // First check payments array (new format)
       if (u.payments && u.payments.length > 0) {
         return u.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       }
-      // Fall back to legacy fields
       return u.paidAmount || (u.paidCash || 0) + (u.paidOnline || 0);
     };
 
@@ -372,7 +338,6 @@ export default function ReportsPage() {
       return sum + Math.max(0, total - paid);
     }, 0);
 
-    // Compare with previous period
     const prevStart = subMonths(
       dateRange.start,
       timeRange === "1month" ? 1 : timeRange === "3months" ? 3 : timeRange === "6months" ? 6 : 12
@@ -393,11 +358,9 @@ export default function ReportsPage() {
       totalOnline,
       dailyIncome,
       monthlyIncome,
-      // Supplier payment stats
       totalSupplierTransactions,
       paidToSuppliers,
       pendingToSuppliers,
-      // Customer udhar stats
       totalUdhar,
       collectedUdhar,
       pendingUdhar,
@@ -406,7 +369,6 @@ export default function ReportsPage() {
     };
   }, [filteredIncome, incomeList, udharList, transactions, dateRange, timeRange]);
 
-  // Handle form submission
   const handleSubmit = async () => {
     const cashAmt = Number(formData.cashAmount) || 0;
     const onlineAmt = Number(formData.onlineAmount) || 0;
@@ -421,7 +383,7 @@ export default function ReportsPage() {
       type: formData.type,
       cashAmount: cashAmt,
       onlineAmount: onlineAmt,
-      amount: totalAmt, // Keep total for backward compatibility
+      amount: totalAmt, 
       date: formData.date,
       description: formData.description,
     };
@@ -494,18 +456,15 @@ export default function ReportsPage() {
     setIncomeFormOpen(true);
   };
 
-  // Sort income by date (newest first)
   const sortedIncome = [...filteredIncome].sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  // Calculate form total
   const formTotal = (Number(formData.cashAmount) || 0) + (Number(formData.onlineAmount) || 0);
 
-  // Loading state
   if (incomeLoading) {
     return (
       <BiometricLock section="reports" title="Revenue Reports">
         <div className="space-y-6 p-4 lg:p-6">
-          {/* Header skeleton */}
+          {}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <Skeleton className="h-8 w-48" />
@@ -517,7 +476,7 @@ export default function ReportsPage() {
             </div>
           </div>
 
-          {/* Summary cards skeleton */}
+          {}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[1, 2, 3, 4].map(i => (
               <Card key={i}>
@@ -530,7 +489,7 @@ export default function ReportsPage() {
             ))}
           </div>
 
-          {/* Chart skeleton */}
+          {}
           <Card>
             <CardHeader>
               <Skeleton className="h-6 w-32" />
@@ -540,7 +499,7 @@ export default function ReportsPage() {
             </CardContent>
           </Card>
 
-          {/* List skeleton */}
+          {}
           <div className="space-y-3">
             <Skeleton className="h-6 w-40" />
             {[1, 2, 3, 4, 5].map(i => (
@@ -565,7 +524,7 @@ export default function ReportsPage() {
   return (
     <BiometricLock section="reports" title="Revenue Reports">
       <div className="space-y-6 p-4 lg:p-6">
-        {/* Header */}
+        {}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">Revenue Reports</h1>
@@ -593,15 +552,15 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Summary Cards - Redesigned */}
+        {}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Total Revenue Card - Combined with Cash & Online */}
+          {}
           <Card
             className="card-lift cursor-pointer border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent transition-transform hover:scale-[1.01]"
             onClick={() => scrollToSection(incomeListRef)}
           >
             <CardContent className="p-5">
-              {/* Main Total */}
+              {}
               <div className="mb-4 flex items-center justify-between">
                 <div className="min-w-0 flex-1">
                   <p className="mb-1 text-sm text-muted-foreground">Total Revenue</p>
@@ -619,7 +578,7 @@ export default function ReportsPage() {
                 </div>
               </div>
 
-              {/* Cash & Online Breakdown */}
+              {}
               <div className="grid grid-cols-2 gap-3 border-t border-primary/10 pt-3">
                 <div className="flex items-center gap-3 rounded-lg bg-green-500/5 p-2">
                   <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-green-500/10">
@@ -651,7 +610,7 @@ export default function ReportsPage() {
             </CardContent>
           </Card>
 
-          {/* Paid to Suppliers Card */}
+          {}
           <Card
             className="card-lift cursor-pointer border-red-500/20 bg-gradient-to-br from-red-500/10 via-red-500/5 to-transparent transition-transform hover:scale-[1.01]"
             onClick={() => router.push("/suppliers")}
@@ -674,7 +633,7 @@ export default function ReportsPage() {
                 </div>
               </div>
 
-              {/* Supplier Payment Stats */}
+              {}
               <div className="grid grid-cols-2 gap-3 border-t border-red-500/10 pt-3">
                 <div className="rounded-lg bg-muted/50 p-2">
                   <p className="text-xs text-muted-foreground">Total Bills</p>
@@ -697,9 +656,9 @@ export default function ReportsPage() {
           </Card>
         </div>
 
-        {/* Second Row - Received & Pending */}
+        {}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Received from Customers Card */}
+          {}
           <Card
             className="card-lift cursor-pointer border-green-500/20 bg-gradient-to-br from-green-500/10 via-green-500/5 to-transparent transition-transform hover:scale-[1.01]"
             onClick={() => router.push("/customers")}
@@ -722,7 +681,7 @@ export default function ReportsPage() {
                 </div>
               </div>
 
-              {/* Customer Stats */}
+              {}
               <div className="grid grid-cols-2 gap-3 border-t border-green-500/10 pt-3">
                 <div className="rounded-lg bg-muted/50 p-2">
                   <p className="text-xs text-muted-foreground">Total Given</p>
@@ -742,7 +701,7 @@ export default function ReportsPage() {
             </CardContent>
           </Card>
 
-          {/* Udhar Pending Card */}
+          {}
           <Card
             className="card-lift cursor-pointer border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent transition-transform hover:scale-[1.01]"
             onClick={() => router.push("/customers")}
@@ -765,7 +724,7 @@ export default function ReportsPage() {
                 </div>
               </div>
 
-              {/* Pending Breakdown */}
+              {}
               <div className="grid grid-cols-2 gap-3 border-t border-amber-500/10 pt-3">
                 <div className="rounded-lg bg-red-500/5 p-2">
                   <p className="text-xs text-red-600">Owe to Suppliers</p>
@@ -786,7 +745,7 @@ export default function ReportsPage() {
           </Card>
         </div>
 
-        {/* Income List - Collapsible (moved above Monthly) */}
+        {}
         <Collapsible open={incomeListExpanded} onOpenChange={setIncomeListExpanded}>
           <Card ref={incomeListRef} className="scroll-mt-20">
             <CollapsibleTrigger asChild>
@@ -908,7 +867,7 @@ export default function ReportsPage() {
           </Card>
         </Collapsible>
 
-        {/* Monthly Breakdown - Collapsible */}
+        {}
         <Collapsible open={monthlyListExpanded} onOpenChange={setMonthlyListExpanded}>
           <Card ref={monthlyListRef} className="scroll-mt-20">
             <CollapsibleTrigger asChild>
@@ -975,7 +934,7 @@ export default function ReportsPage() {
           </Card>
         </Collapsible>
 
-        {/* Charts - Collapsible */}
+        {}
         <Collapsible open={chartsExpanded} onOpenChange={setChartsExpanded}>
           <Card>
             <CollapsibleTrigger asChild>
@@ -997,7 +956,7 @@ export default function ReportsPage() {
             <CollapsibleContent>
               <CardContent className="pt-0">
                 <div ref={chartsRef} className="grid scroll-mt-20 gap-6 lg:grid-cols-2">
-                  {/* Monthly Trend */}
+                  {}
                   <div className="rounded-lg border p-4">
                     <h4 className="mb-2 font-medium">Cash vs Online Trend</h4>
                     <div className="h-[250px]">
@@ -1046,7 +1005,7 @@ export default function ReportsPage() {
                     </div>
                   </div>
 
-                  {/* Income Distribution */}
+                  {}
                   <div className="rounded-lg border p-4">
                     <h4 className="mb-2 font-medium">Income Distribution</h4>
                     <div className="h-[250px]">
@@ -1090,7 +1049,7 @@ export default function ReportsPage() {
           </Card>
         </Collapsible>
 
-        {/* Income Form Dialog */}
+        {}
         <Dialog open={incomeFormOpen} onOpenChange={setIncomeFormOpen}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
@@ -1115,7 +1074,7 @@ export default function ReportsPage() {
                 </Select>
               </div>
 
-              {/* Cash and Online Amount Inputs */}
+              {}
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2">
@@ -1148,7 +1107,7 @@ export default function ReportsPage() {
                   />
                 </div>
 
-                {/* Total Display */}
+                {}
                 <div className="rounded-lg border border-primary/20 bg-primary/10 p-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium">Total Amount</span>
@@ -1167,7 +1126,6 @@ export default function ReportsPage() {
                   onChange={e => {
                     const selectedDate = e.target.value;
                     const today = getLocalDate();
-                    // Prevent future dates (iOS Safari ignores max attribute)
                     if (selectedDate > today) {
                       setFormData({ ...formData, date: today });
                     } else {
@@ -1205,7 +1163,7 @@ export default function ReportsPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Delete Confirmation */}
+        {}
         <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>

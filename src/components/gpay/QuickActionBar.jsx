@@ -8,11 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { haptics } from "@/hooks/useHaptics";
 
-/**
- * GPay-style quick action bar for bottom of chat view
- * Includes quick add button and message-style input
- */
-
 export function QuickActionBar({
   placeholder = "Message...",
   primaryAction = "Add Bill",
@@ -41,7 +36,7 @@ export function QuickActionBar({
       <div className="flex items-center gap-2 p-3 pt-2">
         {children}
 
-        {/* Primary Action Button */}
+        {}
         <Button
           onClick={() => {
             haptics.light();
@@ -58,7 +53,7 @@ export function QuickActionBar({
           {primaryAction}
         </Button>
 
-        {/* Input Field */}
+        {}
         {showInput ? (
           <div className="relative flex-1">
             <Input
@@ -89,7 +84,6 @@ export function QuickActionBar({
             </Button>
           </div>
         ) : (
-          // Secondary Action Button (when no input)
           onSecondaryAction && (
             <Button
               variant="outline"
@@ -109,15 +103,12 @@ export function QuickActionBar({
   );
 }
 
-/**
- * Compact FAB-style action button
- */
 export function FloatingActionButton({
   icon: Icon = Plus,
   label,
   onClick,
-  variant = "primary", // "primary" | "secondary"
-  position = "bottom-right", // "bottom-right" | "bottom-center"
+  variant = "primary", 
+  position = "bottom-right", 
   className,
 }) {
   const positionClasses = {
@@ -150,9 +141,6 @@ export function FloatingActionButton({
   );
 }
 
-/**
- * Expandable FAB menu
- */
 export function FABMenu({
   items = [],
   open = false,
@@ -162,7 +150,7 @@ export function FABMenu({
 }) {
   return (
     <>
-      {/* Backdrop */}
+      {}
       <AnimatePresence>
         {open && (
           <motion.button
@@ -179,7 +167,7 @@ export function FABMenu({
         )}
       </AnimatePresence>
 
-      {/* Menu Items */}
+      {}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -225,7 +213,7 @@ export function FABMenu({
         )}
       </AnimatePresence>
 
-      {/* Main FAB */}
+      {}
       <button
         type="button"
         aria-label={open ? "Close quick actions" : "Open quick actions"}
@@ -252,9 +240,6 @@ export function FABMenu({
   );
 }
 
-/**
- * Quick capture bar with camera and gallery
- */
 export function QuickCaptureBar({ onCapture, onGallery, disabled = false, className }) {
   return (
     <div className={cn("flex items-center gap-3 p-3", className)}>

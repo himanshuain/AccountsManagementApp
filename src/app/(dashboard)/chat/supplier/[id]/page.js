@@ -19,7 +19,6 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/hooks/useHaptics";
 import { resolveImageUrl } from "@/lib/image-url";
 
-// GPay Components
 import {
   ChatHeader,
   PaymentProgress,
@@ -69,14 +68,12 @@ export default function SupplierChatPage({ params }) {
   const [galleryInitialIndex, setGalleryInitialIndex] = useState(0);
   const [chatInputValue, setChatInputValue] = useState("");
 
-  // Get supplier's transactions
   const supplierTransactions = useMemo(() => {
     return transactions
       .filter(t => t.supplierId === id)
       .sort((a, b) => new Date(a.date || a.createdAt) - new Date(b.date || b.createdAt));
   }, [transactions, id]);
 
-  // Calculate totals
   const totals = useMemo(() => {
     const totalAmount = supplierTransactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
     const paidAmount = supplierTransactions.reduce((sum, t) => {
@@ -91,7 +88,6 @@ export default function SupplierChatPage({ params }) {
     };
   }, [supplierTransactions]);
 
-  // Pending items sorted earliest first (for lumpsum payment)
   const pendingItems = useMemo(() => {
     return supplierTransactions
       .filter(t => t.paymentStatus !== "paid")
@@ -112,16 +108,13 @@ export default function SupplierChatPage({ params }) {
       .sort((a, b) => new Date(a.date) - new Date(b.date));
   }, [supplierTransactions]);
 
-  // Group transactions by date
   const groupedTransactions = useMemo(() => {
     const groups = [];
     let currentDate = null;
 
-    // Create a flat list with both bills and payments
     const allItems = [];
 
     supplierTransactions.forEach(txn => {
-      // Add the bill itself
       allItems.push({
         type: "bill",
         data: txn,
@@ -129,7 +122,6 @@ export default function SupplierChatPage({ params }) {
         sortDate: new Date(txn.date || txn.createdAt),
       });
 
-      // Add payments as separate items
       if (txn.payments && txn.payments.length > 0) {
         txn.payments.forEach(payment => {
           allItems.push({
@@ -143,10 +135,8 @@ export default function SupplierChatPage({ params }) {
       }
     });
 
-    // Sort by date
     allItems.sort((a, b) => a.sortDate - b.sortDate);
 
-    // Group by date
     allItems.forEach(item => {
       const dateStr = new Date(item.date).toDateString();
 
@@ -164,14 +154,12 @@ export default function SupplierChatPage({ params }) {
     return groups;
   }, [supplierTransactions]);
 
-  // Scroll to bottom on new message
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
   }, [groupedTransactions.length]);
 
-  // Handlers
   const handleBack = () => {
     haptics.light();
     router.back();
@@ -284,7 +272,6 @@ export default function SupplierChatPage({ params }) {
     setBillDrawerOpen(true);
   };
 
-  // Menu items for header
   const menuItems = [
     {
       label: "View Profile",
@@ -304,7 +291,6 @@ export default function SupplierChatPage({ params }) {
           toast.error("Cannot delete while offline");
           return;
         }
-        // TODO: Add delete confirmation
         toast.info("Delete confirmation coming soon");
       },
     },
@@ -336,7 +322,7 @@ export default function SupplierChatPage({ params }) {
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-4xl flex-col bg-background">
-      {/* Header */}
+      {}
       <ChatHeader
         name={supplier.companyName || supplier.name}
         subtitle={supplier.phone}
@@ -347,14 +333,14 @@ export default function SupplierChatPage({ params }) {
         menuItems={menuItems}
       />
 
-      {/* Payment Progress - Fixed */}
+      {}
       <PaymentProgress
         totalAmount={totals.total}
         paidAmount={totals.paid}
         label="Payment Progress"
       />
 
-      {/* Chat Messages */}
+      {}
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto px-4 py-4">
         {groupedTransactions.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
@@ -383,7 +369,6 @@ export default function SupplierChatPage({ params }) {
               );
             }
 
-            // Bill bubble
             const txn = item.data;
             const paidAmount = txn.paidAmount || 0;
 
@@ -406,7 +391,7 @@ export default function SupplierChatPage({ params }) {
         )}
       </div>
 
-      {/* Chat Input Bar */}
+      {}
       <div className="mx-auto w-full max-w-4xl">
         <ChatInputBar
           placeholder="Enter amount or message..."
@@ -435,7 +420,7 @@ export default function SupplierChatPage({ params }) {
         </ChatInputBar>
       </div>
 
-      {/* Profile Sheet */}
+      {}
       <ProfileSheet
         open={profileOpen}
         onOpenChange={setProfileOpen}
@@ -446,11 +431,10 @@ export default function SupplierChatPage({ params }) {
         pendingAmount={totals.pending}
         onEdit={() => {
           setProfileOpen(false);
-          // TODO: Open edit form
         }}
       />
 
-      {/* Transaction Form */}
+      {}
       <TransactionForm
         open={transactionFormOpen}
         onOpenChange={open => {
@@ -470,7 +454,7 @@ export default function SupplierChatPage({ params }) {
         title={transactionToEdit ? "Edit Bill" : "Add Bill"}
       />
 
-      {/* Delete Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
@@ -480,7 +464,7 @@ export default function SupplierChatPage({ params }) {
         itemName={transactionToDelete ? `₹${transactionToDelete.amount?.toLocaleString()}` : ""}
       />
 
-      {/* Bill Detail Drawer */}
+      {}
       <DragCloseDrawer
         open={billDrawerOpen}
         onOpenChange={(val) => {
@@ -655,7 +639,7 @@ export default function SupplierChatPage({ params }) {
         })()}
       </DragCloseDrawer>
 
-      {/* Image Gallery */}
+      {}
       <ImageGalleryViewer
         images={galleryImages}
         initialIndex={galleryInitialIndex}

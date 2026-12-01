@@ -8,7 +8,6 @@ export const maxDuration = 60;
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -20,7 +19,6 @@ const toCamelCase = obj => {
   }, {});
 };
 
-// Helper to log backup
 async function logBackup(supabase, logData) {
   try {
     await supabase.from("backup_logs").insert(logData);
@@ -29,7 +27,6 @@ async function logBackup(supabase, logData) {
   }
 }
 
-// Helper to create backup data
 async function createBackupData(supabase) {
   const [suppliersResult, transactionsResult, customersResult, udharResult, incomeResult] =
     await Promise.all([
@@ -65,10 +62,6 @@ async function createBackupData(supabase) {
   return { backup, counts };
 }
 
-/**
- * GET: Cron job endpoint for scheduled backups
- * Runs daily at midnight and sends backup to configured email
- */
 export async function GET(request) {
   try {
     const authHeader = request.headers.get("authorization");
@@ -97,7 +90,6 @@ export async function GET(request) {
         .single();
       if (data?.value) backupEmail = data.value;
     } catch {
-      // app_settings table may not exist yet; fall back to env var
     }
 
     if (!backupEmail) {
@@ -114,16 +106,13 @@ export async function GET(request) {
       );
     }
 
-    // Create backup data
     const { backup, counts } = await createBackupData(supabase);
     const jsonString = JSON.stringify(backup, null, 2);
     const fileSizeBytes = new Blob([jsonString]).size;
     const filename = `shop-backup-${format(new Date(), "yyyy-MM-dd-HHmm")}.json`;
 
-    // Calculate totals for email summary
     const totalRecords = Object.values(counts).reduce((sum, c) => sum + c, 0);
 
-    // Send email with backup attachment
     const { error: emailError } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || "Backup <onboarding@resend.dev>",
       to: backupEmail,
@@ -174,7 +163,6 @@ export async function GET(request) {
     });
 
     if (emailError) {
-      // Log failed backup
       await logBackup(supabase, {
         type: "scheduled_cron",
         status: "failed",
@@ -191,7 +179,6 @@ export async function GET(request) {
       );
     }
 
-    // Log successful backup
     await logBackup(supabase, {
       type: "scheduled_cron",
       status: "success",

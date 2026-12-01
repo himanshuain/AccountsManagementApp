@@ -59,14 +59,12 @@ export function SupplierForm({
     defaultValues: defaultFormValues,
   });
 
-  // Handle contact picker selection
   const handlePickContact = async () => {
     const contact = await pickContact();
     if (contact) {
       if (contact.phone) {
         setValue("phone", contact.phone, { shouldDirty: true });
       }
-      // Optionally fill name if empty
       if (contact.name) {
         const currentName = document.getElementById("name")?.value;
         if (!currentName) {
@@ -88,11 +86,9 @@ export function SupplierForm({
     }
   }, [open, initialData?.id]);
 
-  // Update form when dialog opens
   useEffect(() => {
     if (open) {
       if (initialData) {
-        // Editing - populate with existing data
         setProfilePicture(initialData.profilePicture || null);
         setUpiQrCode(initialData.upiQrCode || null);
         reset({
@@ -104,7 +100,6 @@ export function SupplierForm({
           upiId: initialData.upiId || "",
         });
       } else {
-        // Adding new - reset to empty
         setProfilePicture(null);
         setUpiQrCode(null);
         reset(defaultFormValues);

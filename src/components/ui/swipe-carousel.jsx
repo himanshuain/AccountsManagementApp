@@ -10,7 +10,6 @@ const ONE_SECOND = 1000;
 const AUTO_DELAY = ONE_SECOND * 10;
 const DRAG_BUFFER = 36;
 
-// Resize ImageKit URLs for carousel display to avoid mobile decode limits on very large originals.
 function optimizeForCarousel(src) {
   if (!src || typeof src !== "string") return src;
   if (src.startsWith("data:")) return src;
@@ -29,9 +28,6 @@ function optimizeForCarousel(src) {
   }
 }
 
-/**
- * Swipeable image carousel for single or multiple images.
- */
 export function SwipeCarousel({
   images = [],
   autoPlay = true,
@@ -54,7 +50,6 @@ export function SwipeCarousel({
     if (activeIndex !== undefined && activeIndex >= 0 && activeIndex !== imgIndex) {
       setImgIndex(activeIndex);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex]);
 
   const normalizedImages = useMemo(
@@ -184,7 +179,7 @@ export function SwipeCarousel({
                   aspectRatio
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {}
                 <img
                   src={img.src}
                   alt={img.alt || `Image ${idx + 1}`}

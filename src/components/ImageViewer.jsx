@@ -19,14 +19,6 @@ import { cn } from "@/lib/utils";
 import { resolveImageUrl } from "@/lib/image-url";
 import { getImageSizeBytes, formatBytes } from "@/lib/image-size";
 
-/**
- * Simplified Image Viewer with reliable touch gestures
- * - Double tap to zoom
- * - Pinch to zoom
- * - Pan when zoomed
- * - Swipe down to close
- * - Properly handles R2 storage URLs
- */
 export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -38,18 +30,16 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
 
   const containerRef = useRef(null);
 
-  // Resolve the image URL - handles R2 storage keys and legacy URLs
   const imageUrl = useMemo(() => {
     if (!src) return "";
     try {
       return resolveImageUrl(src);
     } catch (e) {
       console.error("Failed to resolve image URL:", e);
-      return src; // Fallback to original
+      return src; 
     }
   }, [src]);
 
-  // Touch state
   const touchState = useRef({
     startX: 0,
     startY: 0,
@@ -61,13 +51,11 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
     startPosition: { x: 0, y: 0 },
   });
 
-  // Mount portal on client
   useEffect(() => {
     setMounted(true);
     return () => setMounted(false);
   }, []);
 
-  // Reset state when opening
   useEffect(() => {
     if (open) {
       setScale(1);
@@ -100,14 +88,12 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
     };
   }, [imageUrl, open]);
 
-  // Get distance between two touch points
   const getDistance = (t1, t2) => {
     const dx = t1.clientX - t2.clientX;
     const dy = t1.clientY - t2.clientY;
     return Math.sqrt(dx * dx + dy * dy);
   };
 
-  // Touch handlers
   const handleTouchStart = useCallback(
     e => {
       const touches = e.touches;
@@ -122,7 +108,6 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
         const now = Date.now();
         const touch = touches[0];
 
-        // Double tap detection
         if (now - touchState.current.lastTap < 300) {
           e.preventDefault();
           if (scale > 1) {
@@ -165,7 +150,6 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
             y: touchState.current.startPosition.y + deltaY / scale,
           });
         } else if (deltaY > 100 && Math.abs(deltaX) < 50) {
-          // Swipe down to close
           onOpenChange(false);
         }
       }
@@ -182,7 +166,6 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
     }
   }, [scale]);
 
-  // Mouse wheel zoom
   const handleWheel = useCallback(
     e => {
       e.preventDefault();
@@ -194,7 +177,6 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
     [scale]
   );
 
-  // Actions
   const handleDownload = async () => {
     if (!imageUrl) return;
     try {
@@ -232,7 +214,7 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
 
   const content = (
     <div className="fixed inset-0 z-lightbox flex flex-col bg-black" role="dialog" aria-modal="true">
-      {/* Header */}
+      {}
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent p-3">
         <Button
           variant="ghost"
@@ -298,7 +280,7 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
         </div>
       </div>
 
-      {/* Image Container */}
+      {}
       <div
         ref={containerRef}
         className="flex flex-1 items-center justify-center overflow-hidden"
@@ -330,7 +312,6 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
             </Button>
           </div>
         ) : (
-          /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={imageUrl}
             alt={alt}
@@ -355,7 +336,7 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
         )}
       </div>
 
-      {/* Hint */}
+      {}
       {scale === 1 && !hasError && (
         <div className="absolute bottom-6 left-0 right-0 text-center text-sm text-white/50">
           Double tap to zoom • Swipe down to close
@@ -367,9 +348,6 @@ export function ImageViewer({ src, alt = "Image", open, onOpenChange }) {
   return createPortal(content, document.body);
 }
 
-/**
- * Gallery Viewer for multiple images
- */
 export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpenChange }) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
@@ -382,7 +360,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
 
   const containerRef = useRef(null);
 
-  // Normalize images to array of objects
   const normalizedImages = useMemo(() => {
     return images.map(img => {
       if (typeof img === "string") return { url: img };
@@ -392,7 +369,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
 
   const currentImage = normalizedImages[currentIndex] || {};
 
-  // Resolve URL with fallback
   const imageUrl = useMemo(() => {
     const src = currentImage.url;
     if (!src) return "";
@@ -419,7 +395,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
     };
   }, [imageUrl, open]);
 
-  // Touch state
   const touchState = useRef({
     startX: 0,
     startY: 0,
@@ -452,7 +427,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
     };
   }, [open, initialIndex]);
 
-  // Reset when changing images
   useEffect(() => {
     setScale(1);
     setPosition({ x: 0, y: 0 });
@@ -461,7 +435,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
     setHasError(false);
   }, [currentIndex]);
 
-  // Preload adjacent images for smooth navigation
   useEffect(() => {
     if (!open || normalizedImages.length === 0) return;
 
@@ -480,7 +453,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
       }
     };
 
-    // Preload current, next, and previous images
     preloadImage(currentIndex);
     preloadImage(currentIndex + 1);
     preloadImage(currentIndex - 1);
@@ -547,7 +519,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
             y: touchState.current.startPosition.y + deltaY / scale,
           });
         } else {
-          // Swipe gestures when not zoomed
           if (deltaY > 100 && Math.abs(deltaX) < 50) {
             onOpenChange(false);
           } else if (Math.abs(deltaX) > 80 && Math.abs(deltaY) < 50) {
@@ -625,7 +596,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
 
   const content = (
     <div className="fixed inset-0 z-lightbox flex flex-col bg-black" role="dialog" aria-modal="true">
-      {/* Header */}
+      {}
       <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent p-3">
         <Button
           variant="ghost"
@@ -676,7 +647,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
         </div>
       </div>
 
-      {/* Image Container */}
+      {}
       <div
         ref={containerRef}
         className="flex flex-1 items-center justify-center overflow-hidden"
@@ -698,7 +669,6 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
             <p>Failed to load image</p>
           </div>
         ) : (
-          /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={imageUrl}
             alt={`Image ${currentIndex + 1}`}
@@ -723,7 +693,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
         )}
       </div>
 
-      {/* Navigation Arrows */}
+      {}
       {normalizedImages.length > 1 && (
         <>
           {currentIndex > 0 && (
@@ -745,7 +715,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
         </>
       )}
 
-      {/* Transaction Info */}
+      {}
       {currentImage.amount !== undefined && (
         <div className="absolute bottom-20 left-4 right-4 rounded-xl bg-black/70 p-4 text-white backdrop-blur-sm">
           <p className="font-mono text-2xl font-bold">
@@ -766,7 +736,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
         </div>
       )}
 
-      {/* Thumbnails */}
+      {}
       {normalizedImages.length > 1 && (
         <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 overflow-x-auto px-4">
           {normalizedImages.slice(0, 8).map((img, idx) => {
@@ -782,7 +752,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
                 )}
                 onClick={() => setCurrentIndex(idx)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {}
                 <img src={thumbUrl} alt="" className="h-full w-full object-cover" loading="eager" />
               </button>
             );
@@ -795,7 +765,7 @@ export function ImageGalleryViewer({ images = [], initialIndex = 0, open, onOpen
         </div>
       )}
 
-      {/* Hint */}
+      {}
       {scale === 1 && !currentImage.amount && (
         <div className="absolute bottom-20 left-0 right-0 text-center text-sm text-white/50">
           Double tap to zoom • Swipe to navigate

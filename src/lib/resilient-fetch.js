@@ -1,8 +1,3 @@
-/**
- * Server-only fetch wrapper for Supabase when VPN SSL inspection is active.
- * - CUSTOM_CA_CERT_PATH: company root CA .pem (preferred)
- * - DEV_INSECURE_TLS=1: skip cert verification in development only
- */
 
 import fs from "fs";
 import { Agent, fetch as undiciFetch } from "undici";
@@ -32,7 +27,6 @@ function getTlsDispatcher() {
 
 export function resilientFetch(input, init = {}) {
   const dispatcher = getTlsDispatcher();
-  // Node's built-in fetch must not use an Agent from another undici build (breaks on Node 22+).
   if (dispatcher) {
     return undiciFetch(input, { ...init, dispatcher });
   }

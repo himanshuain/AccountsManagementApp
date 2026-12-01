@@ -175,7 +175,6 @@ export function MobileNav() {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      // Invalidate all queries to force refetch
       await queryClient.invalidateQueries();
       toast.success("Data refreshed!");
     } catch (error) {
@@ -188,7 +187,6 @@ export function MobileNav() {
   const handleClearSiteData = async () => {
     setIsClearing(true);
     try {
-      // Clear IndexedDB
       const databases = await indexedDB.databases();
       for (const db of databases) {
         if (db.name) {
@@ -196,13 +194,10 @@ export function MobileNav() {
         }
       }
 
-      // Clear localStorage
       localStorage.clear();
 
-      // Clear sessionStorage
       sessionStorage.clear();
 
-      // Clear cache storage
       if ("caches" in window) {
         const cacheNames = await caches.keys();
         await Promise.all(cacheNames.map(name => caches.delete(name)));
@@ -210,7 +205,6 @@ export function MobileNav() {
 
       toast.success("Site data cleared! Reloading...");
 
-      // Reload the page after a short delay
       setTimeout(() => {
         window.location.reload();
       }, 1000);
@@ -223,9 +217,9 @@ export function MobileNav() {
 
   return (
     <>
-      {/* Top bar with search */}
+      {}
       <div className="fixed left-0 right-0 top-0 z-chrome border-b bg-card/95 backdrop-blur-sm lg:hidden">
-        {/* Header row */}
+        {}
         <div className="flex h-14 items-center gap-2 px-3">
           <Sheet>
             <SheetTrigger asChild>
@@ -238,9 +232,9 @@ export function MobileNav() {
                 <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               </SheetHeader>
 
-              {/* Mobile Menu Content */}
+              {}
               <div className="flex h-full flex-col">
-                {/* Logo */}
+                {}
                 <div className="flex h-16 items-center gap-2 border-b px-6">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
                     <Store className="h-5 w-5 text-primary-foreground" />
@@ -248,7 +242,7 @@ export function MobileNav() {
                   <span className="text-lg font-semibold">Shop Manager</span>
                 </div>
 
-                {/* Navigation */}
+                {}
                 <nav className="flex-1 space-y-1 px-4 py-4">
                   {navItems.map(item => {
                     const isActive =
@@ -273,9 +267,9 @@ export function MobileNav() {
                   })}
                 </nav>
 
-                {/* Bottom section */}
+                {}
                 <div className="space-y-4 border-t p-4">
-                  {/* R2 Storage Usage */}
+                  {}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Activity className="h-4 w-4" />
@@ -285,7 +279,7 @@ export function MobileNav() {
                       <div className="h-2 animate-pulse rounded-full bg-muted" />
                     ) : storageInfo ? (
                       <div className="space-y-2">
-                        {/* Progress bar */}
+                        {}
                         <div className="h-2 overflow-hidden rounded-full bg-muted">
                           <div
                             className={cn(
@@ -335,7 +329,7 @@ export function MobileNav() {
                   </div>
                   <Separator />
 
-                  {/* Backup & Restore Button */}
+                  {}
                   <Button
                     variant="ghost"
                     className="w-full justify-start text-muted-foreground"
@@ -345,7 +339,7 @@ export function MobileNav() {
                     Backup & Restore
                   </Button>
 
-                  {/* Change Password Button */}
+                  {}
                   <Button
                     variant="ghost"
                     className="w-full justify-start text-muted-foreground"
@@ -355,7 +349,7 @@ export function MobileNav() {
                     Change Password
                   </Button>
 
-                  {/* Clear Site Data Button */}
+                  {}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
@@ -397,10 +391,10 @@ export function MobileNav() {
             </SheetContent>
           </Sheet>
 
-          {/* Full width search bar */}
+          {}
           <GlobalSearch className="flex-1" />
 
-          {/* Refresh button */}
+          {}
           <Button
             variant="ghost"
             size="icon"
@@ -413,7 +407,7 @@ export function MobileNav() {
         </div>
       </div>
 
-      {/* Bottom navigation - Colorful tiles */}
+      {}
       <nav className="safe-area-bottom fixed bottom-0 left-0 right-0 z-chrome border-t bg-card/95 backdrop-blur-sm lg:hidden">
         <div ref={scrollRef} className="flex h-20 items-stretch px-1.5 py-1.5">
           {navItems.map(item => {
@@ -441,7 +435,7 @@ export function MobileNav() {
         </div>
       </nav>
 
-      {/* Change Password Sheet */}
+      {}
       <DragCloseDrawer
         open={passwordSheetOpen}
         onOpenChange={open => {
@@ -460,7 +454,7 @@ export function MobileNav() {
           </DrawerHeader>
 
           <div className="space-y-4 py-4">
-            {/* Current Password */}
+            {}
             <div className="space-y-2">
               <Label htmlFor="current-password-mobile">Current Password</Label>
               <div className="relative">
@@ -489,7 +483,7 @@ export function MobileNav() {
               </div>
             </div>
 
-            {/* New Password */}
+            {}
             <div className="space-y-2">
               <Label htmlFor="new-password-mobile">New Password</Label>
               <div className="relative">
@@ -514,7 +508,7 @@ export function MobileNav() {
               </div>
             </div>
 
-            {/* Confirm Password */}
+            {}
             <div className="space-y-2">
               <Label htmlFor="confirm-password-mobile">Confirm New Password</Label>
               <div className="relative">
@@ -564,7 +558,7 @@ export function MobileNav() {
         </div>
       </DragCloseDrawer>
 
-      {/* Backup Manager Sheet */}
+      {}
       <BackupManager open={backupSheetOpen} onOpenChange={setBackupSheetOpen} />
     </>
   );

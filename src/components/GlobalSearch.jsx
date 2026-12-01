@@ -30,7 +30,6 @@ export function GlobalSearch({ className }) {
   const inputRef = useRef(null);
   const containerRef = useRef(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = e => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -41,7 +40,6 @@ export function GlobalSearch({ className }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Keyboard shortcut to focus search (Cmd/Ctrl + K)
   useEffect(() => {
     const handleKeyDown = e => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -58,7 +56,6 @@ export function GlobalSearch({ className }) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Fetch all data when search is focused
   useEffect(() => {
     const fetchAllData = async () => {
       if (!isOpen) return;
@@ -92,7 +89,6 @@ export function GlobalSearch({ className }) {
     fetchAllData();
   }, [isOpen]);
 
-  // Search when query changes
   useEffect(() => {
     const searchData = async () => {
       if (!query.trim()) {
@@ -109,7 +105,6 @@ export function GlobalSearch({ className }) {
       const lowerQuery = query.toLowerCase();
 
       try {
-        // Search suppliers
         const matchedSuppliers = allData.suppliers
           .filter(
             s =>
@@ -120,7 +115,6 @@ export function GlobalSearch({ className }) {
           )
           .slice(0, 5);
 
-        // Search customers
         const matchedCustomers = allData.customers
           .filter(
             c =>
@@ -130,7 +124,6 @@ export function GlobalSearch({ className }) {
           )
           .slice(0, 5);
 
-        // Search transactions
         const matchedTransactions = allData.transactions
           .filter(t => {
             const supplier = allData.suppliers.find(s => s.id === t.supplierId);
@@ -139,7 +132,6 @@ export function GlobalSearch({ className }) {
           })
           .slice(0, 5);
 
-        // Search udhar
         const matchedUdhar = allData.udhar
           .filter(u => {
             const customer = allData.customers.find(c => c.id === u.customerId);
@@ -148,13 +140,11 @@ export function GlobalSearch({ className }) {
           })
           .slice(0, 5);
 
-        // Add supplier info to transactions
         const transactionsWithSupplier = matchedTransactions.map(t => ({
           ...t,
           supplierName: allData.suppliers.find(s => s.id === t.supplierId)?.name || "Unknown",
         }));
 
-        // Add customer info to udhar
         const udharWithCustomer = matchedUdhar.map(u => ({
           ...u,
           customerName: allData.customers.find(c => c.id === u.customerId)?.name || "Unknown",
@@ -250,7 +240,7 @@ export function GlobalSearch({ className }) {
         )}
       </div>
 
-      {/* Search Results Dropdown */}
+      {}
       {isOpen && query && (
         <div className="absolute left-0 right-0 top-full z-popover mt-2 max-h-[70dvh] overflow-hidden overflow-y-auto rounded-lg border bg-card shadow-lg">
           {isSearching ? (
@@ -265,7 +255,7 @@ export function GlobalSearch({ className }) {
             </div>
           ) : (
             <>
-              {/* Customers Section */}
+              {}
               {results.customers.length > 0 && (
                 <div>
                   <div className="border-b bg-amber-500/10 px-3 py-2">
@@ -303,7 +293,7 @@ export function GlobalSearch({ className }) {
                 </div>
               )}
 
-              {/* Udhar Section */}
+              {}
               {results.udhar.length > 0 && (
                 <div>
                   <div className="border-b border-t bg-amber-500/10 px-3 py-2">
@@ -346,7 +336,7 @@ export function GlobalSearch({ className }) {
                 </div>
               )}
 
-              {/* Suppliers Section */}
+              {}
               {results.suppliers.length > 0 && (
                 <div>
                   <div className="border-b border-t bg-muted/50 px-3 py-2">
@@ -381,7 +371,7 @@ export function GlobalSearch({ className }) {
                 </div>
               )}
 
-              {/* Transactions Section */}
+              {}
               {results.transactions.length > 0 && (
                 <div>
                   <div className="border-b border-t bg-muted/50 px-3 py-2">

@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { resolveImageUrl } from "@/lib/image-url";
 
 export function SupplierCard({ supplier, transactionCount = 0 }) {
-  // Show company name prominently, person name secondary
   const displayName = supplier.companyName || supplier.name;
   const secondaryName = supplier.companyName ? supplier.name : null;
 
@@ -25,7 +24,7 @@ export function SupplierCard({ supplier, transactionCount = 0 }) {
       <Card className="card-lift hw-accelerate group cursor-pointer transition-[transform,border-color,box-shadow] hover:border-primary/50 hover:shadow-md">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
-            {/* Avatar */}
+            {}
             <Avatar className="h-12 w-12 border-2 border-primary/10">
               <AvatarImage src={resolveImageUrl(supplier.profilePicture)} alt={displayName} />
               <AvatarFallback className="bg-primary/10 font-semibold text-primary">
@@ -33,7 +32,7 @@ export function SupplierCard({ supplier, transactionCount = 0 }) {
               </AvatarFallback>
             </Avatar>
 
-            {/* Info */}
+            {}
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="truncate text-base font-semibold transition-colors group-hover:text-primary">
@@ -52,7 +51,7 @@ export function SupplierCard({ supplier, transactionCount = 0 }) {
                 )}
               </div>
 
-              {/* Transaction count */}
+              {}
               <div className="mt-2 flex items-center gap-2">
                 {transactionCount > 0 && (
                   <Badge variant="secondary" className="text-xs">
@@ -60,7 +59,7 @@ export function SupplierCard({ supplier, transactionCount = 0 }) {
                     {transactionCount !== 1 ? "s" : ""}
                   </Badge>
                 )}
-                {/* Sync status indicator */}
+                {}
                 {supplier.syncStatus === "pending" && (
                   <Badge variant="outline" className="border-amber-500/30 text-xs text-amber-600">
                     <div className="mr-1 h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />

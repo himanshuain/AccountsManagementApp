@@ -20,10 +20,6 @@ function isImageKitFileUsed(file, dbRefs) {
   return false;
 }
 
-/**
- * Clean up orphaned images from ImageKit media library (legacy direct uploads).
- * R2-backed images are not listed here; use /api/storage/cleanup for R2.
- */
 export async function POST(request) {
   try {
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
@@ -99,9 +95,6 @@ export async function POST(request) {
   }
 }
 
-/**
- * GET: Preview orphaned images without deleting
- */
 export async function GET(request) {
   try {
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;

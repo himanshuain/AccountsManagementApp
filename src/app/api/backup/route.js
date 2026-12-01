@@ -4,7 +4,6 @@ import { format } from "date-fns";
 
 export const dynamic = "force-dynamic";
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -16,10 +15,6 @@ const toCamelCase = obj => {
   }, {});
 };
 
-/**
- * GET: Export all data from all tables as JSON
- * This provides a complete backup of the database
- */
 export async function GET(request) {
   try {
     if (!isSupabaseConfigured()) {
@@ -31,7 +26,6 @@ export async function GET(request) {
 
     const supabase = getServerClient();
 
-    // Fetch all data from all tables in parallel
     const [suppliersResult, transactionsResult, customersResult, udharResult, incomeResult] =
       await Promise.all([
         supabase.from("suppliers").select("*").order("created_at", { ascending: true }),
@@ -41,7 +35,6 @@ export async function GET(request) {
         supabase.from("income").select("*").order("created_at", { ascending: true }),
       ]);
 
-    // Check for errors
     const errors = [];
     if (suppliersResult.error) errors.push(`Suppliers: ${suppliersResult.error.message}`);
     if (transactionsResult.error) errors.push(`Transactions: ${transactionsResult.error.message}`);
@@ -56,7 +49,6 @@ export async function GET(request) {
       );
     }
 
-    // Build the backup object
     const backup = {
       version: "1.0",
       exportedAt: new Date().toISOString(),
@@ -77,7 +69,6 @@ export async function GET(request) {
       },
     };
 
-    // Calculate totals for summary
     const totalSupplierAmount = (transactionsResult.data || []).reduce(
       (sum, t) => sum + (parseFloat(t.amount) || 0),
       0
@@ -97,12 +88,10 @@ export async function GET(request) {
       totalIncome: totalIncome,
     };
 
-    // Check URL params for format
     const { searchParams } = new URL(request.url);
     const downloadFormat = searchParams.get("format");
 
     if (downloadFormat === "download") {
-      // Return as downloadable JSON file
       const filename = `shop-backup-${format(new Date(), "yyyy-MM-dd-HHmm")}.json`;
       const jsonString = JSON.stringify(backup, null, 2);
 
@@ -115,7 +104,6 @@ export async function GET(request) {
       });
     }
 
-    // Return as API response
     return NextResponse.json({
       success: true,
       backup,
@@ -126,10 +114,6 @@ export async function GET(request) {
   }
 }
 
-/**
- * POST: Restore data from a backup
- * This is a destructive operation - it will replace existing data
- */
 export async function POST(request) {
   try {
     if (!isSupabaseConfigured()) {
@@ -155,7 +139,6 @@ export async function POST(request) {
       income: { inserted: 0, errors: [] },
     };
 
-    // Helper to convert camelCase to snake_case for database
     const toSnakeCase = obj => {
       if (!obj || typeof obj !== "object") return obj;
       if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -167,7 +150,6 @@ export async function POST(request) {
       }, {});
     };
 
-    // Restore suppliers
     if (backup.data.suppliers?.length > 0) {
       for (const supplier of backup.data.suppliers) {
         const record = toSnakeCase(supplier);
@@ -181,7 +163,6 @@ export async function POST(request) {
       }
     }
 
-    // Restore customers (before udhar due to foreign key)
     if (backup.data.customers?.length > 0) {
       for (const customer of backup.data.customers) {
         const record = toSnakeCase(customer);
@@ -195,7 +176,6 @@ export async function POST(request) {
       }
     }
 
-    // Restore transactions
     if (backup.data.transactions?.length > 0) {
       for (const transaction of backup.data.transactions) {
         const record = toSnakeCase(transaction);
@@ -209,7 +189,6 @@ export async function POST(request) {
       }
     }
 
-    // Restore udhar
     if (backup.data.udhar?.length > 0) {
       for (const udhar of backup.data.udhar) {
         const record = toSnakeCase(udhar);
@@ -223,7 +202,6 @@ export async function POST(request) {
       }
     }
 
-    // Restore income
     if (backup.data.income?.length > 0) {
       for (const income of backup.data.income) {
         const record = toSnakeCase(income);

@@ -8,7 +8,6 @@ import {
 import { findRemovedImageRefs, isSameImageRef } from "@/lib/image-url";
 import { validatePersistedImagesOnPutBody } from "@/lib/validation";
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -20,7 +19,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -78,7 +76,6 @@ export async function PUT(request, { params }) {
 
     const supabase = getServerClient();
 
-    // Get existing customer to check for image changes
     const { data: existingCustomer } = await supabase
       .from("customers")
       .select("profile_picture, khata_photo, khata_photos")
@@ -104,8 +101,6 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    // Clean up old images that were replaced (best-effort, non-blocking).
-    // Only diff image fields explicitly sent in the PUT body.
     if (existingCustomer) {
       const imagesToDelete = [];
 
@@ -159,10 +154,8 @@ export async function DELETE(request, { params }) {
     const { id } = await params;
     const supabase = getServerClient();
 
-    // Collect all images to delete before removing records
     const imagesToDelete = [];
 
-    // Get customer data for images
     const { data: customer } = await supabase
       .from("customers")
       .select("profile_picture, khata_photo, khata_photos")
@@ -173,7 +166,6 @@ export async function DELETE(request, { params }) {
       imagesToDelete.push(...collectCustomerImages(customer));
     }
 
-    // Get all related udhar records and their images
     const { data: udharList } = await supabase
       .from("udhar")
       .select("khata_photos, bill_image, payments")
@@ -185,17 +177,14 @@ export async function DELETE(request, { params }) {
       });
     }
 
-    // Delete images from R2 storage (best-effort)
     if (imagesToDelete.length > 0) {
       deleteImagesFromStorage(imagesToDelete).catch(err => {
         console.error("[Customer Delete] Storage cleanup error:", err);
       });
     }
 
-    // Delete related udhar records first
     await supabase.from("udhar").delete().eq("customer_id", id);
 
-    // Delete the customer
     const { error } = await supabase.from("customers").delete().eq("id", id);
 
     if (error) {

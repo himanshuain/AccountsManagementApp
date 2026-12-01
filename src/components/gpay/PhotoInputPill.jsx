@@ -92,7 +92,6 @@ export function PhotoInputPill({
       onInputChange?.(raw);
       return;
     }
-    // Digits only — positive whole numbers (no minus, decimals, or letters)
     onInputChange?.(raw.replace(/\D/g, ""));
   };
 
@@ -115,7 +114,7 @@ export function PhotoInputPill({
                   onClick={() => openViewer(index)}
                   className="h-full w-full overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-border outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring "
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {}
                   <img src={item.url} alt="" className="h-full w-full object-cover" />
                 </button>
                 {!disabled && (

@@ -204,9 +204,6 @@ function LumpsumCoveredBillsSection({
   );
 }
 
-/**
- * Lumpsum Payment Drawer — add flow (trigger) + edit flow (controlled).
- */
 export function LumpsumPaymentDrawer({
   type = "supplier",
   totalPending = 0,
@@ -438,7 +435,6 @@ export function LumpsumPaymentDrawer({
                   NO_SPIN_INPUT,
                   isOverLimit && "ring-2 ring-destructive/50 focus:ring-destructive"
                 )}
-                autoFocus
               />
             </div>
             {isOverLimit && (

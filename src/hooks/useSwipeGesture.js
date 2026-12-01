@@ -2,16 +2,10 @@
 
 import { useRef, useCallback } from "react";
 
-/**
- * Hook to detect swipe gestures for closing drawers
- * @param {Function} onSwipeDown - Callback when swipe down is detected
- * @param {Object} options - Configuration options
- * @returns {Object} - Touch event handlers
- */
 export function useSwipeGesture(onSwipeDown, options = {}) {
   const {
-    threshold = 100, // Minimum distance to trigger swipe
-    velocityThreshold = 0.3, // Minimum velocity to trigger swipe
+    threshold = 100, 
+    velocityThreshold = 0.3, 
   } = options;
 
   const touchStartY = useRef(0);
@@ -33,7 +27,6 @@ export function useSwipeGesture(onSwipeDown, options = {}) {
     const deltaTime = Date.now() - touchStartTime.current;
     const velocity = deltaY / deltaTime;
 
-    // Check if swipe down with sufficient distance or velocity
     if (deltaY > threshold || (deltaY > 50 && velocity > velocityThreshold)) {
       onSwipeDown?.();
     }

@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -182,21 +181,17 @@ export default function CustomersPage() {
   const [quickAddAmount, setQuickAddAmount] = useState("");
   const [quickAddCustomer, setQuickAddCustomer] = useState(null);
 
-  // Filter chips state for mobile-first UX
-  const [activeFilter, setActiveFilter] = useState("all"); // all, pending, partial, paid, high
-  const [sortOrder, setSortOrder] = useState("smart"); // smart, highest, lowest, oldest, newest
+  const [activeFilter, setActiveFilter] = useState("all"); 
+  const [sortOrder, setSortOrder] = useState("smart"); 
 
-  // New customer with initial amount
   const [newCustomerWithAmount, setNewCustomerWithAmount] = useState(false);
   const [initialAmount, setInitialAmount] = useState("");
 
-  // Customer detail view
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState(null);
 
-  // Payment dialog state
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [paymentUdhar, setPaymentUdhar] = useState(null);
   const [paymentAmount, setPaymentAmount] = useState("");
@@ -207,7 +202,6 @@ export default function CustomersPage() {
   const receiptInputRef = useRef(null);
   const receiptGalleryInputRef = useRef(null);
 
-  // Quick collect dialog state (for collecting from customer card)
   const [quickCollectOpen, setQuickCollectOpen] = useState(false);
   const [quickCollectCustomer, setQuickCollectCustomer] = useState(null);
   const [quickCollectAmount, setQuickCollectAmount] = useState("");
@@ -218,7 +212,6 @@ export default function CustomersPage() {
   const quickReceiptInputRef = useRef(null);
   const quickReceiptGalleryInputRef = useRef(null);
 
-  // Quick add udhar state
   const quickAddInputRef = useRef(null);
   const [quickAddBillImages, setQuickAddBillImages] = useState([]);
   const [quickAddNotes, setQuickAddNotes] = useState("");
@@ -227,59 +220,45 @@ export default function CustomersPage() {
   const quickAddBillInputRef = useRef(null);
   const quickAddBillGalleryInputRef = useRef(null);
 
-  // Loading states for other quick actions
   const [isSubmittingQuickCollect, setIsSubmittingQuickCollect] = useState(false);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
 
-  // Expanded customer actions state
   const [expandedCustomerId, setExpandedCustomerId] = useState(null);
 
-  // Expanded udhar transactions (to show payment timeline)
   const [expandedUdharId, setExpandedUdharId] = useState(null);
 
-  // Udhar transactions drawer state
   const [udharDrawerOpen, setUdharDrawerOpen] = useState(false);
   const [udharDrawerCustomer, setUdharDrawerCustomer] = useState(null);
 
-  // Image viewer state
   const [imageViewerOpen, setImageViewerOpen] = useState(false);
   const [imageViewerSrc, setImageViewerSrc] = useState("");
 
-  // Ref to track if image viewer was just closed (to prevent drawer from closing)
   const imageViewerJustClosedRef = useRef(false);
 
-  // Gallery viewer state (for multiple images)
   const [galleryViewerOpen, setGalleryViewerOpen] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [galleryInitialIndex, setGalleryInitialIndex] = useState(0);
 
-  // Payment deletion state
   const [deletePaymentDialogOpen, setDeletePaymentDialogOpen] = useState(false);
   const [paymentToDelete, setPaymentToDelete] = useState(null);
 
-  // Collapsible sections state
   const [customersExpanded, setCustomersExpanded] = useState(true);
   const [udharExpanded, setUdharExpanded] = useState(false);
 
-  // All udhar section filters
   const [udharStatusFilter, setUdharStatusFilter] = useState("all");
   const [udharCustomerFilter, setUdharCustomerFilter] = useState("all");
   const [udharAmountSort, setUdharAmountSort] = useState("newest");
 
-  // All receipts sheet state
   const [allReceiptsSheetOpen, setAllReceiptsSheetOpen] = useState(false);
   const [allReceiptsGalleryOpen, setAllReceiptsGalleryOpen] = useState(false);
   const [allReceiptsGalleryImages, setAllReceiptsGalleryImages] = useState([]);
   const [allReceiptsGalleryInitialIndex, setAllReceiptsGalleryInitialIndex] = useState(0);
 
-  // Udhar editing state
   const [udharToEdit, setUdharToEdit] = useState(null);
 
-  // Customer khata photos sheet state
   const [khataPhotosSheetOpen, setKhataPhotosSheetOpen] = useState(false);
   const [deletingPhotoIndex, setDeletingPhotoIndex] = useState(null);
 
-  // Auto-focus payment input and scroll into view
   useEffect(() => {
     if (paymentDialogOpen && paymentInputRef.current) {
       setTimeout(() => {
@@ -292,7 +271,6 @@ export default function CustomersPage() {
     }
   }, [paymentDialogOpen]);
 
-  // Auto-focus quick collect input and scroll into view
   useEffect(() => {
     if (quickCollectOpen && quickCollectInputRef.current) {
       setTimeout(() => {
@@ -305,7 +283,6 @@ export default function CustomersPage() {
     }
   }, [quickCollectOpen]);
 
-  // Auto-focus quick add input
   useEffect(() => {
     if (quickAddOpen && quickAddInputRef.current) {
       setTimeout(() => {
@@ -318,7 +295,6 @@ export default function CustomersPage() {
     }
   }, [quickAddOpen]);
 
-  // Calculate totals for each customer
   const customersWithStats = useMemo(() => {
     return customers.map(customer => {
       const customerUdhar = udharList.filter(u => u.customerId === customer.id);
@@ -334,7 +310,6 @@ export default function CustomersPage() {
       const pendingAmount = Math.max(0, totalAmount - paidAmount);
       const transactionCount = customerUdhar.length;
 
-      // Get the last transaction date for sorting
       const lastTransactionDate =
         customerUdhar.length > 0
           ? customerUdhar.reduce((latest, u) => {
@@ -354,30 +329,25 @@ export default function CustomersPage() {
     });
   }, [customers, udharList]);
 
-  // Handle opening customer from URL query parameter (e.g., from search)
   useEffect(() => {
     const openCustomerId = searchParams.get("open");
     if (openCustomerId && customersWithStats.length > 0 && !customersLoading) {
       const customerToOpen = customersWithStats.find(c => c.id === openCustomerId);
       if (customerToOpen) {
         setSelectedCustomer(customerToOpen);
-        // Clear the query parameter from URL without triggering a navigation
         router.replace("/customers", { scroll: false });
       }
     }
   }, [searchParams, customersWithStats, customersLoading, router]);
 
-  // Handle filter URL parameter (e.g., from dashboard)
   useEffect(() => {
     const filterParam = searchParams.get("filter");
     if (filterParam && ["all", "pending", "partial", "paid", "high"].includes(filterParam)) {
       setActiveFilter(filterParam);
-      // Clear the query parameter from URL without triggering a navigation
       router.replace("/customers", { scroll: false });
     }
   }, [searchParams, router]);
 
-  // Handle scrollToCustomer URL parameter (e.g., from dashboard camera capture)
   useEffect(() => {
     const scrollToCustomerId = searchParams.get("scrollToCustomer");
     const highlightUdharId = searchParams.get("highlight");
@@ -385,16 +355,12 @@ export default function CustomersPage() {
     if (scrollToCustomerId && customersWithStats.length > 0 && !customersLoading) {
       const customerToScrollTo = customersWithStats.find(c => c.id === scrollToCustomerId);
       if (customerToScrollTo) {
-        // Clear URL params first
         router.replace("/customers", { scroll: false });
 
-        // Open the customer detail drawer
         setSelectedCustomer(customerToScrollTo);
 
-        // If an udhar ID is provided for highlighting, expand it
         if (highlightUdharId) {
           setExpandedUdharId(highlightUdharId);
-          // Scroll to the udhar after a small delay to allow drawer to open
           setTimeout(() => {
             const udharElement = document.getElementById(`udhar-${highlightUdharId}`);
             if (udharElement) {
@@ -402,7 +368,6 @@ export default function CustomersPage() {
                 behavior: getPreferredScrollBehavior(),
                 block: "center",
               });
-              // Add a brief highlight effect
               udharElement.classList.add("ring-2", "ring-primary", "ring-offset-2");
               setTimeout(() => {
                 udharElement.classList.remove("ring-2", "ring-primary", "ring-offset-2");
@@ -414,7 +379,6 @@ export default function CustomersPage() {
     }
   }, [searchParams, customersWithStats, customersLoading, router]);
 
-  // Keep selectedCustomer in sync with updated data (fixes totalAmount not updating after transaction)
   useEffect(() => {
     if (selectedCustomer) {
       const updatedCustomer = customersWithStats.find(c => c.id === selectedCustomer.id);
@@ -430,11 +394,9 @@ export default function CustomersPage() {
     }
   }, [customersWithStats, selectedCustomer]);
 
-  // Filter and sort customers with smart defaults
   const filteredCustomers = useMemo(() => {
-    let filtered = [...customersWithStats]; // Create copy to avoid mutating source
+    let filtered = [...customersWithStats]; 
 
-    // Search filter - context-aware (name, phone, or amount)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       const numericQuery = parseFloat(query.replace(/[^\d.]/g, ""));
@@ -443,14 +405,12 @@ export default function CustomersPage() {
           c.name?.toLowerCase().includes(query) ||
           c.phone?.includes(query) ||
           c.address?.toLowerCase().includes(query) ||
-          // Also search by pending amount
           (!isNaN(numericQuery) &&
             c.pendingAmount >= numericQuery * 0.9 &&
             c.pendingAmount <= numericQuery * 1.1)
       );
     }
 
-    // Apply filter chips
     if (activeFilter === "pending") {
       filtered = filtered.filter(c => c.pendingAmount > 0 && c.paidAmount === 0);
     } else if (activeFilter === "partial") {
@@ -461,7 +421,6 @@ export default function CustomersPage() {
       filtered = filtered.filter(c => c.pendingAmount >= 5000);
     }
 
-    // Smart sorting based on active filter
     const effectiveSort =
       sortOrder === "smart"
         ? activeFilter === "pending" || activeFilter === "high"
@@ -470,7 +429,7 @@ export default function CustomersPage() {
             ? "oldest"
             : activeFilter === "paid"
               ? "newest"
-              : "highest" // default: show highest pending first
+              : "highest" 
         : sortOrder;
 
     if (effectiveSort === "highest") {
@@ -506,7 +465,6 @@ export default function CustomersPage() {
     return filtered.sort((a, b) => b.pendingAmount - a.pendingAmount);
   }, [customersWithStats, searchQuery, activeFilter, sortOrder]);
 
-  // Progressive loading for large customer lists
   const {
     visibleItems: visibleCustomers,
     hasMore: hasMoreCustomers,
@@ -516,7 +474,6 @@ export default function CustomersPage() {
     totalCount: customersTotalCount,
   } = useProgressiveList(filteredCustomers, 15, 15);
 
-  // Filtered udhar for the "All Udhar" section
   const filteredUdharList = useMemo(() => {
     let filtered = [...udharList];
 
@@ -538,7 +495,6 @@ export default function CustomersPage() {
       filtered = filtered.filter(u => u.customerId === udharCustomerFilter);
     }
 
-    // Sort based on selected option
     if (udharAmountSort === "highest") {
       return filtered.sort((a, b) => {
         const totalA = a.amount || (a.cashAmount || 0) + (a.onlineAmount || 0);
@@ -553,30 +509,25 @@ export default function CustomersPage() {
       });
     } else if (udharAmountSort === "oldest") {
       return [...filtered].sort((a, b) => {
-        // Use createdAt (full timestamp) as primary, date as fallback
         const dateA = new Date(a.createdAt || a.date || 0);
         const dateB = new Date(b.createdAt || b.date || 0);
         return dateA.getTime() - dateB.getTime();
       });
     }
 
-    // Default: newest first
     return [...filtered].sort((a, b) => {
-      // Use createdAt (full timestamp) as primary, date as fallback
       const dateA = new Date(a.createdAt || a.date || 0);
       const dateB = new Date(b.createdAt || b.date || 0);
       return dateB.getTime() - dateA.getTime();
     });
   }, [udharList, udharStatusFilter, udharCustomerFilter, udharAmountSort]);
 
-  // Collect all receipts/bills from udhar for the "All Receipts" view
   const allReceipts = useMemo(() => {
     const receipts = [];
     udharList.forEach(udhar => {
       const customerName = customers.find(c => c.id === udhar.customerId)?.name || "Unknown";
       const totalAmount = udhar.amount || (udhar.cashAmount || 0) + (udhar.onlineAmount || 0);
 
-      // Add khata/bill photos
       if (udhar.khataPhotos?.length > 0) {
         udhar.khataPhotos.forEach(photo => {
           receipts.push({
@@ -599,7 +550,6 @@ export default function CustomersPage() {
           });
         });
       }
-      // Add payment receipts
       if (udhar.payments?.length > 0) {
         udhar.payments.forEach(payment => {
           if (payment.receiptUrl) {
@@ -614,11 +564,9 @@ export default function CustomersPage() {
         });
       }
     });
-    // Sort by date, newest first
     return receipts.sort((a, b) => new Date(b.date) - new Date(a.date));
   }, [udharList, customers]);
 
-  // Count filtered receipts for the section badge
   const allUdharReceiptsCount = useMemo(() => {
     let count = 0;
     filteredUdharList.forEach(u => {
@@ -632,7 +580,6 @@ export default function CustomersPage() {
     return count;
   }, [filteredUdharList]);
 
-  // Quick add udhar for a customer
   const handleQuickAdd = async () => {
     if (!quickAddAmount || Number(quickAddAmount) <= 0) {
       haptics.error();
@@ -661,7 +608,6 @@ export default function CustomersPage() {
         setQuickAddBillImages([]);
         setQuickAddNotes("");
         setQuickAddCustomer(null);
-        // Keep the collapsible open for the customer
         setExpandedCustomerId(customerId);
       } else {
         haptics.error();
@@ -672,7 +618,6 @@ export default function CustomersPage() {
     }
   };
 
-  // Handle quick add bill image upload
   const handleQuickAddBillSelect = async e => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
@@ -700,7 +645,6 @@ export default function CustomersPage() {
             const errBody = await response.json();
             if (errBody?.error) message = errBody.error;
           } catch {
-            /* ignore */
           }
           toast.error(message);
         }
@@ -719,12 +663,10 @@ export default function CustomersPage() {
     }
   };
 
-  // Handle new customer with initial amount
   const handleAddCustomerWithAmount = async customerData => {
     const result = await addCustomer(customerData);
 
     if (result.success && initialAmount && Number(initialAmount) > 0) {
-      // Add initial udhar transaction with khata photos if any
       await addUdhar({
         customerId: result.data.id,
         amount: Number(initialAmount),
@@ -753,7 +695,6 @@ export default function CustomersPage() {
     );
   };
 
-  // Helper to format relative date
   const formatRelativeDate = dateString => {
     const date = new Date(dateString);
     const now = new Date();
@@ -775,7 +716,6 @@ export default function CustomersPage() {
     }
   };
 
-  // Get transactions for selected customer
   const selectedCustomerTransactions = useMemo(() => {
     if (!selectedCustomer) return [];
     return udharList
@@ -783,7 +723,6 @@ export default function CustomersPage() {
       .sort((a, b) => new Date(b.date) - new Date(a.date));
   }, [selectedCustomer, udharList]);
 
-  // Get all khata photos for selected customer with transaction reference
   const selectedCustomerKhataPhotos = useMemo(() => {
     if (!selectedCustomer) return [];
     const photos = [];
@@ -805,7 +744,6 @@ export default function CustomersPage() {
     return photos;
   }, [selectedCustomer, selectedCustomerTransactions]);
 
-  // Handle deleting a khata photo
   const handleDeleteKhataPhoto = async photo => {
     if (!isOnline) {
       toast.error("Cannot delete while offline");
@@ -818,7 +756,6 @@ export default function CustomersPage() {
       return;
     }
 
-    // Remove the photo from the khataPhotos array
     const updatedPhotos = [...(udhar.khataPhotos || [])];
     updatedPhotos.splice(photo.photoIndex, 1);
 
@@ -834,14 +771,12 @@ export default function CustomersPage() {
     setDeletingPhotoIndex(null);
   };
 
-  // Handle customer edit
   const handleEditCustomer = async data => {
     if (!editingCustomer) return;
     const result = await updateCustomer(editingCustomer.id, data);
     if (result.success) {
       toast.success("Customer updated");
       setEditingCustomer(null);
-      // Update selected customer if viewing
       if (selectedCustomer?.id === editingCustomer.id) {
         setSelectedCustomer({ ...selectedCustomer, ...data });
       }
@@ -850,7 +785,6 @@ export default function CustomersPage() {
     }
   };
 
-  // Handle customer delete
   const handleDeleteCustomer = async () => {
     if (!customerToDelete) return;
     const result = await deleteCustomer(customerToDelete.id);
@@ -858,18 +792,15 @@ export default function CustomersPage() {
       toast.success("Customer deleted");
       setDeleteDialogOpen(false);
       setCustomerToDelete(null);
-      // Close detail view if deleting current customer
       if (selectedCustomer?.id === customerToDelete.id) {
         setSelectedCustomer(null);
       }
-      // Refresh udhar list to remove deleted customer's transactions
       refreshUdhar();
     } else {
       toast.error("Failed to delete customer");
     }
   };
 
-  // Handle payment for udhar
   const handleOpenPayment = txn => {
     const total = txn.amount || (txn.cashAmount || 0) + (txn.onlineAmount || 0);
     const paid = txn.paidAmount || (txn.paidCash || 0) + (txn.paidOnline || 0);
@@ -881,7 +812,6 @@ export default function CustomersPage() {
     setPaymentDialogOpen(true);
   };
 
-  // Handle receipt upload for payment (supports multiple receipts)
   const handleReceiptSelect = async (e, isQuickCollect = false) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -893,7 +823,6 @@ export default function CustomersPage() {
     setUploading(true);
 
     try {
-      // Compress image before upload
       const compressedFile = await compressImage(file, {
         maxWidth: 1920,
         maxHeight: 1920,
@@ -901,7 +830,6 @@ export default function CustomersPage() {
         maxSizeKB: 500,
       });
 
-      // Upload file
       const formData = new FormData();
       formData.append("file", compressedFile);
 
@@ -915,7 +843,6 @@ export default function CustomersPage() {
         setReceipts([...currentReceipts, url]);
         toast.success("Receipt uploaded");
       } else {
-        // Fallback to local preview
         const reader = new FileReader();
         reader.onload = e => {
           setReceipts([...currentReceipts, e.target.result]);
@@ -926,12 +853,10 @@ export default function CustomersPage() {
       console.error("Upload failed:", error);
     } finally {
       setUploading(false);
-      // Reset the input
       e.target.value = "";
     }
   };
 
-  // Remove a receipt from the list
   const handleRemoveReceipt = (index, isQuickCollect = false) => {
     if (isQuickCollect) {
       setQuickCollectReceipts(prev => prev.filter((_, i) => i !== index));
@@ -946,7 +871,6 @@ export default function CustomersPage() {
       return;
     }
 
-    // Calculate pending amount
     const totalAmount =
       paymentUdhar.amount || (paymentUdhar.cashAmount || 0) + (paymentUdhar.onlineAmount || 0);
     const paidAmount =
@@ -954,7 +878,6 @@ export default function CustomersPage() {
     const pendingAmount = Math.max(0, totalAmount - paidAmount);
     const paymentValue = Number(paymentAmount);
 
-    // Validate that payment amount doesn't exceed pending amount
     if (paymentValue > pendingAmount) {
       haptics.error();
       toast.error(`Cannot collect more than pending amount of ₹${pendingAmount.toLocaleString()}`);
@@ -963,7 +886,6 @@ export default function CustomersPage() {
 
     setIsSubmittingPayment(true);
     try {
-      // Use first receipt or null
       const receiptUrl = paymentReceipts.length > 0 ? paymentReceipts[0] : null;
       const paymentDateTime = paymentDate
         ? new Date(paymentDate).toISOString()
@@ -997,7 +919,6 @@ export default function CustomersPage() {
 
     setIsSubmittingPayment(true);
     try {
-      // Use first receipt or null
       const receiptUrl = paymentReceipts.length > 0 ? paymentReceipts[0] : null;
       const paymentDateTime = paymentDate
         ? new Date(paymentDate).toISOString()
@@ -1020,7 +941,6 @@ export default function CustomersPage() {
     }
   };
 
-  // Quick collect from customer card
   const handleQuickCollect = customer => {
     setQuickCollectCustomer(customer);
     setQuickCollectAmount(customer.pendingAmount.toString());
@@ -1036,7 +956,6 @@ export default function CustomersPage() {
       return;
     }
 
-    // Validate that collect amount doesn't exceed pending amount
     const collectAmount = Number(quickCollectAmount);
     const pendingAmount = quickCollectCustomer.pendingAmount || 0;
 
@@ -1048,7 +967,6 @@ export default function CustomersPage() {
 
     setIsSubmittingQuickCollect(true);
     try {
-      // Get the oldest pending udhar for this customer
       const customerUdhars = udharList
         .filter(u => u.customerId === quickCollectCustomer.id && u.paymentStatus !== "paid")
         .sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -1062,10 +980,8 @@ export default function CustomersPage() {
       let remainingAmount = Number(quickCollectAmount);
       let isFirstPayment = true;
 
-      // Use first receipt or null
       const receiptUrl = quickCollectReceipts.length > 0 ? quickCollectReceipts[0] : null;
 
-      // Apply payment to oldest udhar entries first
       for (const udhar of customerUdhars) {
         if (remainingAmount <= 0) break;
 
@@ -1076,7 +992,6 @@ export default function CustomersPage() {
         if (pending <= 0) continue;
 
         const paymentForThis = Math.min(remainingAmount, pending);
-        // Only attach receipt and notes to the first payment
         const result = await recordDeposit(
           udhar.id,
           paymentForThis,
@@ -1104,21 +1019,18 @@ export default function CustomersPage() {
       setQuickCollectAmount("");
       setQuickCollectReceipts([]);
       setQuickCollectNotes("");
-      // Keep the collapsible open for the customer
       setExpandedCustomerId(customerId);
     } finally {
       setIsSubmittingQuickCollect(false);
     }
   };
 
-  // Get full customer data with stats
   const getFullCustomerData = customerId => {
     return customersWithStats.find(c => c.id === customerId);
   };
 
   const loading = customersLoading || udharLoading;
 
-  // Calculate summary stats
   const summaryStats = useMemo(() => {
     const totalUdhar = customersWithStats.reduce((sum, c) => sum + c.totalAmount, 0);
     const totalCollected = customersWithStats.reduce((sum, c) => sum + c.paidAmount, 0);
@@ -1144,14 +1056,12 @@ export default function CustomersPage() {
     };
   }, [customersWithStats]);
 
-  // Handle filter chip click with haptic feedback
   const handleFilterChange = filter => {
     haptics.light();
     setActiveFilter(filter);
-    setSortOrder("smart"); // Reset to smart sorting when filter changes
+    setSortOrder("smart"); 
   };
 
-  // Handle sort order change with haptic feedback
   const handleSortChange = order => {
     haptics.light();
     setSortOrder(order);
@@ -1159,7 +1069,7 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-3 p-4 lg:p-6">
-      {/* Header - Simplified */}
+      {}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Customers</h1>
         <Button
@@ -1180,7 +1090,7 @@ export default function CustomersPage() {
         </Button>
       </div>
 
-      {/* HERO: Pending Amount Card - Most Important */}
+      {}
       {summaryStats.totalPending > 0 && (
         <Card className="border-amber-500/30 bg-amber-500/10">
           <CardContent className="p-4">
@@ -1207,7 +1117,7 @@ export default function CustomersPage() {
         </Card>
       )}
 
-      {/* Search - Context-aware placeholder */}
+      {}
       <div className="relative">
         <Input
           placeholder="Search name, phone, or amount..."
@@ -1227,10 +1137,10 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {/* Sticky Filter Chips */}
+      {}
       <div className="sticky top-0 z-sticky -mx-4 bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
-          {/* All button - always first */}
+          {}
           <Button
             variant={activeFilter === "all" ? "default" : "outline"}
             size="sm"
@@ -1240,7 +1150,7 @@ export default function CustomersPage() {
             All ({customersApiTotalCount})
           </Button>
 
-          {/* Active filter chips - shown immediately after All */}
+          {}
           {activeFilter !== "all" && (
             <>
               <div className="mx-1 h-8 w-px shrink-0 bg-border" />
@@ -1293,7 +1203,7 @@ export default function CustomersPage() {
             </>
           )}
 
-          {/* Active sort chips - shown after active filter */}
+          {}
           {sortOrder !== "smart" && sortOrder !== "newest" && (
             <>
               {activeFilter === "all" && <div className="mx-1 h-8 w-px shrink-0 bg-border" />}
@@ -1336,7 +1246,7 @@ export default function CustomersPage() {
             </>
           )}
 
-          {/* Sorting Chips */}
+          {}
           <div className="mx-1 h-8 w-px shrink-0 bg-border" />
           <Button
             variant={sortOrder === "newest" ? "default" : "outline"}
@@ -1386,7 +1296,7 @@ export default function CustomersPage() {
           )}
           <div className="mx-1 h-8 w-px shrink-0 bg-border" />
 
-          {/* Status filter chips - only show if not already shown as active */}
+          {}
           {activeFilter !== "pending" && (
             <Button
               variant="outline"
@@ -1432,7 +1342,7 @@ export default function CustomersPage() {
         </div>
       </div>
 
-      {/* Customer Profiles Section - Collapsible */}
+      {}
       <Collapsible open={customersExpanded} onOpenChange={setCustomersExpanded}>
         <CollapsibleTrigger asChild>
           <button className="sticky top-14 z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between border-b bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[57px]">
@@ -1463,7 +1373,7 @@ export default function CustomersPage() {
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          {/* Customer List */}
+          {}
           {loading ? (
             <div className="space-y-2 py-2">
               {[1, 2, 3, 4, 5].map(i => (
@@ -1553,7 +1463,6 @@ export default function CustomersPage() {
               {visibleCustomers.map(customer => {
                 const isExpanded = expandedCustomerId === customer.id;
 
-                // Get last transaction for this customer
                 const customerUdhars = udharList
                   .filter(u => u.customerId === customer.id)
                   .sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1562,7 +1471,6 @@ export default function CustomersPage() {
                   ? lastTxn.amount || (lastTxn.cashAmount || 0) + (lastTxn.onlineAmount || 0)
                   : 0;
 
-                // Get all payments for this customer from all udhar transactions
                 const customerPayments = isExpanded
                   ? udharList
                       .filter(u => u.customerId === customer.id)
@@ -1576,7 +1484,6 @@ export default function CustomersPage() {
                       .sort((a, b) => new Date(b.date) - new Date(a.date))
                   : [];
 
-                // Get all khata photos for this customer (from udhar transactions) with metadata
                 const customerKhataPhotos = isExpanded
                   ? udharList
                       .filter(u => u.customerId === customer.id)
@@ -1592,7 +1499,6 @@ export default function CustomersPage() {
                       })
                   : [];
 
-                // Determine payment status
                 const isPaid = customer.pendingAmount === 0 && customer.totalAmount > 0;
                 const isPartial = customer.pendingAmount > 0 && customer.paidAmount > 0;
                 const isPending = customer.pendingAmount > 0 && customer.paidAmount === 0;
@@ -1613,7 +1519,7 @@ export default function CustomersPage() {
                     )}
                   >
                     <CardContent className="p-0">
-                      {/* Main Row - tap to expand/collapse */}
+                      {}
                       <div
                         className={cn(
                           "cursor-pointer p-3 transition-[background-color,transform] active:scale-[0.99]",
@@ -1625,7 +1531,7 @@ export default function CustomersPage() {
                         }}
                       >
                         <div className="flex items-start gap-3">
-                          {/* Avatar - smaller, tap to open details */}
+                          {}
                           <Avatar
                             className="h-10 w-10 shrink-0 cursor-pointer"
                             onClick={e => {
@@ -1639,9 +1545,9 @@ export default function CustomersPage() {
                             </AvatarFallback>
                           </Avatar>
 
-                          {/* Info - Hierarchy: Name → Pending → Status → Last Txn */}
+                          {}
                           <div className="min-w-0 flex-1">
-                            {/* Row 1: Name + Status Badge */}
+                            {}
                             <div className="flex items-center gap-2">
                               <p className="truncate font-semibold">{customer.name}</p>
                               <Badge
@@ -1666,14 +1572,14 @@ export default function CustomersPage() {
                               </Badge>
                             </div>
 
-                            {/* Row 2: Pending Amount (HERO) */}
+                            {}
                             {customer.pendingAmount > 0 && (
                               <p className="mt-0.5 text-lg font-bold text-amber-600 dark:text-amber-400">
                                 ₹{customer.pendingAmount.toLocaleString()}
                               </p>
                             )}
 
-                            {/* Row 3: Last transaction info */}
+                            {}
                             {lastTxn && (
                               <p className="mt-0.5 text-xs text-muted-foreground">
                                 Latest Udhar of: ₹{lastTxnAmount.toLocaleString()} ·{" "}
@@ -1684,7 +1590,7 @@ export default function CustomersPage() {
                             )}
                           </div>
 
-                          {/* Chevron */}
+                          {}
                           <ChevronDown
                             className={cn(
                               "mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform",
@@ -1694,10 +1600,10 @@ export default function CustomersPage() {
                         </div>
                       </div>
 
-                      {/* Collapsible Section with Progress, Payment History & Actions */}
+                      {}
                       {isExpanded && (
                         <div className="border-t bg-primary/5 px-3 pb-3 pt-0">
-                          {/* Remaining Amount - Prominent on top */}
+                          {}
                           {customer.pendingAmount > 0 && (
                             <div className="pb-2 pt-3">
                               <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-center dark:border-amber-800 dark:bg-amber-950/30">
@@ -1711,7 +1617,7 @@ export default function CustomersPage() {
                             </div>
                           )}
 
-                          {/* Payment Progress Bar - only show if there's any transaction */}
+                          {}
                           {customer.totalAmount > 0 && (
                             <div className="pb-2 pt-2">
                               <div className="mb-1.5 flex items-center justify-between text-xs">
@@ -1722,7 +1628,7 @@ export default function CustomersPage() {
                                   Paid: ₹{customer.paidAmount.toLocaleString()}
                                 </span>
                               </div>
-                              {/* Progress bar */}
+                              {}
                               <div className="h-2 overflow-hidden rounded-full bg-muted">
                                 <div
                                   className={cn(
@@ -1747,7 +1653,7 @@ export default function CustomersPage() {
                             </div>
                           )}
 
-                          {/* Payment History Timeline */}
+                          {}
                           {customerPayments.length > 0 && (
                             <div className="pb-2 pt-2">
                               <p className="mb-2 text-xs font-medium text-muted-foreground">
@@ -1756,7 +1662,7 @@ export default function CustomersPage() {
                               <div className="max-h-[150px] space-y-0 overflow-y-auto">
                                 {customerPayments.slice(0, 5).map((payment, index, arr) => (
                                   <div key={payment.id} className="flex">
-                                    {/* Timeline line and dot */}
+                                    {}
                                     <div className="mr-3 flex flex-col items-center">
                                       <div
                                         className={cn(
@@ -1771,7 +1677,7 @@ export default function CustomersPage() {
                                       )}
                                     </div>
 
-                                    {/* Payment details */}
+                                    {}
                                     <div className="flex-1 pb-2">
                                       <div className="flex flex-wrap items-center gap-2">
                                         <span className="text-sm font-semibold text-green-600">
@@ -1836,7 +1742,7 @@ export default function CustomersPage() {
                             </div>
                           )}
 
-                          {/* Khata Photos */}
+                          {}
                           {customerKhataPhotos.length > 0 && (
                             <div className="pb-2 pt-2" onClick={e => e.stopPropagation()}>
                               <p className="mb-2 text-xs font-medium text-muted-foreground">
@@ -1857,9 +1763,9 @@ export default function CustomersPage() {
                             </div>
                           )}
 
-                          {/* Action Buttons */}
+                          {}
                           <div className="flex items-center gap-2 pt-2">
-                            {/* View Details Button */}
+                            {}
                             <Button
                               variant="outline"
                               size="sm"
@@ -1871,7 +1777,7 @@ export default function CustomersPage() {
                               <ChevronRight className="h-4 w-4" />
                               View Details
                             </Button>
-                            {/* Collect Payment Button - only show if pending amount */}
+                            {}
                             {customer.pendingAmount > 0 && (
                               <Button
                                 variant="outline"
@@ -1890,7 +1796,7 @@ export default function CustomersPage() {
                                 Collect
                               </Button>
                             )}
-                            {/* Quick Add Udhar Button */}
+                            {}
                             <Button
                               variant="outline"
                               size="sm"
@@ -1916,7 +1822,7 @@ export default function CustomersPage() {
                 );
               })}
 
-              {/* Load More Trigger - UI progressive loading */}
+              {}
               <LoadMoreTrigger
                 loadMoreRef={customersLoadMoreRef}
                 hasMore={hasMoreCustomers}
@@ -1925,7 +1831,7 @@ export default function CustomersPage() {
                 totalCount={customersTotalCount}
               />
 
-              {/* API Infinite Scroll - fetch more from server */}
+              {}
               <InfiniteScrollTrigger
                 onLoadMore={fetchNextCustomersApi}
                 hasMore={hasMoreCustomersApi}
@@ -1938,7 +1844,7 @@ export default function CustomersPage() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* All Udhar & Receipts Section - Collapsible */}
+      {}
       <Collapsible open={udharExpanded} onOpenChange={setUdharExpanded}>
         <CollapsibleTrigger asChild>
           <button className="sticky top-[57px] z-sticky -mx-4 flex w-[calc(100%_+_2rem)] items-center justify-between rounded-lg border border-amber-200 bg-background/95 px-5 py-3 backdrop-blur transition-colors hover:bg-muted/50 supports-[backdrop-filter]:bg-background/80 lg:top-[105px]">
@@ -1959,7 +1865,7 @@ export default function CustomersPage() {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <div className="space-y-4 py-3">
-            {/* Filter Chips - One-tap toggles - Sticky when expanded */}
+            {}
             <div className="scrollbar-none sticky top-[102px] z-sticky -mx-4 flex gap-2 overflow-x-auto border-b bg-background/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:top-[153px]">
               <Button
                 variant={udharStatusFilter === "all" ? "default" : "outline"}
@@ -1974,7 +1880,7 @@ export default function CustomersPage() {
                 All ({udharApiTotalCount})
               </Button>
 
-              {/* Active filter chips - shown immediately after All */}
+              {}
               {udharStatusFilter !== "all" && (
                 <>
                   <div className="mx-1 h-8 w-px shrink-0 bg-border" />
@@ -2011,7 +1917,7 @@ export default function CustomersPage() {
                 </>
               )}
 
-              {/* Active sort chips - shown after active filter */}
+              {}
               {udharAmountSort !== "newest" && (
                 <>
                   {udharStatusFilter === "all" && (
@@ -2065,7 +1971,7 @@ export default function CustomersPage() {
                 </>
               )}
 
-              {/* Sorting Chips */}
+              {}
               <div className="mx-1 h-8 w-px shrink-0 bg-border" />
               <Button
                 variant={udharAmountSort === "newest" ? "default" : "outline"}
@@ -2127,7 +2033,7 @@ export default function CustomersPage() {
               )}
               <div className="mx-1 h-8 w-px shrink-0 bg-border" />
 
-              {/* Status filter chips - only show if not already shown as active */}
+              {}
               {udharStatusFilter !== "pending" && (
                 <Button
                   variant="outline"
@@ -2156,7 +2062,7 @@ export default function CustomersPage() {
                   All Paid Up
                 </Button>
               )}
-              {/* Customer filter as autocomplete */}
+              {}
               <Autocomplete
                 options={[{ id: "all", name: "All Customers" }, ...customers]}
                 value={
@@ -2240,7 +2146,7 @@ export default function CustomersPage() {
               />
             </div>
 
-            {/* Stats + Receipts Button */}
+            {}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Badge
@@ -2271,7 +2177,7 @@ export default function CustomersPage() {
               )}
             </div>
 
-            {/* Udhar List */}
+            {}
             <UdharList
               udharList={filteredUdharList}
               customers={customers}
@@ -2313,7 +2219,7 @@ export default function CustomersPage() {
               loading={udharLoading}
             />
 
-            {/* API Infinite Scroll - fetch more udhar from server */}
+            {}
             <InfiniteScrollTrigger
               onLoadMore={fetchNextUdharApi}
               hasMore={hasMoreUdharApi}
@@ -2325,7 +2231,7 @@ export default function CustomersPage() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Customer Form - Only show when NOT editing */}
+      {}
       {!editingCustomer && (
         <CustomerForm
           open={customerFormOpen}
@@ -2344,7 +2250,7 @@ export default function CustomersPage() {
         />
       )}
 
-      {/* Udhar Form */}
+      {}
       <UdharForm
         open={udharFormOpen}
         onOpenChange={open => {
@@ -2374,10 +2280,10 @@ export default function CustomersPage() {
         title={udharToEdit ? "Edit Udhar" : "Add Udhar"}
       />
 
-      {/* Quick Add Udhar Sheet - slides from top */}
+      {}
       <DragCloseDrawer open={quickAddOpen} onOpenChange={setQuickAddOpen} height="h-[80dvh]">
         <div className="flex flex-col px-4">
-          {/* Header with action buttons */}
+          {}
           <DrawerHeader className="border-b px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <Button
@@ -2441,7 +2347,7 @@ export default function CustomersPage() {
                 />
               </div>
 
-              {/* Notes */}
+              {}
               <div className="space-y-2">
                 <Label>Notes (Optional)</Label>
                 <Input
@@ -2452,7 +2358,7 @@ export default function CustomersPage() {
                 />
               </div>
 
-              {/* Bill Images */}
+              {}
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
                   <ImagePlus className="h-4 w-4" />
@@ -2532,9 +2438,9 @@ export default function CustomersPage() {
         </div>
       </DragCloseDrawer>
 
-      {/* Quick Collect Sheet - slides from top */}
+      {}
       <DragCloseDrawer open={quickCollectOpen} onOpenChange={setQuickCollectOpen} height="h-[80dvh]">
-        {/* Header with action buttons */}
+        {}
         <DrawerHeader className="border-b px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <Button
@@ -2594,7 +2500,7 @@ export default function CustomersPage() {
               </div>
             )}
 
-            {/* Amount Input */}
+            {}
             <div className="space-y-2">
               <Label>Amount to Collect (₹)</Label>
               <Input
@@ -2606,7 +2512,6 @@ export default function CustomersPage() {
                   const value = e.target.value;
                   setQuickCollectAmount(value);
 
-                  // Real-time validation feedback
                   if (value && quickCollectCustomer) {
                     const amount = parseFloat(value);
                     const pendingAmount = quickCollectCustomer.pendingAmount || 0;
@@ -2638,7 +2543,7 @@ export default function CustomersPage() {
                 })()}
             </div>
 
-            {/* Notes */}
+            {}
             <div className="space-y-2">
               <Label>Notes (Optional)</Label>
               <Input
@@ -2649,7 +2554,7 @@ export default function CustomersPage() {
               />
             </div>
 
-            {/* Payment Receipts Upload - Multiple */}
+            {}
             <div className="space-y-2">
               <Label className="text-sm">Payment Receipts (Optional)</Label>
               <input
@@ -2668,7 +2573,7 @@ export default function CustomersPage() {
                 className="hidden"
               />
 
-              {/* Show uploaded receipts */}
+              {}
               {quickCollectReceipts.length > 0 && (
                 <div className="mb-2 grid grid-cols-3 gap-2">
                   {quickCollectReceipts.map((receipt, index) => (
@@ -2736,13 +2641,13 @@ export default function CustomersPage() {
         </div>
       </DragCloseDrawer>
 
-      {/* Payment Sheet - slides from top */}
+      {}
       <DragCloseDrawer
         open={paymentDialogOpen}
         onOpenChange={setPaymentDialogOpen}
         height="h-[80dvh]"
       >
-        {/* Header with action buttons */}
+        {}
         <DrawerHeader className="border-b px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <Button
@@ -2836,7 +2741,7 @@ export default function CustomersPage() {
                 );
               })()}
 
-            {/* Payment Amount Input */}
+            {}
             <div className="space-y-2">
               <Label>Payment Amount (₹)</Label>
               <Input
@@ -2848,7 +2753,6 @@ export default function CustomersPage() {
                   const value = e.target.value;
                   setPaymentAmount(value);
 
-                  // Real-time validation feedback
                   if (value && paymentUdhar) {
                     const amount = parseFloat(value);
                     const totalAmount =
@@ -2904,7 +2808,7 @@ export default function CustomersPage() {
                 })()}
             </div>
 
-            {/* Payment Date */}
+            {}
             <div className="space-y-2">
               <Label>Payment Date</Label>
               <Input
@@ -2913,7 +2817,6 @@ export default function CustomersPage() {
                 onChange={e => {
                   const selectedDate = e.target.value;
                   const today = new Date().toISOString().split("T")[0];
-                  // Prevent future dates (iOS Safari ignores max attribute)
                   if (selectedDate > today) {
                     setPaymentDate(today);
                   } else {
@@ -2925,7 +2828,7 @@ export default function CustomersPage() {
               />
             </div>
 
-            {/* Payment Receipts Upload - Multiple */}
+            {}
             <div className="space-y-2">
               <Label className="text-sm">Payment Receipts (Optional)</Label>
               <input
@@ -2944,7 +2847,7 @@ export default function CustomersPage() {
                 className="hidden"
               />
 
-              {/* Show uploaded receipts */}
+              {}
               {paymentReceipts.length > 0 && (
                 <div className="mb-2 grid grid-cols-3 gap-2">
                   {paymentReceipts.map((receipt, index) => (
@@ -3009,7 +2912,7 @@ export default function CustomersPage() {
               </p>
             </div>
 
-            {/* Mark Full Paid Button */}
+            {}
             {paymentUdhar &&
               (() => {
                 const totalAmount =
@@ -3036,11 +2939,10 @@ export default function CustomersPage() {
         </div>
       </DragCloseDrawer>
 
-      {/* Customer Detail Drawer */}
+      {}
       <DragCloseDrawer
         open={!!selectedCustomer}
         onOpenChange={open => {
-          // Don't close if image viewer, gallery viewer, khata photos sheet is open or was just closed
           if (
             !open &&
             (imageViewerOpen ||
@@ -3058,10 +2960,10 @@ export default function CustomersPage() {
       >
         {selectedCustomer && (
           <>
-            {/* Header with actions */}
+            {}
             <DrawerHeader className="border-b px-4 pb-3">
               <div className="flex items-center gap-3">
-                {/* Profile Picture */}
+                {}
                 <Avatar
                   className={cn(
                     "h-14 w-14 flex-shrink-0",
@@ -3081,7 +2983,7 @@ export default function CustomersPage() {
                   </AvatarFallback>
                 </Avatar>
 
-                {/* Name and info */}
+                {}
                 <div className="min-w-0 flex-1">
                   <DrawerTitle className="truncate text-xl font-bold">
                     {selectedCustomer.name}
@@ -3097,7 +2999,7 @@ export default function CustomersPage() {
                   )}
                 </div>
 
-                {/* Actions */}
+                {}
                 <div className="flex gap-1">
                   <Button
                     variant="ghost"
@@ -3137,7 +3039,7 @@ export default function CustomersPage() {
 
             <ScrollArea className="h-[calc(85dvh_-_100px)] flex-1">
               <div className="space-y-4 p-4">
-                {/* Address if available */}
+                {}
                 {selectedCustomer.address && (
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="h-4 w-4" />
@@ -3145,7 +3047,7 @@ export default function CustomersPage() {
                   </div>
                 )}
 
-                {/* Stats */}
+                {}
                 <div className="grid grid-cols-3 gap-2">
                   <div className="min-w-0 rounded-xl bg-muted/50 p-3 text-center">
                     <p className="text-[10px] text-muted-foreground">Total</p>
@@ -3182,7 +3084,7 @@ export default function CustomersPage() {
                   </div>
                 </div>
 
-                {/* Action Buttons Row */}
+                {}
                 <div className="flex gap-2">
                   <Button
                     className="flex-1"
@@ -3212,7 +3114,7 @@ export default function CustomersPage() {
                   )}
                 </div>
 
-                {/* Transactions Section - Directly visible */}
+                {}
                 <div>
                   <h3 className="mb-3 flex items-center gap-2 font-semibold">
                     <Banknote className="h-4 w-4" />
@@ -3364,7 +3266,7 @@ export default function CustomersPage() {
                                   </div>
                                 </div>
 
-                                {/* Progress bar for partial */}
+                                {}
                                 {isPartial && (
                                   <div className="mt-2">
                                     <div className="mb-1 flex items-center justify-between text-xs">
@@ -3390,10 +3292,10 @@ export default function CustomersPage() {
                                 )}
                               </div>
 
-                              {/* Expanded Section */}
+                              {}
                               {isExpanded && hasPayments && (
                                 <div className="border-t bg-primary/5 px-3 pb-3">
-                                  {/* Payment Receipts Carousel */}
+                                  {}
                                   {txn.payments?.some(p => p.receiptUrl) &&
                                     (() => {
                                       const filteredPayments = txn.payments.filter(
@@ -3495,7 +3397,7 @@ export default function CustomersPage() {
         )}
       </DragCloseDrawer>
 
-      {/* Edit Customer Form */}
+      {}
       {editingCustomer && (
         <CustomerForm
           open={!!editingCustomer}
@@ -3508,7 +3410,7 @@ export default function CustomersPage() {
         />
       )}
 
-      {/* Delete Confirmation */}
+      {}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -3530,7 +3432,7 @@ export default function CustomersPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete Payment Confirmation Dialog */}
+      {}
       <AlertDialog open={deletePaymentDialogOpen} onOpenChange={setDeletePaymentDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -3566,7 +3468,7 @@ export default function CustomersPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Udhar Transactions Drawer */}
+      {}
       <DragCloseDrawer open={udharDrawerOpen} onOpenChange={setUdharDrawerOpen} height="h-[90dvh]">
         {udharDrawerCustomer &&
           (() => {
@@ -3576,7 +3478,7 @@ export default function CustomersPage() {
 
             return (
               <>
-                {/* Header */}
+                {}
                 <DrawerHeader className="border-b px-4 pb-3">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
@@ -3628,7 +3530,7 @@ export default function CustomersPage() {
                             )}
                           >
                             <CardContent className="p-0">
-                              {/* Main Row */}
+                              {}
                               <div
                                 className="cursor-pointer p-4 transition-colors hover:bg-muted/30"
                                 onClick={() => setExpandedUdharId(isExpanded ? null : txn.id)}
@@ -3693,7 +3595,7 @@ export default function CustomersPage() {
                                   </div>
                                 </div>
 
-                                {/* Progress bar for partial */}
+                                {}
                                 {isPartial && (
                                   <div className="mt-3">
                                     <div className="mb-1 flex items-center justify-between text-xs">
@@ -3719,10 +3621,10 @@ export default function CustomersPage() {
                                 )}
                               </div>
 
-                              {/* Expanded Section */}
+                              {}
                               {isExpanded && (
                                 <div className="border-t bg-muted/20 px-4 pb-4">
-                                  {/* Khata Photos Carousel */}
+                                  {}
                                   {(txn.khataPhotos?.length > 0 || txn.billImages?.length > 0) &&
                                     (() => {
                                       const allPhotos = [
@@ -3757,7 +3659,7 @@ export default function CustomersPage() {
                                       );
                                     })()}
 
-                                  {/* Payment Receipts Carousel */}
+                                  {}
                                   {txn.payments?.some(p => p.receiptUrl) &&
                                     (() => {
                                       const filteredPayments = txn.payments.filter(
@@ -3791,7 +3693,7 @@ export default function CustomersPage() {
                                       );
                                     })()}
 
-                                  {/* Payment History */}
+                                  {}
                                   {hasPayments && (
                                     <div className="pt-3">
                                       <p className="mb-2 text-xs font-medium text-muted-foreground">
@@ -3858,7 +3760,7 @@ export default function CustomersPage() {
                                     </div>
                                   )}
 
-                                  {/* Delete Button */}
+                                  {}
                                   <div className="mt-3 border-t pt-3">
                                     <Button
                                       variant="outline"
@@ -3899,11 +3801,10 @@ export default function CustomersPage() {
           })()}
       </DragCloseDrawer>
 
-      {/* All Receipts Sheet */}
+      {}
       <DragCloseDrawer
         open={allReceiptsSheetOpen}
         onOpenChange={open => {
-          // Don't close if image viewer or gallery viewer is open or was just closed
           if (
             !open &&
             (imageViewerOpen ||
@@ -3961,11 +3862,10 @@ export default function CustomersPage() {
         </div>
       </DragCloseDrawer>
 
-      {/* Customer Khata Photos Sheet */}
+      {}
       <DragCloseDrawer
         open={khataPhotosSheetOpen}
         onOpenChange={open => {
-          // Don't close if gallery viewer is open or was just closed
           if (!open && (galleryViewerOpen || imageViewerJustClosedRef.current)) {
             imageViewerJustClosedRef.current = false;
             return;
@@ -4002,7 +3902,7 @@ export default function CustomersPage() {
         )}
       </DragCloseDrawer>
 
-      {/* All Receipts Gallery Viewer */}
+      {}
       <ImageGalleryViewer
         images={allReceiptsGalleryImages}
         initialIndex={allReceiptsGalleryInitialIndex}
@@ -4018,7 +3918,7 @@ export default function CustomersPage() {
         }}
       />
 
-      {/* Image Viewer */}
+      {}
       <ImageViewer
         src={imageViewerSrc}
         alt="Profile Picture"
@@ -4026,7 +3926,6 @@ export default function CustomersPage() {
         onOpenChange={open => {
           if (!open) {
             imageViewerJustClosedRef.current = true;
-            // Reset the ref after a short delay
             setTimeout(() => {
               imageViewerJustClosedRef.current = false;
             }, 100);
@@ -4035,7 +3934,7 @@ export default function CustomersPage() {
         }}
       />
 
-      {/* Gallery Viewer for multiple images */}
+      {}
       <ImageGalleryViewer
         images={galleryImages}
         initialIndex={galleryInitialIndex}

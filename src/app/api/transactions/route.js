@@ -4,7 +4,6 @@ import { transactionSchema, validateBody } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -16,7 +15,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -40,9 +38,8 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const supplierId = searchParams.get("supplierId");
 
-    // Pagination parameters
     const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "0", 10); // 0 = no limit (backward compatible)
+    const limit = parseInt(searchParams.get("limit") || "0", 10); 
     const offset = (page - 1) * (limit || 0);
 
     const supabase = getServerClient();
@@ -55,7 +52,6 @@ export async function GET(request) {
       query = query.eq("supplier_id", supplierId);
     }
 
-    // Apply pagination only if limit is specified
     if (limit > 0) {
       query = query.range(offset, offset + limit - 1);
     }
@@ -72,7 +68,6 @@ export async function GET(request) {
       data: (data || []).map(toCamelCase),
     };
 
-    // Include pagination metadata if limit was specified
     if (limit > 0) {
       responseData.pagination = {
         page,
@@ -106,7 +101,6 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    // Validate input
     const validation = validateBody(body, transactionSchema);
     if (!validation.success) {
       return NextResponse.json({ success: false, error: validation.error }, { status: 400 });
@@ -114,7 +108,6 @@ export async function POST(request) {
 
     const now = new Date().toISOString();
 
-    // Clean up empty date fields - Postgres doesn't accept empty strings for date type
     const cleanedBody = { ...validation.data };
     if (cleanedBody.dueDate === "" || cleanedBody.dueDate === null) {
       delete cleanedBody.dueDate;

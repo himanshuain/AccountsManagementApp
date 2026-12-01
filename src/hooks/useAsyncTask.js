@@ -2,9 +2,6 @@
 
 import { useCallback, useState } from "react";
 
-/**
- * Implicit idle → running → done | error job state.
- */
 export function useAsyncTask() {
   const [status, setStatus] = useState("idle");
   const [data, setData] = useState(null);

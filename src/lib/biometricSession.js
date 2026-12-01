@@ -21,7 +21,6 @@ function getLocalStorage() {
   }
 }
 
-/** @returns {Record<string, unknown> | null} */
 export function readBiometricSettingsFromStorage() {
   const storage = getLocalStorage();
   if (!storage) return null;
@@ -34,7 +33,6 @@ export function readBiometricSettingsFromStorage() {
   }
 }
 
-/** @param {Record<string, unknown>} settings */
 export function writeBiometricSettingsToStorage(settings) {
   const storage = getLocalStorage();
   if (!storage) return;
@@ -45,9 +43,6 @@ export function writeBiometricSettingsToStorage(settings) {
   }
 }
 
-/**
- * @returns {{ unlocked: boolean, timestamp: number | null }}
- */
 export function readUnlockState() {
   const storage = getSessionStorage();
   if (!storage) {
@@ -66,10 +61,6 @@ export function readUnlockState() {
   }
 }
 
-/**
- * @param {number} [now]
- * @returns {boolean}
- */
 export function isUnlockValid(now = Date.now()) {
   const { unlocked, timestamp } = readUnlockState();
   if (!unlocked) return false;
@@ -109,10 +100,6 @@ export function clearUnlock() {
   }
 }
 
-/**
- * Hydrate React state from session on mount (handles legacy unlocked-without-timestamp).
- * @returns {boolean} initial isUnlocked
- */
 export function syncUnlockFromSessionOnMount() {
   const { unlocked, timestamp } = readUnlockState();
   if (!unlocked) return false;

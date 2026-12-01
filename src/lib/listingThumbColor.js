@@ -1,4 +1,3 @@
-/** Vibrant placeholder backgrounds (works without Tailwind safelist) */
 
 const PLACEHOLDER_GRADIENTS = [
   ["oklch(0.68 0.19 45)", "oklch(0.58 0.17 55)"],
@@ -20,10 +19,6 @@ function hashSeed(seed) {
   return Math.abs(hash);
 }
 
-/**
- * Inline style for avatars / thumbs — always renders color (no dynamic Tailwind).
- * @param {string} [seed]
- */
 export function getListingThumbGradientStyle(seed) {
   const idx = hashSeed(seed) % PLACEHOLDER_GRADIENTS.length;
   const [from, to] = PLACEHOLDER_GRADIENTS[idx];

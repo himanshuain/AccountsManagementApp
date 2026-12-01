@@ -25,15 +25,13 @@ function ShareTargetContent() {
 
   const [sharedImages, setSharedImages] = useState([]);
   const [selectedSupplierId, setSelectedSupplierId] = useState("");
-  const [shareType, setShareType] = useState("payment"); // payment, bill
+  const [shareType, setShareType] = useState("payment"); 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if we have shared files in session storage (set by service worker)
     const checkForSharedFiles = async () => {
       try {
-        // Try to get files from the cache (set by service worker)
         const cache = await caches.open("shared-images");
         const keys = await cache.keys();
 
@@ -53,7 +51,6 @@ function ShareTargetContent() {
           }
           setSharedImages(images);
 
-          // Clear the cache after reading
           for (const request of keys) {
             await cache.delete(request);
           }
@@ -65,7 +62,6 @@ function ShareTargetContent() {
       }
     };
 
-    // Also check for URL parameters
     const title = searchParams.get("title");
     const text = searchParams.get("text");
     const url = searchParams.get("url");
@@ -114,7 +110,6 @@ function ShareTargetContent() {
       const uploadedUrls = [];
 
       for (const image of sharedImages) {
-        // Compress image
         const compressedFile = await compressImage(image.blob, {
           maxWidth: 1920,
           maxHeight: 1920,
@@ -122,7 +117,6 @@ function ShareTargetContent() {
           maxSizeKB: 500,
         });
 
-        // Upload
         const formData = new FormData();
         formData.append("file", compressedFile);
 
@@ -138,7 +132,6 @@ function ShareTargetContent() {
       }
 
       if (uploadedUrls.length > 0) {
-        // Store in session storage for the supplier page to pick up
         sessionStorage.setItem(
           "sharedPaymentData",
           JSON.stringify({
@@ -163,7 +156,6 @@ function ShareTargetContent() {
   };
 
   const handleCancel = () => {
-    // Clean up blob URLs
     sharedImages.forEach(img => URL.revokeObjectURL(img.url));
     router.push("/");
   };
@@ -182,7 +174,7 @@ function ShareTargetContent() {
   return (
     <div className="min-h-dvh bg-background p-4">
       <div className="mx-auto max-w-md space-y-4">
-        {/* Header */}
+        {}
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold">Share to Shop Manager</h1>
           <Button variant="ghost" size="icon" onClick={handleCancel}>
@@ -190,7 +182,7 @@ function ShareTargetContent() {
           </Button>
         </div>
 
-        {/* Shared Images */}
+        {}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -264,10 +256,10 @@ function ShareTargetContent() {
           </CardContent>
         </Card>
 
-        {/* Options */}
+        {}
         <Card>
           <CardContent className="space-y-4 pt-6">
-            {/* Supplier Selection */}
+            {}
             <div className="space-y-2">
               <Label>Select Supplier</Label>
               <Select
@@ -288,7 +280,7 @@ function ShareTargetContent() {
               </Select>
             </div>
 
-            {/* Share Type */}
+            {}
             <div className="space-y-2">
               <Label>Image Type</Label>
               <Select value={shareType} onValueChange={setShareType}>
@@ -304,7 +296,7 @@ function ShareTargetContent() {
           </CardContent>
         </Card>
 
-        {/* Actions */}
+        {}
         <div className="flex gap-3">
           <Button variant="outline" onClick={handleCancel} className="h-12 flex-1">
             Cancel
@@ -328,7 +320,7 @@ function ShareTargetContent() {
           </Button>
         </div>
 
-        {/* Instructions */}
+        {}
         <p className="text-center text-xs text-muted-foreground">
           Share images from your UPI app or gallery to attach them as payment receipts or bills.
         </p>

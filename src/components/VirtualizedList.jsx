@@ -4,17 +4,6 @@ import { useRef, useCallback, useState, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@/lib/utils";
 
-/**
- * VirtualizedList - Renders only visible items for performance with large lists
- *
- * @param {Array} items - Array of items to render
- * @param {Function} renderItem - Function to render each item: (item, index) => JSX
- * @param {number} estimateSize - Estimated height of each item in pixels
- * @param {string} className - Additional classes; override the default bounded height with `flex-1 min-h-0` inside a bounded flex parent when needed
- * @param {Function} onEndReached - Callback when scrolled to end (for infinite scroll)
- * @param {number} endReachedThreshold - Number of items from end to trigger onEndReached
- * @param {boolean} loading - Whether more items are being loaded
- */
 export function VirtualizedList({
   items = [],
   renderItem,
@@ -37,7 +26,6 @@ export function VirtualizedList({
 
   const virtualItems = virtualizer.getVirtualItems();
 
-  // Check if we need to load more
   const handleScroll = useCallback(() => {
     if (!onEndReached || loading || endReachedCalledRef.current) return;
 
@@ -47,14 +35,12 @@ export function VirtualizedList({
     if (lastItem.index >= items.length - endReachedThreshold) {
       endReachedCalledRef.current = true;
       onEndReached();
-      // Reset after a delay to allow for new items
       setTimeout(() => {
         endReachedCalledRef.current = false;
       }, 1000);
     }
   }, [virtualItems, items.length, endReachedThreshold, onEndReached, loading]);
 
-  // Call handleScroll when virtual items change
   if (virtualItems.length > 0) {
     handleScroll();
   }
@@ -101,10 +87,6 @@ export function VirtualizedList({
   );
 }
 
-/**
- * Simple virtualized list that works with dynamic heights
- * Uses a simpler approach with intersection observer
- */
 export function SimpleVirtualList({ items = [], renderItem, batchSize = 20, className = "" }) {
   const [visibleCount, setVisibleCount] = useState(batchSize);
   const loadMoreRef = useRef(null);
@@ -126,7 +108,6 @@ export function SimpleVirtualList({ items = [], renderItem, batchSize = 20, clas
     return () => observer.disconnect();
   }, [visibleCount, items.length, batchSize]);
 
-  // Reset visible count when items change significantly
   useEffect(() => {
     if (items.length <= batchSize) {
       setVisibleCount(items.length);

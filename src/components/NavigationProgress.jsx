@@ -10,7 +10,6 @@ export function NavigationProgress() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    // Reset on route change complete
     setIsNavigating(false);
     setProgress(100);
 
@@ -21,7 +20,6 @@ export function NavigationProgress() {
     return () => clearTimeout(timer);
   }, [pathname, searchParams]);
 
-  // Listen for navigation start via link clicks
   useEffect(() => {
     const handleClick = e => {
       const link = e.target.closest("a");
@@ -31,7 +29,6 @@ export function NavigationProgress() {
           setIsNavigating(true);
           setProgress(30);
 
-          // Simulate progress
           const interval = setInterval(() => {
             setProgress(prev => {
               if (prev >= 90) {

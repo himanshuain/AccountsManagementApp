@@ -1,7 +1,3 @@
-/**
- * Dev/VPN TLS helpers for Node HTTPS clients (AWS SDK, etc.).
- * Mirrors rules in resilient-fetch.js — server-only.
- */
 
 import fs from "fs";
 import https from "https";
@@ -9,7 +5,6 @@ import { NodeHttpHandler } from "@smithy/node-http-handler";
 
 let cachedAgent;
 
-/** @returns {https.Agent|undefined} */
 export function getDevHttpsAgent() {
   if (cachedAgent) return cachedAgent;
 
@@ -29,7 +24,6 @@ export function getDevHttpsAgent() {
   return undefined;
 }
 
-/** AWS SDK v3 request handler when VPN SSL inspection is active */
 export function getAwsTlsRequestHandler() {
   const agent = getDevHttpsAgent();
   if (!agent) return undefined;

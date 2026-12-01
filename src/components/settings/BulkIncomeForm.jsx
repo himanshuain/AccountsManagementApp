@@ -52,9 +52,6 @@ const compactInputClass = cn(
   NO_SPIN_INPUT
 );
 
-/**
- * Month-wise bulk income entry — one row per day with cash and online columns
- */
 export function BulkIncomeForm({
   incomeList = [],
   addIncome,
@@ -175,7 +172,7 @@ export function BulkIncomeForm({
         </div>
       )}
 
-      {/* Month picker */}
+      {}
       <FormSection title="Month" icon={CalendarDays} bodyClassName="py-3">
         <div className="relative">
           <select
@@ -198,7 +195,7 @@ export function BulkIncomeForm({
         )}
       </FormSection>
 
-      {/* Table */}
+      {}
       <FormSection title="Daily entries" bodyClassName="p-0">
         <div
           className={cn(
@@ -207,7 +204,7 @@ export function BulkIncomeForm({
           )}
           style={stickyFooter ? undefined : { maxHeight: listMaxHeight }}
         >
-        {/* Sticky column headers */}
+        {}
         <div className="grid shrink-0 grid-cols-[3.25rem_1fr_1fr] gap-2 border-b border-border/40 bg-card/80 px-2 py-2 backdrop-blur-sm">
           <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             Day
@@ -307,7 +304,7 @@ export function BulkIncomeForm({
         </div>
       </FormSection>
 
-      {/* Footer */}
+      {}
       <div
         className={cn(
           "shrink-0 space-y-3",

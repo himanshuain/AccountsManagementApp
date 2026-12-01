@@ -5,27 +5,20 @@ import { motion, AnimatePresence } from "motion/react";
 import { Fingerprint, Lock, ShieldCheck, AlertCircle } from "lucide-react";
 import { useBiometricLock } from "@/hooks/useBiometricLock";
 
-/**
- * BiometricLock wrapper component
- * Shows a lock screen for protected content until user authenticates
- */
 export function BiometricLock({ section, children, title = "Protected Content" }) {
   const { canAccess, requestUnlock, isProtected, isBiometricAvailable, isChecking } =
     useBiometricLock();
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [error, setError] = useState(null);
 
-  // If not protected, show content directly
   if (!isProtected(section)) {
     return children;
   }
 
-  // If already unlocked, show content
   if (canAccess(section)) {
     return children;
   }
 
-  // Show loading while checking availability
   if (isChecking) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
@@ -54,20 +47,20 @@ export function BiometricLock({ section, children, title = "Protected Content" }
         animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-sm text-center"
       >
-        {/* Lock Icon */}
+        {}
         <motion.div initial={{ y: -20 }} animate={{ y: 0 }} className="mb-6">
           <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary/10">
             <Lock className="h-12 w-12 text-primary" />
           </div>
         </motion.div>
 
-        {/* Title */}
+        {}
         <h1 className="mb-2 font-heading text-2xl">{title}</h1>
         <p className="mb-8 text-muted-foreground">
           This section is protected. Please authenticate to continue.
         </p>
 
-        {/* Error Message */}
+        {}
         <AnimatePresence>
           {error && (
             <motion.div
@@ -82,7 +75,7 @@ export function BiometricLock({ section, children, title = "Protected Content" }
           )}
         </AnimatePresence>
 
-        {/* Unlock Button */}
+        {}
         {isBiometricAvailable ? (
           <motion.button
             onClick={handleUnlock}
@@ -115,7 +108,7 @@ export function BiometricLock({ section, children, title = "Protected Content" }
           </div>
         )}
 
-        {/* Security Note */}
+        {}
         <p className="mt-6 text-xs text-muted-foreground">
           <ShieldCheck className="mr-1 inline h-3 w-3" />
           Your data is secured with device biometrics

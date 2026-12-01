@@ -20,12 +20,10 @@ export function BillGallery({ transactions, suppliers }) {
   const [imageErrors, setImageErrors] = useState({});
   const [selectedSizeLabel, setSelectedSizeLabel] = useState("");
 
-  // Touch handling refs
   const touchStartRef = useRef({ x: 0, y: 0, distance: 0 });
   const imageContainerRef = useRef(null);
   const lastTapRef = useRef(0);
 
-  // Flatten all bills from all transactions - memoized to avoid recalculation
   const allBills = useMemo(() => {
     const bills = [];
     transactions.forEach(transaction => {
@@ -45,7 +43,6 @@ export function BillGallery({ transactions, suppliers }) {
     return bills;
   }, [transactions, suppliers]);
 
-  // Progressive loading - configurable via constants
   const {
     visibleItems: visibleBills,
     hasMore,
@@ -96,7 +93,6 @@ export function BillGallery({ transactions, suppliers }) {
     }
   }, [currentIndex, allBills]);
 
-  // Touch handlers for swipe and pinch zoom
   const handleTouchStart = e => {
     if (e.touches.length === 1) {
       touchStartRef.current = {
@@ -113,7 +109,6 @@ export function BillGallery({ transactions, suppliers }) {
 
   const handleTouchMove = e => {
     if (e.touches.length === 2) {
-      // Pinch zoom
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       const distance = Math.sqrt(dx * dx + dy * dy);
@@ -134,7 +129,6 @@ export function BillGallery({ transactions, suppliers }) {
       const diffX = endX - touchStartRef.current.x;
       const diffY = endY - touchStartRef.current.y;
 
-      // Check for double tap to zoom
       const now = Date.now();
       if (now - lastTapRef.current < 300) {
         setZoom(prev => (prev === 1 ? 2 : 1));
@@ -144,7 +138,6 @@ export function BillGallery({ transactions, suppliers }) {
       }
       lastTapRef.current = now;
 
-      // Swipe detection (only if not zoomed)
       if (Math.abs(diffX) > 50 && Math.abs(diffY) < 100) {
         if (diffX > 0) {
           goToPrevious();
@@ -155,7 +148,6 @@ export function BillGallery({ transactions, suppliers }) {
     }
   };
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = e => {
       if (!selectedImage) return;
@@ -212,7 +204,7 @@ export function BillGallery({ transactions, suppliers }) {
 
   return (
     <>
-      {/* Gallery Grid - Progressive Loading */}
+      {}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {visibleBills.map(bill => {
           const billId = `${bill.transaction.id}-${bill.index}`;
@@ -237,7 +229,7 @@ export function BillGallery({ transactions, suppliers }) {
                   />
                 )}
               </div>
-              {/* Info always visible */}
+              {}
               <div className="border-t bg-card p-2">
                 <p className="truncate text-xs font-medium">
                   {getSupplierName(bill.transaction.supplierId)}
@@ -264,7 +256,7 @@ export function BillGallery({ transactions, suppliers }) {
         })}
       </div>
 
-      {/* Load More Trigger for Progressive Loading */}
+      {}
       <LoadMoreTrigger
         loadMoreRef={loadMoreRef}
         hasMore={hasMore}
@@ -273,7 +265,7 @@ export function BillGallery({ transactions, suppliers }) {
         totalCount={totalCount}
       />
 
-      {/* Lightbox */}
+      {}
       {selectedImage && (
         <div
           className="fixed inset-0 z-lightbox flex touch-none flex-col bg-black"
@@ -281,7 +273,7 @@ export function BillGallery({ transactions, suppliers }) {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Header - minimal */}
+          {}
           <div className="flex items-center justify-between bg-black/80 p-3">
             <span className="text-sm text-white/70">
               {currentIndex + 1} / {allBills.length}
@@ -299,7 +291,7 @@ export function BillGallery({ transactions, suppliers }) {
             </button>
           </div>
 
-          {/* Image container */}
+          {}
           <div
             ref={imageContainerRef}
             className="relative flex flex-1 items-center justify-center overflow-hidden"
@@ -315,7 +307,7 @@ export function BillGallery({ transactions, suppliers }) {
               draggable={false}
             />
 
-            {/* Carousel dots */}
+            {}
             {zoom === 1 && allBills.length > 1 && (
               <div className="absolute bottom-4 left-0 right-0 flex justify-center">
                 <div className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-2 backdrop-blur-sm">
@@ -384,7 +376,7 @@ export function BillGallery({ transactions, suppliers }) {
             )}
           </div>
 
-          {/* Transaction details */}
+          {}
           {selectedTransaction && (
             <div className="border-t border-white/10 bg-black/90 p-4">
               <div className="flex flex-col gap-3">
@@ -414,7 +406,7 @@ export function BillGallery({ transactions, suppliers }) {
                   </div>
                 </div>
 
-                {/* Go to Supplier button - prominent at bottom */}
+                {}
                 <Link href={`/suppliers/${selectedTransaction.supplierId}`} className="w-full">
                   <Button className="w-full gap-2" size="lg">
                     <User className="h-5 w-5" />
@@ -425,7 +417,7 @@ export function BillGallery({ transactions, suppliers }) {
             </div>
           )}
 
-          {/* Thumbnail strip - Lazy loaded */}
+          {}
           <div className="overflow-x-auto bg-black p-2">
             <div className="flex justify-start gap-2">
               {allBills.map((bill, idx) => (
@@ -449,11 +441,9 @@ export function BillGallery({ transactions, suppliers }) {
   );
 }
 
-// Optimized thumbnail component with LQIP support
 function OptimizedBillThumbnail({ url, alt, onError }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [sizeLabel, setSizeLabel] = useState("");
-  // Resolve storage key to full URL first, then get optimized versions
   const resolvedUrl = resolveImageUrl(url);
   const urls = getOptimizedImageUrl(url);
   const isImageKit = resolvedUrl.includes("ik.imagekit.io");
@@ -476,7 +466,7 @@ function OptimizedBillThumbnail({ url, alt, onError }) {
 
   return (
     <>
-      {/* LQIP blurred background */}
+      {}
       {isImageKit && urls.lqip && (
         <img
           src={urls.lqip}
@@ -488,7 +478,7 @@ function OptimizedBillThumbnail({ url, alt, onError }) {
           )}
         />
       )}
-      {/* Thumbnail */}
+      {}
       <img
         src={isImageKit ? urls.thumbnail : resolvedUrl}
         alt={alt}
@@ -509,14 +499,12 @@ function OptimizedBillThumbnail({ url, alt, onError }) {
   );
 }
 
-// Lazy loading thumbnail button for the lightbox strip
 function LazyThumbnailButton({ bill, isSelected, onClick }) {
   const [isInView, setIsInView] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [sizeLabel, setSizeLabel] = useState("");
   const buttonRef = useRef(null);
 
-  // Use IntersectionObserver for lazy loading
   useEffect(() => {
     const observer = new IntersectionObserver(
       entries => {
@@ -535,7 +523,6 @@ function LazyThumbnailButton({ bill, isSelected, onClick }) {
     return () => observer.disconnect();
   }, []);
 
-  // Resolve storage key to full URL first, then get optimized versions
   const resolvedUrl = resolveImageUrl(bill.url);
   const urls = getOptimizedImageUrl(bill.url);
   const isImageKit = resolvedUrl.includes("ik.imagekit.io");

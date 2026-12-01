@@ -9,25 +9,21 @@ export function PinInput({ length = 6, onComplete, error = false }) {
   const inputRefs = useRef([]);
 
   useEffect(() => {
-    // Focus first input on mount
     inputRefs.current[0]?.focus();
   }, []);
 
   const handleChange = (index, value) => {
-    // Only allow numbers
     if (value && !/^\d$/.test(value)) return;
-    if (hasSubmitted) return; // Prevent changes after submission
+    if (hasSubmitted) return; 
 
     const newValues = [...values];
     newValues[index] = value;
     setValues(newValues);
 
-    // Move to next input
     if (value && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
 
-    // Check if complete
     if (newValues.every(v => v !== "") && !hasSubmitted) {
       setHasSubmitted(true);
       onComplete?.(newValues.join(""));
@@ -66,7 +62,6 @@ export function PinInput({ length = 6, onComplete, error = false }) {
       });
       setValues(newValues);
 
-      // Focus appropriate input
       const nextEmptyIndex = newValues.findIndex(v => v === "");
       if (nextEmptyIndex !== -1) {
         inputRefs.current[nextEmptyIndex]?.focus();
@@ -86,12 +81,10 @@ export function PinInput({ length = 6, onComplete, error = false }) {
     inputRefs.current[0]?.focus();
   };
 
-  // Reset on error
   useEffect(() => {
     if (error) {
       reset();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
   return (

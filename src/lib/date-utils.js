@@ -11,9 +11,6 @@ import {
   eachDayOfInterval,
 } from "date-fns";
 
-/**
- * Parse date strings (YYYY-MM-DD or ISO) to Date
- */
 export function parseFlexibleDate(value) {
   if (!value) return null;
   try {
@@ -25,9 +22,6 @@ export function parseFlexibleDate(value) {
   }
 }
 
-/**
- * Short relative label: Today, Yesterday, 3 days ago, 2 weeks ago, etc.
- */
 export function getRelativeDayLabel(dateInput) {
   const d = dateInput instanceof Date ? dateInput : parseFlexibleDate(dateInput);
   if (!d) return null;
@@ -45,9 +39,6 @@ export function getRelativeDayLabel(dateInput) {
   return null;
 }
 
-/**
- * Format date with optional relative suffix: "21 Apr 2026 · Today"
- */
 export function formatDateWithRelative(dateValue, dateFormat = "dd MMM yyyy") {
   const d = parseFlexibleDate(dateValue);
   if (!d) return "";
@@ -56,10 +47,6 @@ export function formatDateWithRelative(dateValue, dateFormat = "dd MMM yyyy") {
   return relative ? `${formatted} · ${relative}` : formatted;
 }
 
-/**
- * Get today's date in local timezone (YYYY-MM-DD format)
- * @returns {string} Date string in YYYY-MM-DD format
- */
 export function getLocalDate() {
   const now = new Date();
   const year = now.getFullYear();
@@ -68,27 +55,17 @@ export function getLocalDate() {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Human-readable date: "9 August 2026"
- */
 export function formatDisplayDate(value) {
   const d = parseFlexibleDate(value);
   if (!d) return "";
   return format(d, "d MMMM yyyy");
 }
 
-/**
- * Convert Date to YYYY-MM-DD in local timezone
- */
 export function toDateValue(date) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
   return format(date, "yyyy-MM-dd");
 }
 
-/**
- * Generate month options for the last 12 months
- * @returns {Array<{value: string, label: string}>} Array of month options
- */
 export function getMonthOptions() {
   const options = [];
   const now = new Date();
@@ -102,16 +79,6 @@ export function getMonthOptions() {
   return options;
 }
 
-/**
- * Generate available months from a list of items with date field
- * @param {Array<{date: string}>} list - Array of items with date property
- * @returns {Array<{value: string, label: string}>} Array of month options sorted newest first
- */
-/**
- * All calendar dates in a month (YYYY-MM-DD), oldest first
- * @param {string} monthKey - Month in yyyy-MM format
- * @returns {string[]}
- */
 export function getDaysInMonth(monthKey) {
   const start = startOfMonth(parseISO(`${monthKey}-01T12:00:00`));
   const end = endOfMonth(start);
@@ -125,7 +92,6 @@ export function getAvailableMonths(list) {
     monthsSet.add(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
   });
 
-  // Convert to array and sort by year desc, then month desc
   return Array.from(monthsSet)
     .sort((a, b) => b.localeCompare(a))
     .map(monthKey => ({

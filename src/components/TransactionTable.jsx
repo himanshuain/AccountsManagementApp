@@ -37,7 +37,6 @@ const paymentModeLabels = {
   cheque: "Cheque",
 };
 
-// Helper to format relative date
 const formatRelativeDate = dateString => {
   const date = new Date(dateString);
   const now = new Date();
@@ -132,7 +131,6 @@ export function TransactionTable({
     setTransactionToDelete(null);
   };
 
-  // Calculate totals - now considering partial payments
   const totals = transactions.reduce(
     (acc, t) => {
       const amount = Number(t.amount) || 0;
@@ -151,8 +149,6 @@ export function TransactionTable({
     { total: 0, paid: 0, pending: 0 }
   );
 
-  // Use transactions as-is (sorting is handled by parent component)
-  // Progressive loading for large lists
   const {
     visibleItems: visibleTransactions,
     hasMore,
@@ -186,7 +182,7 @@ export function TransactionTable({
 
   return (
     <div className="space-y-4">
-      {/* Summary Card */}
+      {}
       <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-primary/10">
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -218,7 +214,7 @@ export function TransactionTable({
         </CardContent>
       </Card>
 
-      {/* Transaction List */}
+      {}
       <div className="space-y-2">
         {visibleTransactions.map(transaction => {
           const hasPayments = transaction.payments && transaction.payments.length > 0;
@@ -242,7 +238,7 @@ export function TransactionTable({
               )}
             >
               <CardContent className="p-0">
-                {/* Main Transaction Row - Tap to expand if has payments */}
+                {}
                 <div
                   onClick={e => hasPayments && toggleExpanded(transaction.id, e)}
                   className={cn(
@@ -253,9 +249,9 @@ export function TransactionTable({
                   )}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    {/* Left: Main info */}
+                    {}
                     <div className="min-w-0 flex-1">
-                      {/* Supplier with DP */}
+                      {}
                       {showSupplier &&
                         (() => {
                           const supplier = getSupplier(transaction.supplierId);
@@ -287,7 +283,7 @@ export function TransactionTable({
                           );
                         })()}
 
-                      {/* Customer with DP */}
+                      {}
                       {showCustomer &&
                         transaction.customerId &&
                         (() => {
@@ -321,11 +317,11 @@ export function TransactionTable({
                         })()}
 
                       <div className="mb-1 flex items-center gap-2">
-                        {/* Amount */}
+                        {}
                         <span className="text-lg font-bold">
                           ₹{(transaction.amount || 0).toLocaleString()}
                         </span>
-                        {/* Status badge */}
+                        {}
                         <Badge
                           variant="secondary"
                           className={cn(
@@ -341,7 +337,7 @@ export function TransactionTable({
                         </Badge>
                       </div>
 
-                      {/* Show partial payment progress */}
+                      {}
                       {isPartial && (
                         <div className="mb-1">
                           <div className="flex items-center gap-2 text-xs">
@@ -353,7 +349,7 @@ export function TransactionTable({
                               Pending: ₹{pendingAmount.toLocaleString()}
                             </span>
                           </div>
-                          {/* Progress bar */}
+                          {}
                           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                             <div
                               className="h-full w-full origin-left rounded-full bg-green-500 transition-transform"
@@ -369,7 +365,7 @@ export function TransactionTable({
                       )}
 
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        {/* Date */}
+                        {}
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
                           {new Date(transaction.date).toLocaleDateString("en-IN", {
@@ -379,19 +375,19 @@ export function TransactionTable({
                           })}
                         </span>
 
-                        {/* Payment mode */}
+                        {}
                         <span className="flex items-center gap-1">
                           <CreditCard className="h-3 w-3" />
                           {paymentModeLabels[transaction.paymentMode] || transaction.paymentMode}
                         </span>
 
-                        {/* Item name */}
+                        {}
                         {transaction.itemName && (
                           <span className="max-w-[80px] truncate">{transaction.itemName}</span>
                         )}
                       </div>
 
-                      {/* Notes if present */}
+                      {}
                       {transaction.notes && (
                         <p className="mt-1 truncate text-xs text-muted-foreground">
                           {transaction.notes}
@@ -399,7 +395,7 @@ export function TransactionTable({
                       )}
                     </div>
 
-                    {/* Right: Expand indicator - only show if has payments */}
+                    {}
                     {hasPayments && (
                       <div className="flex items-center">
                         <ChevronDown
@@ -413,12 +409,12 @@ export function TransactionTable({
                   </div>
                 </div>
 
-                {/* Expandable Section - Actions + Payment History - only show if has payments */}
+                {}
                 {isExpanded && hasPayments && (
                   <div className="border-t bg-primary/5">
-                    {/* Action Buttons */}
+                    {}
                     <div className="flex flex-wrap items-center gap-2 p-3">
-                      {/* Edit button */}
+                      {}
                       <Button
                         variant="outline"
                         size="sm"
@@ -429,7 +425,7 @@ export function TransactionTable({
                         Edit
                       </Button>
 
-                      {/* Pay button for pending/partial transactions */}
+                      {}
                       {!isPaid && onPay && (
                         <Button
                           variant="outline"
@@ -442,7 +438,7 @@ export function TransactionTable({
                         </Button>
                       )}
 
-                      {/* Bill/Khata photos */}
+                      {}
                       {transaction.billImages?.length > 0 && (
                         <Button
                           variant="outline"
@@ -455,7 +451,7 @@ export function TransactionTable({
                         </Button>
                       )}
 
-                      {/* Delete - pushed to end */}
+                      {}
                       <Button
                         variant="outline"
                         size="sm"
@@ -467,7 +463,7 @@ export function TransactionTable({
                       </Button>
                     </div>
 
-                    {/* Payment Timeline (if has payments) */}
+                    {}
                     {hasPayments && (
                       <div className="border-t px-3 pb-3">
                         <div className="pt-3">
@@ -479,7 +475,7 @@ export function TransactionTable({
                               .sort((a, b) => new Date(a.date) - new Date(b.date))
                               .map((payment, index, arr) => (
                                 <div key={payment.id} className="flex">
-                                  {/* Timeline line and dot */}
+                                  {}
                                   <div className="mr-3 flex flex-col items-center">
                                     <div
                                       className={cn(
@@ -494,7 +490,7 @@ export function TransactionTable({
                                     )}
                                   </div>
 
-                                  {/* Payment details */}
+                                  {}
                                   <div className="flex-1 pb-3">
                                     <div className="flex items-center gap-2">
                                       <span className="font-semibold text-green-600">
@@ -541,7 +537,7 @@ export function TransactionTable({
           );
         })}
 
-        {/* Load More Trigger */}
+        {}
         <LoadMoreTrigger
           loadMoreRef={loadMoreRef}
           hasMore={hasMore}
@@ -551,7 +547,7 @@ export function TransactionTable({
         />
       </div>
 
-      {/* Image Gallery Viewer with Zoom */}
+      {}
       <ImageGalleryViewer
         images={selectedImages}
         initialIndex={0}
@@ -559,7 +555,7 @@ export function TransactionTable({
         onOpenChange={setImageDialogOpen}
       />
 
-      {/* Delete Confirmation Dialog */}
+      {}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

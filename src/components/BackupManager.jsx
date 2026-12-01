@@ -37,7 +37,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export function BackupManager({ open, onOpenChange }) {
-  const [activeTab, setActiveTab] = useState("backup"); // "backup" | "restore" | "logs"
+  const [activeTab, setActiveTab] = useState("backup"); 
   const [email, setEmail] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
   const [isEmailing, setIsEmailing] = useState(false);
@@ -50,13 +50,11 @@ export function BackupManager({ open, onOpenChange }) {
   const [showRestoreConfirm, setShowRestoreConfirm] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Load saved email from localStorage
   useEffect(() => {
     const savedEmail = localStorage.getItem("backup_email");
     if (savedEmail) setEmail(savedEmail);
   }, []);
 
-  // Fetch logs when logs tab is active
   useEffect(() => {
     if (activeTab === "logs" && open) {
       fetchLogs();
@@ -88,7 +86,6 @@ export function BackupManager({ open, onOpenChange }) {
         throw new Error(data.error);
       }
 
-      // Create and download file
       const blob = new Blob([JSON.stringify(data.backup, null, 2)], {
         type: "application/json",
       });
@@ -101,7 +98,6 @@ export function BackupManager({ open, onOpenChange }) {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      // Log the download
       await fetch("/api/backup/logs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -127,7 +123,6 @@ export function BackupManager({ open, onOpenChange }) {
       return;
     }
 
-    // Save email for future use
     localStorage.setItem("backup_email", email);
 
     setIsEmailing(true);
@@ -162,13 +157,11 @@ export function BackupManager({ open, onOpenChange }) {
 
     setSelectedFile(file);
 
-    // Read and preview the backup
     const reader = new FileReader();
     reader.onload = event => {
       try {
         const backup = JSON.parse(event.target.result);
 
-        // Validate backup structure
         if (!backup.version || !backup.data) {
           toast.error("Invalid backup file format");
           setSelectedFile(null);
@@ -210,14 +203,12 @@ export function BackupManager({ open, onOpenChange }) {
 
       toast.success(data.message);
 
-      // Clear the form
       setSelectedFile(null);
       setBackupPreview(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
 
-      // Refresh the page to show restored data
       setTimeout(() => {
         window.location.reload();
       }, 1500);
@@ -261,7 +252,7 @@ export function BackupManager({ open, onOpenChange }) {
           </p>
         </DrawerHeader>
 
-          {/* Tab Navigation */}
+          {}
           <div className="mt-4 flex gap-1 rounded-lg bg-muted p-1">
             <button
               onClick={() => setActiveTab("backup")}
@@ -298,12 +289,12 @@ export function BackupManager({ open, onOpenChange }) {
             </button>
           </div>
 
-          {/* Tab Content */}
+          {}
           <div className="mt-4 flex-1 overflow-y-auto pb-6">
-            {/* Backup Tab */}
+            {}
             {activeTab === "backup" && (
               <div className="space-y-6">
-                {/* Download Section */}
+                {}
                 <div className="rounded-lg border p-4">
                   <div className="flex items-start gap-3">
                     <div className="rounded-full bg-blue-100 p-2 dark:bg-blue-900">
@@ -331,7 +322,7 @@ export function BackupManager({ open, onOpenChange }) {
                   </div>
                 </div>
 
-                {/* Email Section */}
+                {}
                 <div className="rounded-lg border p-4">
                   <div className="flex items-start gap-3">
                     <div className="rounded-full bg-purple-100 p-2 dark:bg-purple-900">
@@ -362,7 +353,7 @@ export function BackupManager({ open, onOpenChange }) {
                   </div>
                 </div>
 
-                {/* Auto Backup Info */}
+                {}
                 <div className="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-950">
                   <div className="flex items-start gap-3">
                     <div className="rounded-full bg-green-100 p-2 dark:bg-green-900">
@@ -382,10 +373,10 @@ export function BackupManager({ open, onOpenChange }) {
               </div>
             )}
 
-            {/* Restore Tab */}
+            {}
             {activeTab === "restore" && (
               <div className="space-y-6">
-                {/* Warning */}
+                {}
                 <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
                   <div className="flex items-start gap-3">
                     <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
@@ -400,7 +391,7 @@ export function BackupManager({ open, onOpenChange }) {
                   </div>
                 </div>
 
-                {/* File Upload */}
+                {}
                 <div className="rounded-lg border p-4">
                   <div className="flex items-start gap-3">
                     <div className="rounded-full bg-orange-100 p-2 dark:bg-orange-900">
@@ -422,7 +413,7 @@ export function BackupManager({ open, onOpenChange }) {
                   </div>
                 </div>
 
-                {/* Backup Preview */}
+                {}
                 {backupPreview && (
                   <div className="rounded-lg border p-4">
                     <h3 className="mb-3 flex items-center gap-2 font-medium">
@@ -467,7 +458,7 @@ export function BackupManager({ open, onOpenChange }) {
                       </div>
                     </div>
 
-                    {/* Restore Mode */}
+                    {}
                     <div className="mt-4">
                       <Label className="text-sm font-medium">Restore Mode</Label>
                       <div className="mt-2 flex gap-2">
@@ -495,7 +486,7 @@ export function BackupManager({ open, onOpenChange }) {
                       </p>
                     </div>
 
-                    {/* Restore Button */}
+                    {}
                     <Button
                       className="mt-4 w-full"
                       variant={restoreMode === "replace" ? "destructive" : "default"}
@@ -519,7 +510,7 @@ export function BackupManager({ open, onOpenChange }) {
               </div>
             )}
 
-            {/* Logs Tab */}
+            {}
             {activeTab === "logs" && (
               <div className="space-y-3">
                 {logsLoading ? (
@@ -588,7 +579,7 @@ export function BackupManager({ open, onOpenChange }) {
         </div>
       </DragCloseDrawer>
 
-      {/* Restore Confirmation Dialog */}
+      {}
       <AlertDialog open={showRestoreConfirm} onOpenChange={setShowRestoreConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -621,7 +612,6 @@ export function BackupManager({ open, onOpenChange }) {
   );
 }
 
-// Also export a hook for easier usage
 export function useBackupManager() {
   const [open, setOpen] = useState(false);
   return { open, setOpen, BackupManager };

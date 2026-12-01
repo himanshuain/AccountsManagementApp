@@ -6,7 +6,6 @@ export function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
-    // Set initial state
     setIsOnline(navigator.onLine);
 
     const handleOnline = () => setIsOnline(true);

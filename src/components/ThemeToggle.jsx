@@ -4,11 +4,6 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Superhero-themed toggle
- * Light mode: Miles Morales (Spider-Man)
- * Dark mode: Iron Man
- */
 export function ThemeToggle({ className }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -46,7 +41,7 @@ export function ThemeToggle({ className }) {
       )}
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
     >
-      {/* Spider-Man icon (light mode) */}
+      {}
       <svg
         viewBox="0 0 24 24"
         className={cn(
@@ -55,7 +50,7 @@ export function ThemeToggle({ className }) {
         )}
         fill="white"
       >
-        {/* Spider symbol */}
+        {}
         <path d="M12 2C12 2 10 6 10 8C10 10 12 12 12 12C12 12 14 10 14 8C14 6 12 2 12 2Z" />
         <path
           d="M12 12L4 8M12 12L20 8M12 12L8 20M12 12L16 20M12 12L4 16M12 12L20 16"
@@ -66,14 +61,14 @@ export function ThemeToggle({ className }) {
         <circle cx="12" cy="12" r="2" fill="white" />
       </svg>
 
-      {/* Iron Man icon (dark mode) - Arc Reactor */}
+      {}
       <div
         className={cn(
           "absolute transition-[transform,opacity] duration-300",
           isDark ? "scale-100 opacity-100" : "scale-50 opacity-0"
         )}
       >
-        {/* Arc reactor glow effect */}
+        {}
         <div
           className={cn(
             "h-6 w-6 rounded-full",
@@ -89,9 +84,6 @@ export function ThemeToggle({ className }) {
   );
 }
 
-/**
- * Enhanced theme toggle with label
- */
 export function ThemeToggleWithLabel({ className }) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);

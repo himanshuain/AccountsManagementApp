@@ -1,7 +1,3 @@
-/**
- * Server-side bill image accessibility checks.
- * CDN is checked first (matches what the app displays); R2 is a fallback.
- */
 
 import { existsInR2, isR2Configured } from "./r2-storage";
 import {
@@ -14,10 +10,6 @@ import resilientFetch from "./resilient-fetch";
 
 const CHECK_TIMEOUT_MS = 10_000;
 
-/**
- * @param {string} url
- * @returns {Promise<boolean|null>} true = loads, false = confirmed missing, null = inconclusive
- */
 async function cdnUrlLoads(url) {
   if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
     return null;
@@ -44,10 +36,6 @@ async function cdnUrlLoads(url) {
   }
 }
 
-/**
- * True when the image cannot be loaded (broken in the app).
- * @param {string} ref - storage key or URL from the database
- */
 export async function isBillImageBroken(ref) {
   if (!ref || typeof ref !== "string" || isDataUrl(ref)) {
     return false;

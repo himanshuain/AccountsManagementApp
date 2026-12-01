@@ -3,17 +3,6 @@
 import { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 
-/**
- * InfiniteScrollTrigger - Place at the end of a list to trigger loading more data
- * Uses IntersectionObserver for efficient scroll detection
- *
- * @param {Function} onLoadMore - Function to call when trigger becomes visible
- * @param {boolean} hasMore - Whether there's more data to load
- * @param {boolean} isLoading - Whether currently loading more data
- * @param {number} loadedCount - Number of items currently loaded
- * @param {number} totalCount - Total number of items available
- * @param {string} className - Additional className for the container
- */
 export function InfiniteScrollTrigger({
   onLoadMore,
   hasMore,
@@ -34,7 +23,7 @@ export function InfiniteScrollTrigger({
         }
       },
       {
-        rootMargin: "200px", // Start loading 200px before reaching the end
+        rootMargin: "200px", 
         threshold: 0.1,
       }
     );
@@ -51,7 +40,6 @@ export function InfiniteScrollTrigger({
     };
   }, [hasMore, isLoading, onLoadMore]);
 
-  // Don't render anything if no more data
   if (!hasMore && !isLoading) {
     return null;
   }

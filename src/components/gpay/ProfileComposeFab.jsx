@@ -5,12 +5,6 @@ import { Plus, Receipt, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-/**
- * Profile FAB + speed-dial. Owns open state so the profile list does not
- * re-render on toggle. Actions are absolutely positioned so footer height
- * stays stable. Uses CSS transforms (not remounting motion springs) to avoid
- * iOS compositing flicker.
- */
 export function ProfileComposeFab({
   footerRef,
   scrollRef,
@@ -29,7 +23,6 @@ export function ProfileComposeFab({
     if (!el) return;
     openScrollTopRef.current = el.scrollTop;
     const onScroll = () => {
-      // Ignore iOS rubber-band / chrome micro-scroll that fires on overlay paint.
       if (Math.abs(el.scrollTop - openScrollTopRef.current) < 12) return;
       setOpen(false);
     };

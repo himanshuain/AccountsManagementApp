@@ -15,7 +15,6 @@ export default function LoginPage() {
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    // Check if already authenticated (verify with server)
     const checkAuth = async () => {
       const result = await verifySession();
       if (result.authenticated) {
@@ -36,7 +35,6 @@ export default function LoginPage() {
     const result = await verifyPassword(pwd);
 
     if (result.success) {
-      // Small delay to ensure cookie is set before redirect
       await new Promise(resolve => setTimeout(resolve, 100));
       window.location.href = "/";
     } else {
@@ -55,7 +53,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background p-4">
-      {/* Background pattern */}
+      {}
       <div className="absolute inset-0 overflow-hidden">
         <div
           className="absolute inset-0 opacity-20 dark:opacity-10"
@@ -64,7 +62,7 @@ export default function LoginPage() {
             backgroundSize: "32px 32px",
           }}
         />
-        {/* Gradient overlay */}
+        {}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
       </div>
 

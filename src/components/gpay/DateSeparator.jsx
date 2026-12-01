@@ -2,11 +2,6 @@
 
 import { cn } from "@/lib/utils";
 
-/**
- * GPay-style date separator for chat view
- * Displays date with horizontal lines on both sides
- */
-
 const formatDate = dateStr => {
   if (!dateStr) return "";
 
@@ -24,7 +19,6 @@ const formatDate = dateStr => {
     return "Yesterday";
   }
 
-  // Format with time if provided
   const dateOptions = {
     day: "numeric",
     month: "short",
@@ -78,11 +72,8 @@ export function DateSeparator({ date, showTime = false, className }) {
   );
 }
 
-/**
- * Month header for transaction grouping (like GPay history view)
- */
 export function MonthHeader({
-  month, // "2024-12" format or Date object
+  month, 
   year,
   totalAmount,
   isPositive = true,
@@ -93,7 +84,6 @@ export function MonthHeader({
 
     let date;
     if (typeof monthStr === "string") {
-      // Handle "YYYY-MM" format
       const [y, m] = monthStr.split("-");
       date = new Date(parseInt(y), parseInt(m) - 1, 1);
     } else {
@@ -139,9 +129,6 @@ export function MonthHeader({
   );
 }
 
-/**
- * Simple divider line
- */
 export function Divider({ className }) {
   return <div className={cn("my-2 h-px bg-border", className)} />;
 }

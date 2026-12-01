@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { getImageUrls } from "@/lib/image-url";
 import { getListingThumbGradientStyle } from "@/lib/listingThumbColor";
 
-// Get initials from name
 const getInitials = name => {
   if (!name) return "?";
 
@@ -61,7 +60,7 @@ export function PersonAvatar({
       )}
       onClick={onClick}
     >
-      {/* Avatar Circle with theme ring */}
+      {}
       <div
         className={cn(
           "flex items-center justify-center overflow-hidden rounded-full font-bold",
@@ -73,7 +72,6 @@ export function PersonAvatar({
         style={!imageUrl ? placeholderStyle : undefined}
       >
         {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={imageUrl}
             alt={name || "Avatar"}
@@ -88,7 +86,7 @@ export function PersonAvatar({
         )}
       </div>
 
-      {/* Badge */}
+      {}
       {showBadge && (
         <div
           className={cn(
@@ -106,10 +104,6 @@ export function PersonAvatar({
   );
 }
 
-/**
- * Avatar with name below (for grid layout)
- * Supports both onClick and href (Link) for navigation
- */
 export function PersonAvatarWithName({
   name,
   image,
@@ -151,7 +145,6 @@ export function PersonAvatarWithName({
     className
   );
 
-  // Use Link for navigation with prefetch
   if (href) {
     return (
       <Link href={href} className={sharedClasses} prefetch={true}>
@@ -160,7 +153,6 @@ export function PersonAvatarWithName({
     );
   }
 
-  // Fallback to div with onClick
   return (
     <div className={sharedClasses} onClick={onClick}>
       {content}
@@ -168,9 +160,6 @@ export function PersonAvatarWithName({
   );
 }
 
-/**
- * List-style person row for modern home page layout
- */
 export function PersonListItem({
   name,
   image,
@@ -221,9 +210,6 @@ export function PersonListItem({
   );
 }
 
-/**
- * Skeleton loader for PersonAvatar
- */
 export function PersonAvatarSkeleton({ size = "md" }) {
   const sizeClasses = {
     xs: "h-8 w-8",

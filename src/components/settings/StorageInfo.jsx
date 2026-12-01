@@ -4,9 +4,6 @@ import { Database, ImageIcon } from "lucide-react";
 import { useStorage } from "@/hooks/useStorage";
 import { cn } from "@/lib/utils";
 
-/**
- * Storage Info Component - Shows R2 storage usage
- */
 export function StorageInfo() {
   const { storageInfo, loading, error } = useStorage();
 

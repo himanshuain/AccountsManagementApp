@@ -75,9 +75,7 @@ export function UdharList({
   const receiptGalleryRef = useRef(null);
   const expandedItemRefs = useRef({});
 
-  // Scroll expanded item into view after CRUD operations
   useEffect(() => {
-    // Find the most recently expanded item
     const expandedArray = Array.from(expandedItems);
     if (expandedArray.length > 0) {
       const lastExpandedId = expandedArray[expandedArray.length - 1];
@@ -209,13 +207,11 @@ export function UdharList({
       return;
     }
 
-    // Calculate pending amount
     const totalAmount = getUdharAmount(udharForDeposit);
     const paidAmount = getPaidAmount(udharForDeposit);
     const pendingAmount = Math.max(0, totalAmount - paidAmount);
     const depositValue = Number(depositAmount);
 
-    // Validate that deposit amount doesn't exceed pending amount
     if (depositValue > pendingAmount) {
       toast.error(`Cannot deposit more than pending amount of ₹${pendingAmount.toLocaleString()}`);
       return;
@@ -223,7 +219,6 @@ export function UdharList({
 
     setIsSubmitting(true);
     try {
-      // Upload receipt if any
       let receiptUrl = null;
       if (pendingReceiptFiles.length > 0) {
         const formData = new FormData();
@@ -248,7 +243,6 @@ export function UdharList({
       );
       toast.success("Collect recorded!");
 
-      // Keep the udhar expanded and scroll into view
       const newExpanded = new Set(expandedItems);
       newExpanded.add(udharForDeposit.id);
       setExpandedItems(newExpanded);
@@ -274,8 +268,6 @@ export function UdharList({
     { total: 0, paid: 0, pending: 0 }
   );
 
-  // Use udharList as-is (sorting is handled by parent component)
-  // Progressive loading for large lists
   const {
     visibleItems: visibleUdhar,
     hasMore,
@@ -309,7 +301,7 @@ export function UdharList({
 
   return (
     <div className="space-y-4">
-      {/* Summary Card */}
+      {}
       <Card className="border-amber-500/20 bg-gradient-to-r from-amber-500/10 to-orange-500/10">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
@@ -331,7 +323,7 @@ export function UdharList({
         </CardContent>
       </Card>
 
-      {/* Udhar List */}
+      {}
       <div className="space-y-6">
         {visibleUdhar.map(udhar => {
           const totalAmount = getUdharAmount(udhar);
@@ -348,7 +340,6 @@ export function UdharList({
               open={isExpanded}
               onOpenChange={() => {
                 toggleExpanded(udhar.id);
-                // Store ref for scrolling
                 if (!expandedItemRefs.current[udhar.id]) {
                   expandedItemRefs.current[udhar.id] = null;
                 }
@@ -403,7 +394,7 @@ export function UdharList({
                             {isPaid ? "Fully Paid" : isPartial ? "Partially Paid" : "Total Pending"}
                           </Badge>
                         </div>
-                        {/* Customer with DP */}
+                        {}
                         {showCustomer &&
                           (() => {
                             const customer = getCustomer(udhar.customerId);
@@ -468,7 +459,7 @@ export function UdharList({
                       </p>
                     )}
 
-                    {/* Payment Timeline */}
+                    {}
                     {payments.length > 0 && (
                       <div className="space-y-2">
                         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -539,7 +530,7 @@ export function UdharList({
                       </div>
                     )}
 
-                    {/* Action Buttons */}
+                    {}
                     <div className="flex flex-wrap items-center gap-2 border-t pt-2">
                       {!isPaid && (
                         <>
@@ -610,7 +601,7 @@ export function UdharList({
           );
         })}
 
-        {/* Load More Trigger */}
+        {}
         <LoadMoreTrigger
           loadMoreRef={loadMoreRef}
           hasMore={hasMore}
@@ -620,14 +611,14 @@ export function UdharList({
         />
       </div>
 
-      {/* Image Gallery Viewer for full-screen viewing */}
+      {}
       <ImageGalleryViewer
         images={galleryImages}
         open={galleryViewerOpen}
         onOpenChange={setGalleryViewerOpen}
       />
 
-      {/* Collect Sheet */}
+      {}
       <DragCloseDrawer
         open={depositSheetOpen}
         onOpenChange={open => {
@@ -664,7 +655,7 @@ export function UdharList({
           </DrawerHeader>
           <ScrollArea className="flex-1 min-h-0">
             <div className="space-y-4 p-4">
-              {/* Amount Summary */}
+              {}
               {udharForDeposit && (
                 <div className="space-y-1 rounded-lg bg-muted/50 p-3">
                   <p className="text-xs text-muted-foreground">
@@ -683,7 +674,7 @@ export function UdharList({
                 </div>
               )}
 
-              {/* Amount Input */}
+              {}
               <div className="space-y-2">
                 <Label>Amount (₹)</Label>
                 <Input
@@ -694,7 +685,6 @@ export function UdharList({
                     const value = e.target.value;
                     setDepositAmount(value);
 
-                    // Real-time validation feedback
                     if (value && udharForDeposit) {
                       const amount = parseFloat(value);
                       const totalAmount = getUdharAmount(udharForDeposit);
@@ -719,7 +709,6 @@ export function UdharList({
                   }
                   placeholder="Enter amount"
                   className="h-14 text-xl font-semibold"
-                  autoFocus
                 />
                 {udharForDeposit &&
                   depositAmount &&
@@ -739,7 +728,7 @@ export function UdharList({
                   })()}
               </div>
 
-              {/* Notes Input */}
+              {}
               <div className="space-y-2">
                 <Label>Notes (Optional)</Label>
                 <Textarea
@@ -751,7 +740,7 @@ export function UdharList({
                 />
               </div>
 
-              {/* Receipt Upload */}
+              {}
               <div className="space-y-2">
                 <Label>Receipt (Optional)</Label>
                 <div className="flex gap-2">
@@ -792,7 +781,7 @@ export function UdharList({
                   </Button>
                 </div>
 
-                {/* Receipt Previews */}
+                {}
                 {depositReceipts.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     {depositReceipts.map((url, idx) => (
@@ -831,14 +820,14 @@ export function UdharList({
         </div>
       </DragCloseDrawer>
 
-      {/* Receipt Image Viewer */}
+      {}
       <ImageViewer
         src={receiptViewerSrc}
         open={receiptViewerOpen}
         onOpenChange={setReceiptViewerOpen}
       />
 
-      {/* Delete Confirmation Dialog */}
+      {}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -859,7 +848,7 @@ export function UdharList({
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete Payment Confirmation Dialog */}
+      {}
       <AlertDialog open={deletePaymentDialogOpen} onOpenChange={setDeletePaymentDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

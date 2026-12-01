@@ -5,13 +5,6 @@ import { isTransactionInPeriod } from "@/lib/transaction-amounts";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-/**
- * GET /api/stats
- * Returns compact balance, activity, and spending summaries for the home page:
- * - Total pending amount owed to suppliers (You owe)
- * - Total pending amount owed by customers (Owed to you)
- * - Counts of suppliers and customers
- */
 export async function GET() {
   try {
     if (!isSupabaseConfigured()) {
@@ -23,21 +16,16 @@ export async function GET() {
 
     const supabase = getServerClient();
 
-    // Run all queries in parallel for better performance
     const [supplierCountResult, customerCountResult, supplierRowsResult, customerRowsResult] =
       await Promise.all([
-        // Count suppliers
         supabase.from("suppliers").select("*", { count: "exact", head: true }),
 
-        // Count customers
         supabase.from("customers").select("*", { count: "exact", head: true }),
 
-        // Fetch only the fields needed to summarize supplier balances and activity.
         supabase
           .from("transactions")
           .select("supplier_id, amount, paid_amount, payments, payment_status, date"),
 
-        // Fetch only the fields needed to summarize customer balances and activity.
         supabase
           .from("udhar")
           .select(
@@ -45,7 +33,6 @@ export async function GET() {
           ),
       ]);
 
-    // Handle errors
     if (supplierCountResult.error) {
       console.error("Failed to count suppliers:", supplierCountResult.error);
     }

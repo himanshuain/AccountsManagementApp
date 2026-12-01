@@ -1,10 +1,6 @@
 import { format } from "date-fns";
 import jsPDF from "jspdf";
 
-/**
- * Export full database backup as JSON file
- * Fetches all data from the backup API and triggers download
- */
 export async function exportFullBackup() {
   try {
     const response = await fetch("/api/backup?format=download");
@@ -14,11 +10,9 @@ export async function exportFullBackup() {
       throw new Error(error.error || "Failed to create backup");
     }
 
-    // Get the blob from response
     const blob = await response.blob();
     const filename = `shop-backup-${format(new Date(), "yyyy-MM-dd-HHmm")}.json`;
 
-    // Trigger download
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -36,9 +30,6 @@ export async function exportFullBackup() {
   }
 }
 
-/**
- * Get backup summary without downloading
- */
 export async function getBackupSummary() {
   try {
     const response = await fetch("/api/backup");
@@ -55,10 +46,6 @@ export async function getBackupSummary() {
   }
 }
 
-/**
- * Restore data from a backup file
- * @param {Object} backup - The parsed backup JSON
- */
 export async function restoreFromBackup(backup) {
   try {
     const response = await fetch("/api/backup", {
@@ -74,29 +61,22 @@ export async function restoreFromBackup(backup) {
   }
 }
 
-/**
- * Convert data to CSV format and trigger download
- */
 export function exportToCSV(data, filename, columns) {
   if (!data || data.length === 0) {
     throw new Error("No data to export");
   }
 
-  // Create header row
   const headers = columns.map(col => col.label).join(",");
 
-  // Create data rows
   const rows = data.map(item => {
     return columns
       .map(col => {
         let value = col.getValue ? col.getValue(item) : item[col.key];
 
-        // Handle null/undefined
         if (value === null || value === undefined) {
           value = "";
         }
 
-        // Escape quotes and wrap in quotes if contains comma
         value = String(value);
         if (value.includes(",") || value.includes('"') || value.includes("\n")) {
           value = `"${value.replace(/"/g, '""')}"`;
@@ -107,10 +87,8 @@ export function exportToCSV(data, filename, columns) {
       .join(",");
   });
 
-  // Combine header and rows
   const csv = [headers, ...rows].join("\n");
 
-  // Create and trigger download
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -123,9 +101,6 @@ export function exportToCSV(data, filename, columns) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Export suppliers to CSV
- */
 export function exportSuppliers(suppliers) {
   const columns = [
     { key: "name", label: "Name" },
@@ -165,9 +140,6 @@ export function exportSuppliers(suppliers) {
   exportToCSV(suppliers, "suppliers", columns);
 }
 
-/**
- * Export transactions to CSV
- */
 export function exportTransactions(transactions, suppliers) {
   const getSupplierName = supplierId => {
     const supplier = suppliers?.find(s => s.id === supplierId);
@@ -212,9 +184,6 @@ export function exportTransactions(transactions, suppliers) {
   exportToCSV(transactions, "transactions", columns);
 }
 
-/**
- * Export report summary to CSV
- */
 export function exportReport(data, title) {
   const columns = Object.keys(data[0] || {}).map(key => ({
     key,
@@ -224,9 +193,6 @@ export function exportReport(data, title) {
   exportToCSV(data, title, columns);
 }
 
-/**
- * Export supplier transactions to PDF with beautiful visuals
- */
 export function exportSupplierTransactionsPDF(supplier, transactions, options) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -234,17 +200,14 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
   const margin = 15;
   let y = margin;
 
-  // Colors
-  const primaryColor = [59, 130, 246]; // Blue
-  const successColor = [34, 197, 94]; // Green
-  const warningColor = [245, 158, 11]; // Amber
-  const textColor = [30, 41, 59]; // Slate-800
-  const mutedColor = [100, 116, 139]; // Slate-500
+  const primaryColor = [59, 130, 246]; 
+  const successColor = [34, 197, 94]; 
+  const warningColor = [245, 158, 11]; 
+  const textColor = [30, 41, 59]; 
+  const mutedColor = [100, 116, 139]; 
 
-  // Helper to format currency (using Rs. for PDF compatibility)
   const formatCurrency = amount => `Rs. ${Number(amount).toLocaleString("en-IN")}`;
 
-  // Helper function to add new page if needed
   const checkPageBreak = neededHeight => {
     if (y + neededHeight > pageHeight - margin) {
       doc.addPage();
@@ -254,17 +217,14 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
     return false;
   };
 
-  // Header background
   doc.setFillColor(...primaryColor);
   doc.rect(0, 0, pageWidth, 50, "F");
 
-  // Title
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(22);
   doc.setFont("helvetica", "bold");
   doc.text("Transaction Report", margin, 25);
 
-  // Supplier name
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
   doc.text("Vardhman Saree Centre", margin, 40);
@@ -272,15 +232,13 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
   doc.setFont("helvetica", "normal");
   doc.text("Ganesh Bazaar, Narwar (473880), Madhya Pradesh", margin, 45);
 
-  // Date on right
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.text(format(new Date(), "dd MMM yyyy"), pageWidth - margin, 40, { align: "right" });
 
   y = 60;
 
-  // Supplier Info Card
-  doc.setFillColor(248, 250, 252); // Slate-50
+  doc.setFillColor(248, 250, 252); 
   doc.roundedRect(margin, y, pageWidth - 2 * margin, 45, 3, 3, "F");
 
   doc.setTextColor(...textColor);
@@ -307,7 +265,6 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
 
   y += 55;
 
-  // Calculate totals
   const totalAmount = transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
   const paidAmount = transactions.reduce((sum, t) => {
     if (t.paymentStatus === "paid") return sum + (Number(t.amount) || 0);
@@ -316,11 +273,9 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
   }, 0);
   const pendingAmount = totalAmount - paidAmount;
 
-  // Stats Cards
   const cardWidth = (pageWidth - 2 * margin - 20) / 3;
 
-  // Total Card
-  doc.setFillColor(241, 245, 249); // Slate-100
+  doc.setFillColor(241, 245, 249); 
   doc.roundedRect(margin, y, cardWidth, 35, 3, 3, "F");
   doc.setTextColor(...mutedColor);
   doc.setFontSize(9);
@@ -332,8 +287,7 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
     align: "center",
   });
 
-  // Paid Card
-  doc.setFillColor(220, 252, 231); // Green-100
+  doc.setFillColor(220, 252, 231); 
   doc.roundedRect(margin + cardWidth + 10, y, cardWidth, 35, 3, 3, "F");
   doc.setTextColor(...successColor);
   doc.setFontSize(9);
@@ -347,8 +301,7 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
     align: "center",
   });
 
-  // Pending Card
-  doc.setFillColor(254, 243, 199); // Amber-100
+  doc.setFillColor(254, 243, 199); 
   doc.roundedRect(margin + 2 * cardWidth + 20, y, cardWidth, 35, 3, 3, "F");
   doc.setTextColor(...warningColor);
   doc.setFontSize(9);
@@ -364,7 +317,6 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
 
   y += 50;
 
-  // Transactions Table Header
   doc.setTextColor(...textColor);
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
@@ -376,7 +328,6 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
 
   y += 12;
 
-  // Table Header
   doc.setFillColor(...primaryColor);
   doc.rect(margin, y, pageWidth - 2 * margin, 10, "F");
   doc.setTextColor(255, 255, 255);
@@ -394,14 +345,12 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
 
   y += 10;
 
-  // Table Rows
   doc.setFont("helvetica", "normal");
   const sortedTransactions = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
 
   sortedTransactions.forEach((transaction, index) => {
     checkPageBreak(15);
 
-    // Alternating row colors
     if (index % 2 === 0) {
       doc.setFillColor(248, 250, 252);
       doc.rect(margin, y, pageWidth - 2 * margin, 12, "F");
@@ -421,27 +370,22 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
     doc.setTextColor(...textColor);
     doc.setFontSize(9);
 
-    // Date
     doc.text(
       transaction.date ? format(new Date(transaction.date), "dd/MM/yyyy") : "-",
       colX[0],
       y + 8
     );
 
-    // Amount
     doc.setFont("helvetica", "bold");
     doc.text(formatCurrency(amount), colX[1], y + 8);
 
-    // Paid
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...successColor);
     doc.text(formatCurrency(paid), colX[2], y + 8);
 
-    // Pending
     doc.setTextColor(...warningColor);
     doc.text(formatCurrency(pending), colX[3], y + 8);
 
-    // Status badge
     if (status === "Paid") {
       doc.setFillColor(...successColor);
       doc.setTextColor(255, 255, 255);
@@ -459,7 +403,6 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
     y += 12;
   });
 
-  // Payment History Section (if any transactions have payments)
   const transactionsWithPayments = transactions.filter(t => t.payments && t.payments.length > 0);
 
   if (transactionsWithPayments.length > 0) {
@@ -506,7 +449,6 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
     });
   }
 
-  // Footer
   const footerY = pageHeight - 10;
   doc.setTextColor(...mutedColor);
   doc.setFontSize(8);
@@ -524,9 +466,6 @@ export function exportSupplierTransactionsPDF(supplier, transactions, options) {
   return filename;
 }
 
-/**
- * Export customer (udhar) transactions to PDF
- */
 export function exportCustomerTransactionsPDF(customer, udhars, options) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -534,7 +473,7 @@ export function exportCustomerTransactionsPDF(customer, udhars, options) {
   const margin = 15;
   let y = margin;
 
-  const primaryColor = [139, 92, 246]; // Purple
+  const primaryColor = [139, 92, 246]; 
   const successColor = [34, 197, 94];
   const warningColor = [245, 158, 11];
   const textColor = [30, 41, 59];

@@ -5,19 +5,13 @@ import { ChevronRight, CheckCircle2, Clock, Image as ImageIcon, Receipt } from "
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-/**
- * GPay-style chat bubble for transactions
- * Right-aligned: Bills/Udhar you gave (money flowing out)
- * Left-aligned: Payments received (money flowing in)
- */
-
 export function ChatBubble({
-  type = "bill", // "bill" | "payment"
+  type = "bill", 
   amount,
   description,
   date,
   time,
-  status = "pending", // "pending" | "partial" | "paid"
+  status = "pending", 
   paidAmount,
   hasImages = false,
   imageCount = 0,
@@ -31,7 +25,6 @@ export function ChatBubble({
   const isPartial = status === "partial";
   const pendingAmount = amount - (paidAmount || 0);
 
-  // Format time
   const formatTime = (dateStr, timeStr) => {
     if (timeStr) return timeStr;
     if (!dateStr) return "";
@@ -54,17 +47,15 @@ export function ChatBubble({
           "shadow-sm shadow-black/5 ring-1 ring-black/5",
           "before:absolute before:h-3 before:w-3 before:rotate-45 before:content-['']",
           "dark:shadow-black/40 dark:ring-white/5",
-          // Bubble colors
           isPayment
-            ? "rounded-bl-sm bg-white text-foreground before:-left-1 before:bottom-1 before:bg-white dark:bg-zinc-900 dark:before:bg-zinc-900" // Left bubble (received)
-            : "rounded-br-sm bg-emerald-100 text-emerald-950 before:-right-1 before:bottom-1 before:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-100 dark:before:bg-emerald-900/40", // Right bubble (sent/gave)
-          // Status-based border accent
+            ? "rounded-bl-sm bg-white text-foreground before:-left-1 before:bottom-1 before:bg-white dark:bg-zinc-900 dark:before:bg-zinc-900" 
+            : "rounded-br-sm bg-emerald-100 text-emerald-950 before:-right-1 before:bottom-1 before:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-100 dark:before:bg-emerald-900/40", 
           !isPayment && isPaid && "border-l-4 border-l-emerald-500",
           !isPayment && isPartial && "border-l-4 border-l-blue-500",
           !isPayment && !isPaid && !isPartial && "border-l-4 border-l-amber-500"
         )}
       >
-        {/* Header - Type indicator */}
+        {}
         <div className="mb-1 flex items-center gap-2">
           <span
             className={cn(
@@ -77,7 +68,7 @@ export function ChatBubble({
           {onClick && <ChevronRight className="ml-auto h-3.5 w-3.5 text-muted-foreground" />}
         </div>
 
-        {/* Amount */}
+        {}
         <div className="flex items-baseline gap-2">
           <span
             className={cn(
@@ -92,7 +83,7 @@ export function ChatBubble({
           </span>
         </div>
 
-        {/* Status Badge */}
+        {}
         <div className="mt-1.5 flex items-center gap-2">
           {isPaid ? (
             <Badge
@@ -119,7 +110,7 @@ export function ChatBubble({
             </Badge>
           ) : null}
 
-          {/* Description */}
+          {}
           {description && (
             <>
               <span className="text-muted-foreground">•</span>
@@ -130,19 +121,19 @@ export function ChatBubble({
           )}
         </div>
 
-        {/* Payment method for payments */}
+        {}
         {isPayment && paymentMethod && (
           <p className="mt-1 text-xs text-muted-foreground">Via {paymentMethod}</p>
         )}
 
-        {/* Notes */}
+        {}
         {notes && (
           <p className="mt-2 line-clamp-2 text-xs italic text-muted-foreground">
             &quot;{notes}&quot;
           </p>
         )}
 
-        {/* Footer - Time and attachments */}
+        {}
         <div className="mt-2 flex items-center justify-between border-t border-border/50 pt-1.5">
           <div className="flex items-center gap-2">
             {hasImages && (
@@ -159,19 +150,16 @@ export function ChatBubble({
   );
 }
 
-/**
- * Compact payment bubble for payment history timeline
- */
 export function PaymentBubble({ amount, date, receiptUrl, notes, onReceiptClick, className }) {
   return (
     <div className={cn("flex items-start gap-2 py-2", className)}>
-      {/* Timeline dot */}
+      {}
       <div className="mt-1 flex flex-col items-center">
         <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
         <div className="min-h-[20px] w-0.5 flex-1 bg-emerald-500/30" />
       </div>
 
-      {/* Payment info */}
+      {}
       <div className="flex-1 pb-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
@@ -203,9 +191,6 @@ export function PaymentBubble({ amount, date, receiptUrl, notes, onReceiptClick,
   );
 }
 
-/**
- * Skeleton loader for chat bubble
- */
 export function ChatBubbleSkeleton({ align = "right" }) {
   return (
     <div className={cn("mb-2 flex w-full", align === "left" ? "justify-start" : "justify-end")}>

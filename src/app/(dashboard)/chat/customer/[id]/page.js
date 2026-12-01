@@ -21,7 +21,6 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/hooks/useHaptics";
 import { resolveImageUrl } from "@/lib/image-url";
 
-// GPay Components
 import {
   ChatHeader,
   PaymentProgress,
@@ -71,14 +70,12 @@ export default function CustomerChatPage({ params }) {
   const [collectUdhar, setCollectUdhar] = useState(null);
   const [collectAmount, setCollectAmount] = useState("");
 
-  // Get customer's udhar
   const customerUdhars = useMemo(() => {
     return udharList
       .filter(u => u.customerId === id)
       .sort((a, b) => new Date(a.date || a.createdAt) - new Date(b.date || b.createdAt));
   }, [udharList, id]);
 
-  // Calculate totals
   const totals = useMemo(() => {
     const totalAmount = customerUdhars.reduce((sum, u) => {
       return sum + (u.amount || (u.cashAmount || 0) + (u.onlineAmount || 0));
@@ -93,7 +90,6 @@ export default function CustomerChatPage({ params }) {
     };
   }, [customerUdhars]);
 
-  // Pending items sorted earliest first (for lumpsum payment)
   const pendingItems = useMemo(() => {
     return customerUdhars
       .filter(u => u.paymentStatus !== "paid")
@@ -114,18 +110,15 @@ export default function CustomerChatPage({ params }) {
       .sort((a, b) => new Date(a.date) - new Date(b.date));
   }, [customerUdhars]);
 
-  // Group transactions by date
   const groupedItems = useMemo(() => {
     const groups = [];
     let currentDate = null;
 
-    // Create a flat list with both udhars and payments
     const allItems = [];
 
     customerUdhars.forEach(udhar => {
       const udharAmount = udhar.amount || (udhar.cashAmount || 0) + (udhar.onlineAmount || 0);
 
-      // Add the udhar itself
       allItems.push({
         type: "udhar",
         data: udhar,
@@ -134,7 +127,6 @@ export default function CustomerChatPage({ params }) {
         sortDate: new Date(udhar.date || udhar.createdAt),
       });
 
-      // Add payments as separate items
       if (udhar.payments && udhar.payments.length > 0) {
         udhar.payments.forEach(payment => {
           allItems.push({
@@ -148,10 +140,8 @@ export default function CustomerChatPage({ params }) {
       }
     });
 
-    // Sort by date
     allItems.sort((a, b) => a.sortDate - b.sortDate);
 
-    // Group by date
     allItems.forEach(item => {
       const dateStr = new Date(item.date).toDateString();
 
@@ -169,14 +159,12 @@ export default function CustomerChatPage({ params }) {
     return groups;
   }, [customerUdhars]);
 
-  // Scroll to bottom on new message
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
   }, [groupedItems.length]);
 
-  // Handlers
   const handleBack = () => {
     haptics.light();
     router.back();
@@ -339,7 +327,6 @@ export default function CustomerChatPage({ params }) {
     setBillDrawerOpen(true);
   };
 
-  // Menu items for header
   const menuItems = [
     {
       label: "View Profile",
@@ -390,7 +377,7 @@ export default function CustomerChatPage({ params }) {
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-4xl flex-col bg-background">
-      {/* Header */}
+      {}
       <ChatHeader
         name={customer.name}
         subtitle={customer.phone}
@@ -401,10 +388,10 @@ export default function CustomerChatPage({ params }) {
         menuItems={menuItems}
       />
 
-      {/* Payment Progress - Fixed */}
+      {}
       <PaymentProgress totalAmount={totals.total} paidAmount={totals.paid} label="Udhar Progress" />
 
-      {/* Chat Messages */}
+      {}
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto px-4 py-4">
         {groupedItems.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
@@ -432,7 +419,6 @@ export default function CustomerChatPage({ params }) {
               );
             }
 
-            // Udhar bubble
             const udhar = item.data;
             const udharAmount = item.amount;
             const paidAmount = udhar.paidAmount || (udhar.paidCash || 0) + (udhar.paidOnline || 0);
@@ -457,7 +443,7 @@ export default function CustomerChatPage({ params }) {
         )}
       </div>
 
-      {/* Chat Input Bar */}
+      {}
       <div className="mx-auto w-full max-w-4xl">
         <ChatInputBar
           placeholder="Enter amount or message..."
@@ -486,7 +472,7 @@ export default function CustomerChatPage({ params }) {
         </ChatInputBar>
       </div>
 
-      {/* Profile Sheet */}
+      {}
       <ProfileSheet
         open={profileOpen}
         onOpenChange={setProfileOpen}
@@ -497,11 +483,10 @@ export default function CustomerChatPage({ params }) {
         pendingAmount={totals.pending}
         onEdit={() => {
           setProfileOpen(false);
-          // TODO: Open edit form
         }}
       />
 
-      {/* Udhar Form */}
+      {}
       <UdharForm
         open={udharFormOpen}
         onOpenChange={open => {
@@ -521,7 +506,7 @@ export default function CustomerChatPage({ params }) {
         title={udharToEdit ? "Edit Udhar" : "Add Udhar"}
       />
 
-      {/* Collect Payment Drawer */}
+      {}
       <DragCloseDrawer
         open={collectSheetOpen}
         onOpenChange={setCollectSheetOpen}
@@ -555,7 +540,6 @@ export default function CustomerChatPage({ params }) {
                   onChange={e => setCollectAmount(e.target.value)}
                   placeholder="Enter amount"
                   className="h-14 text-center text-xl font-semibold"
-                  autoFocus
                 />
               </div>
 
@@ -579,7 +563,7 @@ export default function CustomerChatPage({ params }) {
           )}
       </DragCloseDrawer>
 
-      {/* Delete Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
@@ -593,7 +577,7 @@ export default function CustomerChatPage({ params }) {
         }
       />
 
-      {/* Bill Detail Drawer */}
+      {}
       <DragCloseDrawer
         open={billDrawerOpen}
         onOpenChange={(val) => {
@@ -780,7 +764,7 @@ export default function CustomerChatPage({ params }) {
         })()}
       </DragCloseDrawer>
 
-      {/* Image Gallery */}
+      {}
       <ImageGalleryViewer
         images={galleryImages}
         initialIndex={galleryInitialIndex}

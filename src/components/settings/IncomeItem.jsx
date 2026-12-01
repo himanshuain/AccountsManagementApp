@@ -8,9 +8,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getLocalDate } from "@/lib/date-utils";
 
-/**
- * Collapsible Income Item Component with inline edit form
- */
 export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -20,7 +17,6 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
   const [editDate, setEditDate] = useState("");
   const [editIsMonthly, setEditIsMonthly] = useState(false);
 
-  // Get today's date for max validation
   const today = getLocalDate();
   const currentMonth = today.substring(0, 7);
 
@@ -80,7 +76,7 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.2 }}
     >
-      {/* Main Item Row - Tap to expand/collapse */}
+      {}
       <motion.div
         onClick={() => !isEditing && setIsExpanded(!isExpanded)}
         className={cn(
@@ -125,7 +121,7 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
         </div>
       </motion.div>
 
-      {/* Expandable Section */}
+      {}
       <AnimatePresence>
         {isExpanded && (
           <motion.div
@@ -135,9 +131,8 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
             transition={{ duration: 0.2, ease: "easeInOut" }}
           >
             {isEditing ? (
-              /* Inline Edit Form */
               <div className="space-y-4 border-t border-border/50 p-4">
-                {/* Type Toggle */}
+                {}
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
@@ -165,7 +160,7 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
                   </button>
                 </div>
 
-                {/* Amount Inputs */}
+                {}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs text-muted-foreground">Cash ₹</label>
@@ -189,7 +184,7 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
                   </div>
                 </div>
 
-                {/* Date Input */}
+                {}
                 <div>
                   <label className="mb-1 block text-xs text-muted-foreground">Date</label>
                   <input
@@ -198,14 +193,12 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
                     onChange={e => {
                       const selectedValue = e.target.value;
                       if (editIsMonthly) {
-                        // Prevent future months
                         if (selectedValue > currentMonth) {
                           setEditDate(`${currentMonth}-01`);
                         } else {
                           setEditDate(`${selectedValue}-01`);
                         }
                       } else {
-                        // Prevent future dates
                         if (selectedValue > today) {
                           setEditDate(today);
                         } else {
@@ -218,7 +211,7 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
                   />
                 </div>
 
-                {/* Action Buttons */}
+                {}
                 <div className="flex gap-3">
                   <button
                     onClick={cancelEditing}
@@ -242,7 +235,6 @@ export function IncomeItem({ item, onUpdate, onDelete, profitMargin = 40 }) {
                 </div>
               </div>
             ) : (
-              /* Action Buttons */
               <div className="flex border-t border-border/50">
                 <motion.button
                   onClick={e => {

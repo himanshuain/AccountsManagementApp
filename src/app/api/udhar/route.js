@@ -4,7 +4,6 @@ import { udharSchema, validateBody } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-// Helper to convert camelCase to snake_case
 const toSnakeCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toSnakeCase);
@@ -16,7 +15,6 @@ const toSnakeCase = obj => {
   }, {});
 };
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -28,7 +26,6 @@ const toCamelCase = obj => {
   }, {});
 };
 
-// Helper to update customer's total pending
 async function updateCustomerTotalPending(customerId) {
   const supabase = getServerClient();
   const { data: udharRecords } = await supabase
@@ -65,9 +62,8 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const customerId = searchParams.get("customerId");
 
-    // Pagination parameters
     const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "0", 10); // 0 = no limit (backward compatible)
+    const limit = parseInt(searchParams.get("limit") || "0", 10); 
     const offset = (page - 1) * (limit || 0);
 
     const supabase = getServerClient();
@@ -80,7 +76,6 @@ export async function GET(request) {
       query = query.eq("customer_id", customerId);
     }
 
-    // Apply pagination only if limit is specified
     if (limit > 0) {
       query = query.range(offset, offset + limit - 1);
     }
@@ -97,7 +92,6 @@ export async function GET(request) {
       data: (data || []).map(toCamelCase),
     };
 
-    // Include pagination metadata if limit was specified
     if (limit > 0) {
       responseData.pagination = {
         page,
@@ -131,7 +125,6 @@ export async function POST(request) {
 
     const body = await request.json();
 
-    // Validate input
     const validation = validateBody(body, udharSchema);
     if (!validation.success) {
       return NextResponse.json({ success: false, error: validation.error }, { status: 400 });
@@ -166,7 +159,6 @@ export async function POST(request) {
 
     const created = toCamelCase(data);
 
-    // Update customer's total pending
     if (validation.data.customerId) {
       await updateCustomerTotalPending(validation.data.customerId);
     }

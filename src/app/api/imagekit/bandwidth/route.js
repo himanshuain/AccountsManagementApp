@@ -2,11 +2,6 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Get ImageKit bandwidth usage for the current billing cycle
- * Note: ImageKit's free tier doesn't have a public API for usage stats.
- * We'll count files and estimate storage instead.
- */
 export async function GET() {
   try {
     const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
@@ -18,10 +13,8 @@ export async function GET() {
       });
     }
 
-    // ImageKit API - list files to count and estimate storage
     const authString = Buffer.from(`${privateKey}:`).toString("base64");
 
-    // Get list of files (this endpoint works)
     const response = await fetch("https://api.imagekit.io/v1/files?limit=1000", {
       headers: {
         Authorization: `Basic ${authString}`,
@@ -36,7 +29,6 @@ export async function GET() {
 
     const files = await response.json();
 
-    // Calculate storage from file sizes
     let totalStorage = 0;
     let fileCount = 0;
 
@@ -45,11 +37,9 @@ export async function GET() {
       totalStorage = files.reduce((sum, file) => sum + (file.size || 0), 0);
     }
 
-    // ImageKit free tier: 20GB storage, 20GB bandwidth/month
-    const FREE_TIER_STORAGE = 20 * 1024 * 1024 * 1024; // 20GB
-    const FREE_TIER_BANDWIDTH = 20 * 1024 * 1024 * 1024; // 20GB
+    const FREE_TIER_STORAGE = 20 * 1024 * 1024 * 1024; 
+    const FREE_TIER_BANDWIDTH = 20 * 1024 * 1024 * 1024; 
 
-    // We can only reliably track storage, not bandwidth (no public API for that)
     const bandwidthData = {
       used: totalStorage,
       total: FREE_TIER_STORAGE,

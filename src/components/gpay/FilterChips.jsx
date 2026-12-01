@@ -5,11 +5,6 @@ import { ChevronDown, X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/hooks/useHaptics";
 
-/**
- * GPay-style horizontal scrolling filter chips
- * With dropdown functionality for each chip
- */
-
 export function FilterChips({ filters = [], onFilterChange, className }) {
   return (
     <div
@@ -29,15 +24,12 @@ export function FilterChips({ filters = [], onFilterChange, className }) {
   );
 }
 
-/**
- * Individual filter chip with dropdown
- */
 export function FilterChip({
   label,
   value,
   options = [],
   onSelect,
-  variant = "default", // "default" | "active"
+  variant = "default", 
   className,
 }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +39,6 @@ export function FilterChip({
   const selectedOption = options.find(opt => opt.value === value);
   const displayLabel = selectedOption?.label || label;
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = e => {
       if (chipRef.current && !chipRef.current.contains(e.target)) {
@@ -83,7 +74,7 @@ export function FilterChip({
 
   return (
     <div ref={chipRef} className="relative">
-      {/* Chip Button */}
+      {}
       <button
         onClick={handleChipClick}
         className={cn(
@@ -110,7 +101,7 @@ export function FilterChip({
         ) : null}
       </button>
 
-      {/* Dropdown */}
+      {}
       {open && options.length > 0 && (
         <div
           className={cn(
@@ -141,9 +132,6 @@ export function FilterChip({
   );
 }
 
-/**
- * Segmented control (tab-style filter)
- */
 export function SegmentedControl({ options = [], value, onChange, className }) {
   return (
     <div className={cn("inline-flex rounded-xl bg-muted p-1", className)}>
@@ -178,9 +166,6 @@ export function SegmentedControl({ options = [], value, onChange, className }) {
   );
 }
 
-/**
- * Search bar with filters
- */
 export function SearchWithFilters({
   searchValue,
   onSearchChange,
@@ -191,7 +176,7 @@ export function SearchWithFilters({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      {/* Search Input */}
+      {}
       <div className="relative">
         <input
           type="text"
@@ -215,7 +200,7 @@ export function SearchWithFilters({
         )}
       </div>
 
-      {/* Filter Chips */}
+      {}
       {filters.length > 0 && <FilterChips filters={filters} onFilterChange={onFilterChange} />}
     </div>
   );

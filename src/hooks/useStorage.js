@@ -4,9 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 
 const STORAGE_KEY = ["r2-storage"];
 
-/**
- * Fetch storage usage from Cloudflare R2
- */
 async function fetchStorageInfo() {
   const response = await fetch("/api/storage");
   const data = await response.json();
@@ -27,7 +24,7 @@ export function useStorage() {
   } = useQuery({
     queryKey: STORAGE_KEY,
     queryFn: fetchStorageInfo,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000, 
     refetchOnWindowFocus: false,
   });
 

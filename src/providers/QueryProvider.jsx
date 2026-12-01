@@ -9,12 +9,12 @@ export function QueryProvider({ children }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 1000 * 60 * 5, // 5 minutes - data stays fresh
-            gcTime: 1000 * 60 * 30, // 30 minutes - cache time
-            refetchOnWindowFocus: false, // Don't refetch on tab focus
-            refetchOnMount: false, // Don't refetch if data exists
-            refetchOnReconnect: false, // Don't refetch on network reconnect
-            refetchInterval: false, // No interval-based refetching
+            staleTime: 1000 * 60 * 5, 
+            gcTime: 1000 * 60 * 30, 
+            refetchOnWindowFocus: false, 
+            refetchOnMount: false, 
+            refetchOnReconnect: false, 
+            refetchInterval: false, 
             retry: 1,
           },
         },

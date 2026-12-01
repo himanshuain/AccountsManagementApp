@@ -8,7 +8,6 @@ const INCOME_KEY = ["income"];
 export function useIncome({ enabled = true } = {}) {
   const queryClient = useQueryClient();
 
-  // Fetch income directly from cloud API
   const {
     data: incomeList = [],
     isLoading: loading,
@@ -29,7 +28,6 @@ export function useIncome({ enabled = true } = {}) {
     enabled,
   });
 
-  // Add income mutation with optimistic update
   const addMutation = useMutation({
     mutationFn: async incomeData => {
       const response = await fetch("/api/income", {
@@ -44,11 +42,8 @@ export function useIncome({ enabled = true } = {}) {
       return response.json();
     },
     onMutate: async newIncome => {
-      // Cancel outgoing refetches
       await queryClient.cancelQueries({ queryKey: INCOME_KEY });
-      // Snapshot previous value
       const previousIncome = queryClient.getQueryData(INCOME_KEY);
-      // Optimistically add new income
       const optimisticIncome = {
         ...newIncome,
         id: `temp-${Date.now()}`,
@@ -59,7 +54,6 @@ export function useIncome({ enabled = true } = {}) {
       return { previousIncome };
     },
     onError: (err, newIncome, context) => {
-      // Rollback on error
       queryClient.setQueryData(INCOME_KEY, context?.previousIncome);
     },
     onSettled: () => {
@@ -67,7 +61,6 @@ export function useIncome({ enabled = true } = {}) {
     },
   });
 
-  // Update income mutation with optimistic update
   const updateMutation = useMutation({
     mutationFn: async ({ id, updates }) => {
       const response = await fetch(`/api/income/${id}`, {
@@ -99,7 +92,6 @@ export function useIncome({ enabled = true } = {}) {
     },
   });
 
-  // Delete income mutation with optimistic update
   const deleteMutation = useMutation({
     mutationFn: async id => {
       const response = await fetch(`/api/income/${id}`, {

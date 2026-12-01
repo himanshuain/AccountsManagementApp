@@ -1,13 +1,7 @@
 import { z } from "zod";
 
-/**
- * Common validation schemas for API input validation
- */
-
-// UUID validation
 export const uuidSchema = z.string().uuid("Invalid ID format");
 
-// Common field validators
 export const phoneSchema = z.string().max(20, "Phone number too long").optional().nullable();
 export const emailSchema = z
   .string()
@@ -21,7 +15,6 @@ export const longTextSchema = z.string().max(2000, "Text too long").optional().n
 export const nameSchema = z.string().min(1, "Name is required").max(200, "Name too long");
 export const optionalNameSchema = z.string().max(200, "Name too long").optional().nullable();
 
-// Amount validation (supports Indian currency up to crores)
 export const amountSchema = z
   .union([z.string(), z.number()])
   .transform(val => (typeof val === "string" ? parseFloat(val) : val))
@@ -31,7 +24,6 @@ export const amountSchema = z
   .optional()
   .nullable();
 
-// Date validation
 export const dateSchema = z
   .string()
   .refine(val => !val || /^\d{4}-\d{2}-\d{2}$/.test(val), {
@@ -40,27 +32,22 @@ export const dateSchema = z
   .optional()
   .nullable();
 
-// Payment status validation
 export const paymentStatusSchema = z
   .enum(["pending", "partial", "paid"])
   .optional()
   .default("pending");
 
-// Payment mode validation
 export const paymentModeSchema = z
   .enum(["cash", "upi", "bank", "cheque", "other"])
   .optional()
   .default("upi");
 
-// URL validation for images - supports both storage keys and full URLs
 export const imageUrlSchema = z
   .string()
   .max(2000, "URL too long")
   .refine(
     val => {
-      if (!val) return true; // Allow empty
-      // Allow: storage keys, http URLs, https URLs, and data URLs
-      // Storage keys: don't start with http/data, contain only safe path characters
+      if (!val) return true; 
       const isStorageKey =
         /^[a-zA-Z0-9_\-\/\.]+$/.test(val) && !val.startsWith("http") && !val.startsWith("data:");
       const isUrl = val.startsWith("http://") || val.startsWith("https://");
@@ -74,16 +61,12 @@ export const imageUrlSchema = z
   .optional()
   .nullable();
 
-// Array of image URLs/storage keys
 export const imageArraySchema = z
   .array(imageUrlSchema)
   .max(50, "Too many images")
   .optional()
   .nullable();
 
-/**
- * Persisted image reference only — no data:/blob: (must be uploaded to R2 first).
- */
 export const storedImageRefSchema = z
   .string()
   .min(1)
@@ -107,22 +90,17 @@ export const transactionBillImagesSchema = z
   .optional()
   .nullable();
 
-/** Customer / udhar photo arrays (larger limit than transaction bills) */
 export const persistedImageArraySchema = z
   .array(storedImageRefSchema)
   .max(50, "Too many images")
   .optional()
   .nullable();
 
-/** Optional cleared image: null, or a persisted storage/http ref */
 export const persistedSingleImageFieldSchema = z.preprocess(val => {
   if (val === "") return null;
   return val;
 }, z.union([z.null(), storedImageRefSchema]).optional());
 
-/**
- * One payment row — receipt URLs must be persisted refs (uploaded to R2 / ImageKit).
- */
 export const paymentRecordSchema = z
   .object({
     id: z.string().max(120).optional().nullable(),
@@ -137,16 +115,12 @@ export const paymentRecordSchema = z
   })
   .passthrough();
 
-// JSONB payments array (transactions + udhar)
 export const paymentsArraySchema = z
   .array(paymentRecordSchema)
   .max(100, "Too many payment records")
   .optional()
   .nullable();
 
-/**
- * Validates persisted image fields on partial PUT bodies. Mutates `body` in place with parsed values.
- */
 export function validatePersistedImagesOnPutBody(body) {
   if (!body || typeof body !== "object") return { ok: true };
 
@@ -190,9 +164,6 @@ export function validatePersistedImagesOnPutBody(body) {
   return { ok: true };
 }
 
-// ==================== ENTITY SCHEMAS ====================
-
-// Supplier validation schema
 export const supplierSchema = z.object({
   id: uuidSchema.optional(),
   name: optionalNameSchema,
@@ -207,7 +178,6 @@ export const supplierSchema = z.object({
   notes: longTextSchema,
 });
 
-// Transaction validation schema
 export const transactionSchema = z.object({
   id: uuidSchema.optional(),
   supplierId: uuidSchema.optional().nullable(),
@@ -223,7 +193,6 @@ export const transactionSchema = z.object({
   billImages: transactionBillImagesSchema,
 });
 
-// Customer validation schema
 export const customerSchema = z.object({
   id: uuidSchema.optional(),
   name: nameSchema,
@@ -235,7 +204,6 @@ export const customerSchema = z.object({
   totalPending: amountSchema,
 });
 
-// Udhar validation schema
 export const udharSchema = z.object({
   id: uuidSchema.optional(),
   customerId: uuidSchema.optional().nullable(),
@@ -254,7 +222,6 @@ export const udharSchema = z.object({
   notes: longTextSchema,
 });
 
-// Income validation schema
 export const incomeSchema = z.object({
   id: uuidSchema.optional(),
   date: dateSchema,
@@ -265,12 +232,6 @@ export const incomeSchema = z.object({
   description: longTextSchema,
 });
 
-// ==================== VALIDATION HELPERS ====================
-
-/**
- * Validate request body against a schema
- * Returns { success: true, data } or { success: false, error }
- */
 export function validateBody(body, schema) {
   try {
     const result = schema.safeParse(body);
@@ -278,7 +239,6 @@ export function validateBody(body, schema) {
       return { success: true, data: result.data };
     }
 
-    // Format Zod errors into readable message
     const errors = result.error.errors.map(err => {
       const path = err.path.join(".");
       return path ? `${path}: ${err.message}` : err.message;
@@ -290,23 +250,16 @@ export function validateBody(body, schema) {
   }
 }
 
-/**
- * Validate and sanitize a single field
- */
 export function sanitizeString(value, maxLength = 500) {
   if (value === null || value === undefined) return null;
   if (typeof value !== "string") return String(value).slice(0, maxLength);
 
-  // Remove potential XSS characters and trim
   return value
-    .replace(/<[^>]*>/g, "") // Remove HTML tags
+    .replace(/<[^>]*>/g, "") 
     .trim()
     .slice(0, maxLength);
 }
 
-/**
- * Validate UUID parameter
- */
 export function validateUUID(id) {
   const result = uuidSchema.safeParse(id);
   return result.success;

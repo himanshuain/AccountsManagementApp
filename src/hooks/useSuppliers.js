@@ -19,11 +19,6 @@ const SUPPLIERS_KEY = ["suppliers"];
 const TRANSACTIONS_KEY = ["transactions"];
 const STATS_KEY = ["stats"];
 
-/**
- * @param {Object} options
- * @param {boolean} options.fetchAll - If true, fetches all suppliers in one request (home page, search)
- * @param {boolean} options.enabled - If false, skips all network work
- */
 export function useSuppliers({ fetchAll = false, enabled = true } = {}) {
   const queryClient = useQueryClient();
 
@@ -106,7 +101,6 @@ export function useSuppliers({ fetchAll = false, enabled = true } = {}) {
     return data?.pages?.[0]?.pagination?.total ?? suppliers.length;
   }, [data, suppliers.length, fetchAll]);
 
-  // Add supplier mutation with optimistic update
   const addMutation = useMutation({
     mutationFn: async supplierData => {
       const response = await fetch("/api/suppliers", {
@@ -152,7 +146,6 @@ export function useSuppliers({ fetchAll = false, enabled = true } = {}) {
     },
   });
 
-  // Update supplier mutation with optimistic update
   const updateMutation = useMutation({
     mutationFn: async ({ id, updates }) => {
       const response = await fetch(`/api/suppliers/${id}`, {
@@ -188,7 +181,6 @@ export function useSuppliers({ fetchAll = false, enabled = true } = {}) {
     },
   });
 
-  // Delete supplier mutation with optimistic update
   const deleteMutation = useMutation({
     mutationFn: async id => {
       const response = await fetch(`/api/suppliers/${id}`, {
@@ -286,7 +278,6 @@ export function useSuppliers({ fetchAll = false, enabled = true } = {}) {
     queryClient.invalidateQueries({ queryKey: SUPPLIERS_KEY });
   }, [queryClient]);
 
-  // Load all remaining pages (for components that need complete data)
   const loadAll = useCallback(async () => {
     let hasMore = true;
     let safety = 0;
@@ -310,7 +301,6 @@ export function useSuppliers({ fetchAll = false, enabled = true } = {}) {
     searchSuppliers,
     getSupplierById,
     refresh,
-    // Pagination helpers
     totalCount,
     fetchNextPage,
     hasNextPage,

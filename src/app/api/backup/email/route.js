@@ -4,11 +4,10 @@ import { Resend } from "resend";
 import { format } from "date-fns";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60; // Allow up to 60 seconds for email sending
+export const maxDuration = 60; 
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
-// Helper to convert snake_case to camelCase
 const toCamelCase = obj => {
   if (!obj || typeof obj !== "object") return obj;
   if (Array.isArray(obj)) return obj.map(toCamelCase);
@@ -20,7 +19,6 @@ const toCamelCase = obj => {
   }, {});
 };
 
-// Helper to log backup
 async function logBackup(supabase, logData) {
   try {
     await supabase.from("backup_logs").insert(logData);
@@ -29,7 +27,6 @@ async function logBackup(supabase, logData) {
   }
 }
 
-// Helper to create backup data
 async function createBackupData(supabase) {
   const [suppliersResult, transactionsResult, customersResult, udharResult, incomeResult] =
     await Promise.all([
@@ -65,9 +62,6 @@ async function createBackupData(supabase) {
   return { backup, counts };
 }
 
-/**
- * POST: Send backup to email address
- */
 export async function POST(request) {
   try {
     if (!isSupabaseConfigured()) {
@@ -80,7 +74,6 @@ export async function POST(request) {
     const body = await request.json();
     const { email, type = "manual_email" } = body;
 
-    // Validate email
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { success: false, error: "Valid email address is required" },
@@ -100,16 +93,13 @@ export async function POST(request) {
 
     const supabase = getServerClient();
 
-    // Create backup data
     const { backup, counts } = await createBackupData(supabase);
     const jsonString = JSON.stringify(backup, null, 2);
     const fileSizeBytes = new Blob([jsonString]).size;
     const filename = `shop-backup-${format(new Date(), "yyyy-MM-dd-HHmm")}.json`;
 
-    // Calculate totals for email summary
     const totalRecords = Object.values(counts).reduce((sum, c) => sum + c, 0);
 
-    // Send email with backup attachment
     const { error: emailError } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || "Backup <onboarding@resend.dev>",
       to: email,
@@ -153,7 +143,6 @@ export async function POST(request) {
     });
 
     if (emailError) {
-      // Log failed backup
       await logBackup(supabase, {
         type,
         status: "failed",
@@ -170,7 +159,6 @@ export async function POST(request) {
       );
     }
 
-    // Log successful backup
     await logBackup(supabase, {
       type,
       status: "success",

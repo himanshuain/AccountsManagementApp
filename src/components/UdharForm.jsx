@@ -67,7 +67,6 @@ export function UdharForm({
     }
   }, [open, quickCaptureData]);
 
-  // Get today's date in local timezone (YYYY-MM-DD format)
   const today = getLocalDate();
 
   const defaultFormValues = {
@@ -99,17 +98,14 @@ export function UdharForm({
     }
   }, [open, initialData?.id]);
 
-  // Handle initialData changes - separate effect for better reactivity
   useEffect(() => {
     if (open && initialData) {
-      // Set khataPhotos from initialData
       if (initialData.khataPhotos && initialData.khataPhotos.length > 0) {
         setKhataPhotos(initialData.khataPhotos);
       }
       if (initialData.customerId) {
         setSelectedCustomerId(initialData.customerId);
       }
-      // Calculate total from old cash+online or use amount directly
       const totalAmount =
         initialData.amount || (initialData.cashAmount || 0) + (initialData.onlineAmount || 0);
       reset({
@@ -121,7 +117,6 @@ export function UdharForm({
     }
   }, [open, initialData, reset]);
 
-  // Reset form state when opening without initialData
   useEffect(() => {
     if (open && !initialData && !quickCaptureData?.images?.length) {
       setKhataPhotos([]);
@@ -129,10 +124,8 @@ export function UdharForm({
       setSelectedCustomerId(defaultCustomerId || "");
       reset(defaultFormValues);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, defaultCustomerId, quickCaptureData]);
 
-  // Helper function to convert base64 data URL to File
   const base64ToFile = (dataUrl, filename) => {
     const arr = dataUrl.split(",");
     const mime = arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
@@ -195,7 +188,6 @@ export function UdharForm({
         customerId: selectedCustomerId,
         khataPhotos: uploadedPhotos,
         amount: Number(data.amount) || 0,
-        // Keep for backward compatibility
         cashAmount: Number(data.amount) || 0,
         onlineAmount: 0,
       });
@@ -350,7 +342,6 @@ export function UdharForm({
                 {...register("amount", { required: "Amount is required" })}
                 placeholder="0"
                 disabled={!isOnline}
-                autoFocus={!isEdit}
                 className={`input-hero h-14 pl-12 font-mono text-3xl font-bold tabular-nums tracking-tight ${NO_SPIN_INPUT}`}
               />
             </div>

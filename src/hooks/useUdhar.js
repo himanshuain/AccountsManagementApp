@@ -11,21 +11,15 @@ const UDHAR_KEY = ["udhar"];
 const CUSTOMERS_KEY = ["customers"];
 const STATS_KEY = ["stats"];
 
-/**
- * Hook to fetch and manage udhar records
- * @param {Object} options - Hook options
- * @param {boolean} options.fetchAll - If true, fetches all data without pagination (for home page)
- */
 export function useUdhar({ fetchAll = false, enabled = true } = {}) {
   const queryClient = useQueryClient();
 
   const queryKey = fetchAll ? [...UDHAR_KEY, { fetchAll }] : UDHAR_KEY;
 
-  // Fetch ALL udhar in one request (no pagination)
   const allDataQuery = useQuery({
     queryKey,
     queryFn: async () => {
-      const response = await fetch(`/api/udhar?limit=0`); // limit=0 means no pagination
+      const response = await fetch(`/api/udhar?limit=0`); 
       if (!response.ok) {
         throw new Error("Failed to fetch udhar");
       }
@@ -39,7 +33,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     refetchOnMount: true,
   });
 
-  // Fetch udhar with pagination using infinite query
   const paginatedQuery = useInfiniteQuery({
     queryKey: UDHAR_KEY,
     queryFn: async ({ pageParam = 1 }) => {
@@ -67,7 +60,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     refetchOnMount: true,
   });
 
-  // Use the appropriate data source based on fetchAll option
   const {
     data,
     isLoading: loading,
@@ -88,7 +80,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       }
     : paginatedQuery;
 
-  // Flatten pages for paginated query, or use data directly for fetchAll
   const udharList = useMemo(() => {
     if (fetchAll) {
       return data || [];
@@ -97,7 +88,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     return data.pages.flatMap(page => page.data);
   }, [data, fetchAll]);
 
-  // Get total count from the first page's pagination
   const totalCount = useMemo(() => {
     if (fetchAll) {
       return udharList.length;
@@ -105,7 +95,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     return data?.pages?.[0]?.pagination?.total ?? udharList.length;
   }, [data, udharList.length, fetchAll]);
 
-  // Add udhar mutation - directly to cloud
   const addMutation = useMutation({
     mutationFn: async udharData => {
       const response = await fetch("/api/udhar", {
@@ -120,14 +109,12 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       return response.json();
     },
     onSuccess: () => {
-      // Refetch all udhar queries immediately
       queryClient.refetchQueries({ queryKey: UDHAR_KEY, type: "all" });
       queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
       queryClient.invalidateQueries({ queryKey: STATS_KEY });
     },
   });
 
-  // Update udhar mutation - directly to cloud
   const updateMutation = useMutation({
     mutationFn: async ({ id, updates }) => {
       const response = await fetch(`/api/udhar/${id}`, {
@@ -142,14 +129,12 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       return response.json();
     },
     onSuccess: () => {
-      // Refetch all udhar queries immediately
       queryClient.refetchQueries({ queryKey: UDHAR_KEY, type: "all" });
       queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
       queryClient.invalidateQueries({ queryKey: STATS_KEY });
     },
   });
 
-  // Delete udhar mutation with optimistic update
   const deleteMutation = useMutation({
     mutationFn: async id => {
       const response = await fetch(`/api/udhar/${id}`, {
@@ -162,11 +147,8 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       return id;
     },
     onMutate: async id => {
-      // Cancel any outgoing refetches to avoid overwriting optimistic update
       await queryClient.cancelQueries({ queryKey: UDHAR_KEY });
-      // Snapshot the previous value
       const previousData = queryClient.getQueryData(UDHAR_KEY);
-      // Optimistically remove the item
       queryClient.setQueryData(UDHAR_KEY, old => {
         if (!old?.pages) return old;
         return {
@@ -180,11 +162,9 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       return { previousData };
     },
     onError: (err, id, context) => {
-      // Roll back on error
       queryClient.setQueryData(UDHAR_KEY, context?.previousData);
     },
     onSettled: () => {
-      // Refetch all udhar queries immediately
       queryClient.refetchQueries({ queryKey: UDHAR_KEY, type: "all" });
       queryClient.invalidateQueries({ queryKey: CUSTOMERS_KEY });
       queryClient.invalidateQueries({ queryKey: STATS_KEY });
@@ -245,7 +225,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       const effectiveAmount = amount;
       const newPaidAmount = currentPaid + effectiveAmount;
 
-      // Support both single URL (string) and array of URLs
       const receipts = receiptUrls
         ? Array.isArray(receiptUrls)
           ? receiptUrls
@@ -257,8 +236,8 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
         id: crypto.randomUUID(),
         amount: amount,
         date: paidAt,
-        receiptUrl: receipts[0] || null, // Keep for backward compatibility
-        receiptUrls: receipts, // New field for multiple receipts
+        receiptUrl: receipts[0] || null, 
+        receiptUrls: receipts, 
         notes: notes,
         isReturn: isReturn,
         ...(lumpsum?.lumpsumId
@@ -291,7 +270,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       const currentPaid = udhar.paidAmount || (udhar.paidCash || 0) + (udhar.paidOnline || 0);
       const remainingAmount = totalAmount - currentPaid;
 
-      // Support both single URL (string) and array of URLs
       const receipts = receiptUrls
         ? Array.isArray(receiptUrls)
           ? receiptUrls
@@ -305,8 +283,8 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
           id: crypto.randomUUID(),
           amount: remainingAmount,
           date: dateToUse,
-          receiptUrl: receipts[0] || null, // Keep for backward compatibility
-          receiptUrls: receipts, // New field for multiple receipts
+          receiptUrl: receipts[0] || null, 
+          receiptUrls: receipts, 
           isFinalPayment: true,
         });
       }
@@ -322,7 +300,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     [udharList, updateUdhar]
   );
 
-  // Update a specific payment in an udhar record
   const updatePayment = useCallback(
     async (udharId, paymentId, paymentUpdates) => {
       const udhar = udharList.find(u => u.id === udharId);
@@ -335,7 +312,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
         return { success: false, error: "Payment not found" };
       }
 
-      // Get the old payment amount to calculate the difference
       const oldPayment = payments[paymentIndex];
       const oldAmount = Number(oldPayment.amount) || 0;
       const newAmount = Number(paymentUpdates.amount) || oldAmount;
@@ -347,7 +323,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
       const newEffective = newAmount;
       const amountDiff = newEffective - oldEffective;
 
-      // Update the payment
       payments[paymentIndex] = {
         ...oldPayment,
         ...paymentUpdates,
@@ -355,7 +330,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
         isReturn: newIsReturn,
       };
 
-      // Recalculate paid amount
       const currentPaid = udhar.paidAmount || (udhar.paidCash || 0) + (udhar.paidOnline || 0);
       const newPaidAmount = currentPaid + amountDiff;
       const totalAmount = udhar.amount || (udhar.cashAmount || 0) + (udhar.onlineAmount || 0);
@@ -373,7 +347,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     [udharList, updateUdhar]
   );
 
-  // Delete a specific payment from an udhar record
   const deletePayment = useCallback(
     async (udharId, paymentId) => {
       const udhar = udharList.find(u => u.id === udharId);
@@ -593,7 +566,6 @@ export function useUdhar({ fetchAll = false, enabled = true } = {}) {
     filterByDateRange,
     sortByAmount,
     refresh,
-    // Pagination helpers (only relevant when fetchAll=false)
     totalCount,
     fetchNextPage,
     hasNextPage,

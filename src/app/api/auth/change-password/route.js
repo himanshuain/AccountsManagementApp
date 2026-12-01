@@ -3,13 +3,11 @@ import { cookies } from "next/headers";
 import { getServerClient, isSupabaseConfigured } from "@/lib/supabase";
 import { hashPassword, verifyPassword, validatePasswordStrength } from "@/lib/password";
 
-// Helper to increment session version (to logout all other devices)
 async function incrementSessionVersion() {
   if (!isSupabaseConfigured()) return;
 
   try {
     const supabase = getServerClient();
-    // Get current version
     const { data: currentData } = await supabase
       .from("app_settings")
       .select("value")
@@ -19,7 +17,6 @@ async function incrementSessionVersion() {
     const currentVersion = parseInt(currentData?.value || "1", 10);
     const newVersion = String(currentVersion + 1);
 
-    // Upsert the new version
     await supabase.from("app_settings").upsert(
       {
         key: "session_version",
@@ -54,7 +51,6 @@ export async function POST(request) {
       );
     }
 
-    // Validate password strength
     const { valid, errors } = validatePasswordStrength(newPassword);
     if (!valid) {
       return NextResponse.json({ success: false, error: errors[0] }, { status: 400 });
@@ -62,7 +58,6 @@ export async function POST(request) {
 
     const supabase = getServerClient();
 
-    // Try to get existing password (check both new 'app_password' and legacy 'app_pin' keys)
     let existingSettings = null;
     let settingsKey = "app_password";
 
@@ -73,7 +68,6 @@ export async function POST(request) {
       .single();
 
     if (passwordFetchError && passwordFetchError.code === "PGRST116") {
-      // No app_password, try legacy app_pin
       const { data: pinSettings, error: pinFetchError } = await supabase
         .from("app_settings")
         .select("*")
@@ -89,7 +83,6 @@ export async function POST(request) {
     }
 
     if (!existingSettings) {
-      // No existing password in database - check against ENV variable
       const envPassword = process.env.APP_PASSWORD || process.env.APP_PIN || "admin123";
       const { valid: envPasswordValid } = await verifyPassword(currentPassword, envPassword);
       if (currentPassword && !envPasswordValid) {
@@ -99,10 +92,8 @@ export async function POST(request) {
         );
       }
 
-      // Hash the new password before storing
       const hashedNewPassword = await hashPassword(newPassword);
 
-      // Insert new setting with hashed password
       const { error: insertError } = await supabase
         .from("app_settings")
         .insert({ key: "app_password", value: hashedNewPassword });
@@ -118,17 +109,15 @@ export async function POST(request) {
         );
       }
 
-      // Increment session version to logout other devices
       const newSessionVersion = await incrementSessionVersion();
 
-      // Update the current session's version cookie
       if (newSessionVersion) {
         const cookieStore = await cookies();
         cookieStore.set("shop_session_version", newSessionVersion, {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
           sameSite: "lax",
-          maxAge: 7 * 24 * 60 * 60, // 7 days
+          maxAge: 7 * 24 * 60 * 60, 
           path: "/",
         });
       }
@@ -136,7 +125,6 @@ export async function POST(request) {
       return NextResponse.json({ success: true, loggedOutOtherDevices: true });
     }
 
-    // Verify current password (handles both hashed and legacy plaintext)
     const storedPassword =
       existingSettings?.value || process.env.APP_PASSWORD || process.env.APP_PIN || "admin123";
     const { valid: currentPasswordValid } = await verifyPassword(currentPassword, storedPassword);
@@ -147,15 +135,11 @@ export async function POST(request) {
       );
     }
 
-    // Hash the new password before storing
     const hashedNewPassword = await hashPassword(newPassword);
 
-    // If we were using legacy app_pin, migrate to app_password
     if (settingsKey === "app_pin") {
-      // Delete the old app_pin entry
       await supabase.from("app_settings").delete().eq("key", "app_pin");
 
-      // Insert new app_password entry
       const { error: insertError } = await supabase
         .from("app_settings")
         .insert({
@@ -172,7 +156,6 @@ export async function POST(request) {
         );
       }
     } else {
-      // Update password with hashed value
       const { error: updateError } = await supabase
         .from("app_settings")
         .update({ value: hashedNewPassword, updated_at: new Date().toISOString() })
@@ -187,17 +170,15 @@ export async function POST(request) {
       }
     }
 
-    // Increment session version to logout other devices
     const newSessionVersion = await incrementSessionVersion();
 
-    // Update the current session's version cookie
     if (newSessionVersion) {
       const cookieStore = await cookies();
       cookieStore.set("shop_session_version", newSessionVersion, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60, // 7 days
+        maxAge: 7 * 24 * 60 * 60, 
         path: "/",
       });
     }

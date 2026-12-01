@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
@@ -149,7 +148,7 @@ function ReceiptThumb({ src, alt, onClick }) {
       onClick={onClick}
       className="relative h-12 w-12 cursor-pointer overflow-hidden rounded-xl border border-border bg-muted transition-opacity hover:opacity-80"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {}
       <img
         src={src}
         alt={alt}
@@ -160,7 +159,6 @@ function ReceiptThumb({ src, alt, onClick }) {
   );
 }
 
-// Transaction Detail Modal — Carousel on top, drawer below (Instagram-style)
 function TransactionDetailModal({
   txn,
   isSupplier,
@@ -269,7 +267,7 @@ function TransactionDetailModal({
     >
       <div className="md:grid md:h-full md:min-h-0 md:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] md:overflow-hidden">
         <div className="md:flex md:min-h-0 md:items-center md:justify-center md:p-5">
-      {/* Image Carousel or Amount Hero */}
+      {}
       {hasImages ? (
         <SwipeCarousel
           images={resolvedImages}
@@ -302,7 +300,7 @@ function TransactionDetailModal({
 
         </div>
         <div className="md:min-h-0 md:overflow-y-auto md:overscroll-contain md:py-4">
-      {/* Amount card */}
+      {}
       <div className="px-4">
         <div
           className={cn(
@@ -341,7 +339,7 @@ function TransactionDetailModal({
         </div>
       </div>
 
-      {/* Details */}
+      {}
       <div className="space-y-4 px-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
@@ -393,7 +391,7 @@ function TransactionDetailModal({
           </div>
         )}
 
-        {/* Payment Timeline */}
+        {}
         <div className="border-t border-border pt-4">
           <button
             onClick={() => setShowPayments(!showPayments)}
@@ -595,7 +593,6 @@ function TransactionDetailModal({
   );
 }
 
-/** @param {'oldest' | 'newest'} order */
 function sortTransactionsChronologically(list, order = "oldest") {
   const cmp = (a, b) => {
     const dateDiff = new Date(a.date) - new Date(b.date);
@@ -608,7 +605,6 @@ function sortTransactionsChronologically(list, order = "oldest") {
   return order === "newest" ? sorted.reverse() : sorted;
 }
 
-/** Tiled + stamp watermark for fully paid bills (list card, drawer). */
 function PaidBillWatermark({ stampClassName, compact = false }) {
   const stampSize = compact ? "h-11 w-11" : "h-[4.75rem] w-[4.75rem]";
   const stampText = compact ? "text-[6px] tracking-[0.12em]" : "text-[7px] tracking-[0.14em]";
@@ -654,7 +650,6 @@ function PaidBillWatermark({ stampClassName, compact = false }) {
   );
 }
 
-/** Payment slice / bill pending (denominator = due after default, due before for lumpsum rows). */
 function LedgerPaidBillAmounts({
   paid,
   dueAfter,
@@ -710,7 +705,6 @@ function LatestPaymentBadge({ className }) {
   );
 }
 
-/** Paid so far / bill total — green paid, bold total. */
 function BillPaidTotalSlash({ paid, total, className, size = "sm", isReturn = false }) {
   const paidN = Number(paid) || 0;
   const totalN = Number(total) || 0;
@@ -744,7 +738,6 @@ function getBillLabel(txn) {
   }
 }
 
-/** Flat payment rows for supplier profile → Payments tab */
 function buildSupplierPaymentLedger(transactions) {
   const entries = [];
   for (const txn of transactions) {
@@ -775,7 +768,6 @@ function buildSupplierPaymentLedger(transactions) {
   return entries;
 }
 
-/** @param {'oldest' | 'newest'} order */
 function sortPaymentLedgerChronologically(entries, order = "oldest") {
   const cmp = (a, b) => {
     const dateDiff = new Date(a.payment.date || 0) - new Date(b.payment.date || 0);
@@ -961,7 +953,6 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
       await onUndoLumpsum(group.children);
       setConfirmUndo(false);
     } catch {
-      /* toast handled by parent */
     } finally {
       setIsUndoing(false);
     }
@@ -1181,7 +1172,6 @@ function SupplierPaymentLedger({ groups, onGoToBill, onUndoLumpsum, onEditLumpsu
   );
 }
 
-// Transaction Bubble Component with Pay Button
 const TransactionBubble = React.forwardRef(function TransactionBubble(
   { txn, isSupplier, onTap, onPay, onViewImages, isPaid, isHighlighted },
   ref
@@ -1476,7 +1466,6 @@ export default function PersonChatPage() {
       try {
         sessionStorage.setItem(`${SUPPLIER_PROFILE_TAB_KEY}:${id}`, tab);
       } catch {
-        /* ignore */
       }
       const next = new URLSearchParams(searchParams.toString());
       if (tab === "bills") next.delete("tab");
@@ -1497,7 +1486,6 @@ export default function PersonChatPage() {
 
   const profileRouteKey = `${type}/${id}`;
 
-  // Data hooks - fetchAll: true ensures we load all transactions for accurate filtering
   const {
     suppliers,
     loading: suppliersLoading,
@@ -1563,18 +1551,14 @@ export default function PersonChatPage() {
     layoutKey: profileRouteKey,
   });
 
-  // Get transactions for this person (sorted oldest first for chat view)
-  // For same-date transactions, sort by createdAt timestamp (newest at bottom)
   const personTransactions = useMemo(() => {
     const sortByDateAndTime = (a, b) => {
-      // First sort by date
       const dateA = new Date(a.date);
       const dateB = new Date(b.date);
       const dateDiff = dateA - dateB;
 
       if (dateDiff !== 0) return dateDiff;
 
-      // For same date, sort by createdAt timestamp (oldest first, newest at bottom)
       const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return timeA - timeB;
@@ -1586,7 +1570,6 @@ export default function PersonChatPage() {
     return udharList.filter(u => u.customerId === id).sort(sortByDateAndTime);
   }, [isSupplier, transactions, udharList, id]);
 
-  // Filter transactions based on search query
   const filteredTransactions = useMemo(() => {
     if (!searchQuery.trim()) return personTransactions;
 
@@ -1606,16 +1589,13 @@ export default function PersonChatPage() {
     [filteredTransactions, billsSortOrder]
   );
 
-  // Calculate totals - including partial payments
   const totals = useMemo(() => {
     const total = personTransactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
-    // Calculate paid amount including partial payments
     const paid = personTransactions.reduce((sum, t) => {
       if (t.paymentStatus === "paid" || t.status === "paid") {
         return sum + (Number(t.amount) || 0);
       }
-      // Sum up partial payments if available
       const paidAmount =
         Number(t.paidAmount) ||
         (t.payments || []).reduce((pSum, p) => pSum + (Number(p.amount) || 0), 0);
@@ -1628,7 +1608,6 @@ export default function PersonChatPage() {
     return { total, paid, pending, progress };
   }, [personTransactions]);
 
-  // Pending items sorted earliest first (for lumpsum payment)
   const pendingItems = useMemo(() => {
     return personTransactions
       .filter(t => (t.paymentStatus || t.status) !== "paid")
@@ -1653,7 +1632,6 @@ export default function PersonChatPage() {
       .sort((a, b) => new Date(a.date) - new Date(b.date));
   }, [personTransactions]);
 
-  // Group transactions by date for chat view (oldest first, newest at bottom)
   const groupedByDate = useMemo(() => {
     const groups = [];
     let currentDate = null;
@@ -1747,7 +1725,6 @@ export default function PersonChatPage() {
     [personTransactions, dispatch]
   );
 
-  // Track if we've already processed the highlight to prevent re-triggering on refresh
   const highlightProcessedRef = useRef(false);
   const editTxnProcessedRef = useRef(false);
 
@@ -1757,13 +1734,10 @@ export default function PersonChatPage() {
     editTxnProcessedRef.current = false;
   }, [profileRouteKey, resetOverlays]);
 
-  // Scroll to highlighted transaction or bottom on load
   useEffect(() => {
     if (highlightTxnId && txnRefs.current[highlightTxnId] && !highlightProcessedRef.current) {
-      // Mark as processed to prevent re-triggering
       highlightProcessedRef.current = true;
 
-      // Scroll to the highlighted transaction
       setTimeout(() => {
         txnRefs.current[highlightTxnId]?.scrollIntoView({
           behavior: getPreferredScrollBehavior(),
@@ -1771,16 +1745,13 @@ export default function PersonChatPage() {
         });
         setHighlightedTxn(highlightTxnId);
 
-        // Clear the URL param to prevent re-triggering on refresh
         const newUrl = new URL(window.location.href);
         newUrl.searchParams.delete("txnId");
         window.history.replaceState({}, "", newUrl.pathname);
 
-        // Clear highlight after animation
         setTimeout(() => setHighlightedTxn(null), 3000);
       }, 300);
     } else if (scrollRef.current && !highlightTxnId && personTransactions.length > 0) {
-      // Both sort modes put the "start" of the list at the top (newest or oldest).
       setTimeout(() => {
         if (scrollRef.current) {
           scrollRef.current.scrollTop = 0;
@@ -1789,7 +1760,6 @@ export default function PersonChatPage() {
     }
   }, [personTransactions.length, highlightTxnId, billsSortOrder]);
 
-  // Open edit form when linked from broken-bills repair flow (?editTxn=)
   useEffect(() => {
     if (!editTxnId || editTxnProcessedRef.current || personTransactions.length === 0) return;
 
@@ -1809,12 +1779,10 @@ export default function PersonChatPage() {
     window.history.replaceState({}, "", newUrl.pathname + newUrl.search);
   }, [editTxnId, personTransactions, isSupplier, dispatch]);
 
-  // Keep selectedTransaction in sync with updated data from personTransactions
   useEffect(() => {
     if (selectedTransaction) {
       const updatedTxn = personTransactions.find(t => t.id === selectedTransaction.id);
       if (updatedTxn) {
-        // Create a simple hash of receipts to compare
         const getPaymentsFingerprint = txn => {
           const payments = txn.payments || [];
           return payments
@@ -1863,14 +1831,12 @@ export default function PersonChatPage() {
     })();
   }, [isSupplier, personTransactions, updateTransaction]);
 
-  // Handle phone call
   const handleCall = useCallback(() => {
     if (person?.phone) {
       window.location.href = `tel:${person.phone}`;
     }
   }, [person?.phone]);
 
-  // Handle UPI payment
   const handleUpiPay = useCallback(() => {
     if (person?.upiId) {
       const amount = totals.pending > 0 ? totals.pending : "";
@@ -1879,7 +1845,6 @@ export default function PersonChatPage() {
     }
   }, [person, totals.pending]);
 
-  // Copy UPI ID
   const handleCopyUpi = useCallback(async () => {
     if (person?.upiId) {
       await navigator.clipboard.writeText(person.upiId);
@@ -1889,11 +1854,8 @@ export default function PersonChatPage() {
     }
   }, [person?.upiId]);
 
-  // Track if we just added a transaction
   const justAddedRef = useRef(false);
 
-  // Scroll once after the list reflects an added udhar. Avoid overlapping
-  // fallback timers, which could make the list jump.
   useEffect(() => {
     if (!justAddedRef.current || personTransactions.length === 0) return;
     justAddedRef.current = false;
@@ -1915,7 +1877,6 @@ export default function PersonChatPage() {
     });
   }, [billsSortOrder]);
 
-  // Handle add transaction
   const handleAddTransaction = async data => {
     const result = await addTransaction({ ...data, supplierId: id });
     if (result.success) {
@@ -1928,7 +1889,6 @@ export default function PersonChatPage() {
     }
   };
 
-  // Handle add udhar
   const handleAddUdhar = async data => {
     justAddedRef.current = true;
     const result = await addUdhar({ ...data, customerId: id });
@@ -1941,7 +1901,6 @@ export default function PersonChatPage() {
     }
   };
 
-  // Handle edit person
   const handleEditPerson = async data => {
     const updateFn = isSupplier ? updateSupplier : updateCustomer;
     const result = await updateFn(id, data);
@@ -1953,9 +1912,8 @@ export default function PersonChatPage() {
     }
   };
 
-  // Handle delete person
   const handleDeletePerson = async () => {
-    setIsDeleting(true); // Set before delete to prevent "not found" flash
+    setIsDeleting(true); 
     const deleteFn = isSupplier ? deleteSupplier : deleteCustomer;
     const result = await deleteFn(id);
     if (result.success) {
@@ -1967,7 +1925,6 @@ export default function PersonChatPage() {
     }
   };
 
-  // Handle delete transaction
   const handleDeleteTransaction = async () => {
     if (!transactionToDelete) return;
 
@@ -1983,7 +1940,6 @@ export default function PersonChatPage() {
     }
   };
 
-  // Handle transaction edit
   const handleEditTransaction = txn => {
     if (isSupplier) {
       dispatch({ type: "OPEN_TRANSACTION_FORM", payload: { editing: txn } });
@@ -1992,7 +1948,6 @@ export default function PersonChatPage() {
     }
   };
 
-  // Handle view images
   const handleViewImages = (images, startIndex = 0) => {
     dispatch({
       type: "OPEN_IMAGE_VIEWER",
@@ -2000,7 +1955,6 @@ export default function PersonChatPage() {
     });
   };
 
-  // Handle opening payment form
   const handleOpenPaymentForm = useCallback(
     txn => {
       dispatch({ type: "OPEN_PAYMENT", payload: txn });
@@ -2008,7 +1962,6 @@ export default function PersonChatPage() {
     [dispatch]
   );
 
-  // Handle lumpsum payment across multiple bills
   const handleLumpsumPay = useCallback(
     async payments => {
       for (const payment of payments) {
@@ -2050,7 +2003,6 @@ export default function PersonChatPage() {
     [isSupplier, recordTransactionPayment, recordUdharPayment]
   );
 
-  // Handle recording a payment
   const handleRecordPayment = useCallback(
     async (
       amount,
@@ -2065,7 +2017,6 @@ export default function PersonChatPage() {
       setIsSubmittingPayment(true);
       try {
         let result;
-        // Pass receipt images as receiptUrls array
         const receiptUrl = receiptImages.length > 0 ? receiptImages : null;
 
         if (isSupplier) {
@@ -2099,7 +2050,6 @@ export default function PersonChatPage() {
         if (result.success) {
           toast.success(isFullPayment ? "Marked as fully paid" : "Payment recorded");
           dispatch({ type: "CLOSE_PAYMENT" });
-          // Keep the detail dialog open - data will refresh from React Query
         } else {
           toast.error(result.error || "Failed to record payment");
         }
@@ -2120,7 +2070,6 @@ export default function PersonChatPage() {
     ]
   );
 
-  // Handle deleting a payment
   const handleDeletePayment = useCallback(
     async (txnId, paymentId) => {
       try {
@@ -2184,7 +2133,6 @@ export default function PersonChatPage() {
     [isSupplier, replaceTransactionLumpsum, replaceUdharLumpsum]
   );
 
-  // Handle opening payment edit modal
   const handleOpenEditPayment = useCallback(
     (payment, txn) => {
       dispatch({ type: "OPEN_EDIT_PAYMENT", payload: { payment, txn } });
@@ -2192,7 +2140,6 @@ export default function PersonChatPage() {
     [dispatch]
   );
 
-  // Handle saving edited payment
   const handleSavePaymentEdit = useCallback(
     async paymentUpdates => {
       if (!editingPayment || !editingPaymentTxn) return;
@@ -2207,9 +2154,7 @@ export default function PersonChatPage() {
           toast.success("Payment updated");
           dispatch({ type: "CLOSE_EDIT_PAYMENT" });
 
-          // Wait a bit for the data to refresh, then update selectedTransaction
           setTimeout(() => {
-            // Find the updated transaction from the refreshed list
             const freshTransactions = isSupplier ? transactions : udharList;
             const updatedTxn = freshTransactions.find(t => t.id === txnId);
             if (updatedTxn && selectedTransaction?.id === txnId) {
@@ -2238,10 +2183,8 @@ export default function PersonChatPage() {
     ]
   );
 
-  // Check loading and not found states
   const isLoading = personLoading;
 
-  // Show loading skeleton while data is being fetched or during deletion
   if (isLoading || isDeleting) {
     return <PersonProfileSkeleton isSupplier={isSupplier} />;
   }
@@ -2269,7 +2212,6 @@ export default function PersonChatPage() {
     );
   }
 
-  // Only show "not found" when resolution finished and entity truly missing
   if (notFound || !person) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
@@ -2286,12 +2228,12 @@ export default function PersonChatPage() {
 
   return (
     <div className="flex h-[100dvh] min-h-0 flex-col overflow-hidden">
-      {/* Header */}
+      {}
       <header
         ref={headerRef}
         className="header-glass fixed top-0 left-0 right-0 z-chrome border-b border-border"
       >
-        {/* Top row — person chrome, or search mode */}
+        {}
         <div className="flex items-center gap-2 px-4 py-3">
           <button
             type="button"
@@ -2467,7 +2409,7 @@ export default function PersonChatPage() {
           </p>
         )}
 
-        {/* Supplier profile tabs */}
+        {}
         {isSupplier && (
           <div className="px-4 pb-1.5">
             <div className="flex rounded-lg bg-muted p-0.5">
@@ -2513,7 +2455,7 @@ export default function PersonChatPage() {
           </div>
         )}
 
-        {/* Summary — stays visible while scrolling */}
+        {}
         <div ref={summaryChromeRef}>
           <div className="px-4 pb-2.5 pt-0.5">
             <div
@@ -2590,7 +2532,7 @@ export default function PersonChatPage() {
         </div>
       </header>
 
-      {/* Bills list or payment ledger */}
+      {}
       <div
         ref={bindProfileScrollRef}
         className="min-h-0 flex-1 space-y-8 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4"
@@ -2718,7 +2660,7 @@ export default function PersonChatPage() {
         onOpenChange={setLumpsumDrawerOpen}
       />
 
-      {/* Transaction Detail Modal */}
+      {}
       {selectedTransaction && (
         <TransactionDetailModal
           txn={selectedTransaction}
@@ -2737,7 +2679,7 @@ export default function PersonChatPage() {
         />
       )}
 
-      {/* Payment Form Modal */}
+      {}
       {paymentFormOpen && paymentTransaction && (
         <PaymentFormModal
           txn={paymentTransaction}
@@ -2747,7 +2689,7 @@ export default function PersonChatPage() {
         />
       )}
 
-      {/* Edit Payment Modal */}
+      {}
       {editingPayment && editingPaymentTxn && (
         <EditPaymentModal
           payment={editingPayment}
@@ -2770,7 +2712,7 @@ export default function PersonChatPage() {
         isSubmitting={isSubmittingLumpsumEdit}
       />
 
-      {/* Profile Sheet */}
+      {}
       {showProfile && (
         <div
           className="fixed inset-0 z-dialog bg-black/60"
@@ -2780,12 +2722,12 @@ export default function PersonChatPage() {
             className="animate-slide-up absolute bottom-0 left-0 right-0 max-h-[80dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl bg-card"
             onClick={e => e.stopPropagation()}
           >
-            {/* Handle */}
+            {}
             <div className="flex justify-center py-3">
               <div className="sheet-handle" />
             </div>
 
-            {/* Avatar & Name */}
+            {}
             <div className="flex flex-col items-center py-6">
               <div
                 className={cn(
@@ -2814,7 +2756,7 @@ export default function PersonChatPage() {
               {person.name && person.companyName && (
                 <p className="text-sm text-muted-foreground">{person.name}</p>
               )}
-              {/* Type badge */}
+              {}
               <span
                 className={cn(
                   "mt-2 rounded-full px-3 py-1 text-xs font-medium",
@@ -2825,9 +2767,9 @@ export default function PersonChatPage() {
               </span>
             </div>
 
-            {/* Contact Info */}
+            {}
             <div className="pb-safe space-y-3 px-4">
-              {/* Phone */}
+              {}
               {person.phone && (
                 <div className="flex items-center justify-between rounded-xl bg-muted p-4">
                   <div>
@@ -2843,7 +2785,7 @@ export default function PersonChatPage() {
                 </div>
               )}
 
-              {/* UPI ID */}
+              {}
               {person.upiId && (
                 <div className="flex items-center justify-between rounded-xl bg-muted p-4">
                   <div>
@@ -2859,7 +2801,7 @@ export default function PersonChatPage() {
                 </div>
               )}
 
-              {/* Actions */}
+              {}
               <div className="grid grid-cols-2 gap-3 pt-4">
                 {person.upiId && (
                   <button
@@ -2876,7 +2818,7 @@ export default function PersonChatPage() {
         </div>
       )}
 
-      {/* Forms */}
+      {}
       {isSupplier ? (
         <>
           <SupplierForm
@@ -2949,7 +2891,7 @@ export default function PersonChatPage() {
         </>
       )}
 
-      {/* Delete Person Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={open => dispatch({ type: "SET_DELETE_DIALOG_OPEN", payload: open })}
@@ -2958,7 +2900,7 @@ export default function PersonChatPage() {
         description={`Are you sure you want to delete "${person.companyName || person.name}"? This will also delete all associated transactions.`}
       />
 
-      {/* Delete Transaction Confirmation */}
+      {}
       <DeleteConfirmDialog
         open={deleteTransactionDialog}
         onOpenChange={open => dispatch({ type: "SET_DELETE_TRANSACTION_DIALOG", payload: open })}
@@ -2971,7 +2913,7 @@ export default function PersonChatPage() {
         }
       />
 
-      {/* Image Viewer */}
+      {}
       <ImageGalleryViewer
         open={imageViewerOpen}
         onOpenChange={open => dispatch({ type: "SET_IMAGE_VIEWER_OPEN", payload: open })}
@@ -2980,7 +2922,7 @@ export default function PersonChatPage() {
         initialIndex={viewerIndex}
       />
 
-      {/* Profile Image Viewer */}
+      {}
       {person?.profilePicture && (
         <ImageViewer
           src={resolveImageUrl(person.profilePicture)}

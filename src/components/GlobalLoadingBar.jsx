@@ -3,10 +3,6 @@
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 
-/**
- * Global loading bar that appears at the top of the app
- * Shows when any data is being fetched or mutations are in progress
- */
 export function GlobalLoadingBar() {
   const isFetching = useIsFetching();
   const isMutating = useIsMutating();
@@ -34,7 +30,7 @@ export function GlobalLoadingBar() {
             }}
             style={{ width: "40%" }}
           />
-          {/* Secondary bar for smoother effect */}
+          {}
           <motion.div
             className="absolute top-0 h-full bg-primary/50"
             initial={{ x: "-100%" }}

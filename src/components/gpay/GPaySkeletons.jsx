@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** Shimmer block — matches `.skeleton-hero` wave used on home */
 export function Sk({ className, ...props }) {
   return <div className={cn("skeleton-hero", className)} {...props} aria-hidden />;
 }
@@ -137,7 +136,7 @@ export function PersonProfileSkeleton({ className, isSupplier = true }) {
       aria-label="Loading profile"
     >
       <header className="header-glass shrink-0 border-b border-border">
-        {/* Top row: back · avatar/name · actions */}
+        {}
         <div className="flex items-center gap-2 px-4 py-3">
           <Sk className="h-9 w-9 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -166,7 +165,7 @@ export function PersonProfileSkeleton({ className, isSupplier = true }) {
           </div>
         )}
 
-        {/* Thin pending summary */}
+        {}
         <div className="px-4 pb-2.5 pt-0.5">
           <div className="space-y-1.5 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
             <div className="flex items-center justify-between gap-2">
@@ -201,7 +200,7 @@ export function PersonProfileSkeleton({ className, isSupplier = true }) {
         />
       </div>
 
-      {/* Compose FAB */}
+      {}
       <div className="pointer-events-none flex shrink-0 justify-end px-4 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] pt-2">
         <Sk className="h-14 w-14 rounded-full" />
       </div>

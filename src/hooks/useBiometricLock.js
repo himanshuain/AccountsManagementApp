@@ -12,11 +12,6 @@ import {
   writeBiometricSettingsToStorage,
 } from "@/lib/biometricSession";
 
-/**
- * Hook for managing biometric lock functionality
- * Uses localStorage for settings and session storage for unlock state
- * Auto-locks after 20 seconds of inactivity (modal close)
- */
 export function useBiometricLock() {
   const [settings, setSettings] = useState({
     enabled: false,
@@ -28,13 +23,10 @@ export function useBiometricLock() {
   const [isChecking, setIsChecking] = useState(true);
   const relockTimerRef = useRef(null);
 
-  // Check if biometrics is available
   useEffect(() => {
     const checkBiometricAvailability = async () => {
       try {
-        // Check if PublicKeyCredential is available
         if (window.PublicKeyCredential) {
-          // Check if platform authenticator is available (fingerprint, face ID, etc.)
           const available =
             await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
           setIsBiometricAvailable(available);
@@ -51,7 +43,6 @@ export function useBiometricLock() {
     checkBiometricAvailability();
   }, []);
 
-  // Load settings from localStorage and check unlock expiry
   useEffect(() => {
     const stored = readBiometricSettingsFromStorage();
     if (stored) {
@@ -60,7 +51,6 @@ export function useBiometricLock() {
     setIsUnlocked(syncUnlockFromSessionOnMount());
   }, []);
 
-  // Cleanup timer on unmount
   useEffect(() => {
     return () => {
       if (relockTimerRef.current) {
@@ -69,7 +59,6 @@ export function useBiometricLock() {
     };
   }, []);
 
-  // Save settings to localStorage
   const updateSettings = useCallback(
     newSettings => {
       const updated = { ...settings, ...newSettings };
@@ -84,31 +73,24 @@ export function useBiometricLock() {
     markUnlocked();
   }, []);
 
-  // Request biometric authentication
-  // forceCheck = true means always prompt for biometric (used for settings protection)
   const requestUnlock = useCallback(
     async (forceCheck = false) => {
-      // Check latest settings from localStorage in case state isn't updated yet
       const stored = readBiometricSettingsFromStorage();
       const currentSettings = stored ? { ...settings, ...stored } : settings;
 
-      // If not forcing check and biometric is not enabled, just unlock
       if (!forceCheck && (!currentSettings.enabled || !isBiometricAvailable)) {
         applyUnlock();
         return { success: true };
       }
 
-      // If biometric is not available, can't do anything
       if (!isBiometricAvailable) {
         return { success: false, error: "Biometric not available" };
       }
 
       try {
-        // Generate a random challenge
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
 
-        // Create credential request options for biometric authentication
         const publicKeyCredentialRequestOptions = {
           challenge: challenge,
           timeout: 60000,
@@ -116,10 +98,7 @@ export function useBiometricLock() {
           rpId: window.location.hostname,
         };
 
-        // Try to get existing credentials (this will trigger biometric prompt)
-        // If no credentials exist, we'll use the simpler approach
         try {
-          // Use navigator.credentials.get with mediation: "required" to force biometric check
           const credential = await navigator.credentials.get({
             publicKey: publicKeyCredentialRequestOptions,
             mediation: "required",
@@ -130,12 +109,9 @@ export function useBiometricLock() {
             return { success: true };
           }
         } catch (credError) {
-          // If no credentials, fall back to creating a temporary one for verification
-          // This approach works better for simple "verify user is present" scenarios
           console.log("Credential get failed, trying alternative method");
         }
 
-        // Alternative: Create a temporary credential (this will prompt for biometric)
         const createOptions = {
           publicKey: {
             challenge: challenge,
@@ -149,8 +125,8 @@ export function useBiometricLock() {
               displayName: "Local User",
             },
             pubKeyCredParams: [
-              { type: "public-key", alg: -7 }, // ES256
-              { type: "public-key", alg: -257 }, // RS256
+              { type: "public-key", alg: -7 }, 
+              { type: "public-key", alg: -257 }, 
             ],
             authenticatorSelection: {
               authenticatorAttachment: "platform",
@@ -171,7 +147,6 @@ export function useBiometricLock() {
       } catch (error) {
         console.error("Biometric authentication error:", error);
 
-        // If user cancelled or error occurred, don't unlock
         if (error.name === "NotAllowedError") {
           return { success: false, error: "Authentication cancelled" };
         }
@@ -182,7 +157,6 @@ export function useBiometricLock() {
     [settings.enabled, isBiometricAvailable, applyUnlock]
   );
 
-  // Lock the session
   const lock = useCallback(() => {
     if (relockTimerRef.current) {
       clearTimeout(relockTimerRef.current);
@@ -192,16 +166,13 @@ export function useBiometricLock() {
     clearUnlock();
   }, []);
 
-  // Start the relock timer (call this when modal closes)
   const startRelockTimer = useCallback(() => {
-    // Clear any existing timer
     if (relockTimerRef.current) {
       clearTimeout(relockTimerRef.current);
     }
 
     touchUnlockTimestamp();
 
-    // Set timer to auto-lock after timeout
     relockTimerRef.current = setTimeout(() => {
       setIsUnlocked(false);
       clearUnlock();
@@ -209,7 +180,6 @@ export function useBiometricLock() {
     }, RELOCK_TIMEOUT_MS);
   }, []);
 
-  // Cancel the relock timer (call this when modal opens again)
   const cancelRelockTimer = useCallback(() => {
     if (relockTimerRef.current) {
       clearTimeout(relockTimerRef.current);
@@ -217,8 +187,6 @@ export function useBiometricLock() {
     }
   }, []);
 
-  // Check if a specific section is protected
-  // Also checks localStorage to ensure we have the latest settings
   const isProtected = useCallback(
     section => {
       const stored = readBiometricSettingsFromStorage();
@@ -232,7 +200,6 @@ export function useBiometricLock() {
         case "reports":
           return currentSettings.protectReports;
         case "biometric-settings":
-          // Biometric settings are always protected if biometric is enabled
           return true;
         default:
           return false;
@@ -241,10 +208,8 @@ export function useBiometricLock() {
     [settings]
   );
 
-  // Check if access is allowed to a section
   const canAccess = useCallback(
     section => {
-      // First check if section is even protected
       if (!isProtected(section)) return true;
 
       if (isUnlockValid()) {

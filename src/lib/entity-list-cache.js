@@ -1,15 +1,12 @@
-/** @typedef {import('@tanstack/react-query').QueryClient} QueryClient */
 
 export function getFetchAllKey(baseKey) {
   return [...baseKey, { fetchAll: true }];
 }
 
-/** @param {"supplier"|"customer"} type @param {string} id */
 export function getPersonProfileKey(type, id) {
   return ["person-profile", type, id];
 }
 
-/** @param {QueryClient} queryClient @param {"supplier"|"customer"} type @param {object} entity */
 export function seedPersonProfileCache(queryClient, type, entity) {
   if (!entity?.id) return;
   queryClient.setQueryData(getPersonProfileKey(type, entity.id), entity);
@@ -40,7 +37,6 @@ function normalizePagesWithEntity(pages, entity) {
   return cleanedPages;
 }
 
-/** @param {QueryClient} queryClient @param {string[]} baseKey @param {object} entity */
 export function upsertEntityInCaches(queryClient, baseKey, entity) {
   if (!entity?.id) return;
 
@@ -61,7 +57,6 @@ export function upsertEntityInCaches(queryClient, baseKey, entity) {
   });
 }
 
-/** @param {QueryClient} queryClient */
 export function snapshotEntityCaches(queryClient, baseKey) {
   return {
     fetchAll: queryClient.getQueryData(getFetchAllKey(baseKey)),
@@ -69,14 +64,12 @@ export function snapshotEntityCaches(queryClient, baseKey) {
   };
 }
 
-/** @param {QueryClient} queryClient */
 export function restoreEntityCaches(queryClient, baseKey, snapshot) {
   if (!snapshot) return;
   queryClient.setQueryData(getFetchAllKey(baseKey), snapshot.fetchAll);
   queryClient.setQueryData(baseKey, snapshot.paginated);
 }
 
-/** @param {QueryClient} queryClient */
 export function prependEntityToCaches(queryClient, baseKey, entity) {
   const fetchAllKey = getFetchAllKey(baseKey);
   queryClient.setQueryData(fetchAllKey, old => {
@@ -94,7 +87,6 @@ export function prependEntityToCaches(queryClient, baseKey, entity) {
   });
 }
 
-/** @param {QueryClient} queryClient */
 export function replaceEntityInCaches(queryClient, baseKey, tempId, entity) {
   const fetchAllKey = getFetchAllKey(baseKey);
   queryClient.setQueryData(fetchAllKey, old => {
@@ -116,7 +108,6 @@ export function replaceEntityInCaches(queryClient, baseKey, tempId, entity) {
   });
 }
 
-/** @param {QueryClient} queryClient */
 export function patchEntityInCaches(queryClient, baseKey, id, updates) {
   const patch = { ...updates, updatedAt: new Date().toISOString() };
   const fetchAllKey = getFetchAllKey(baseKey);
@@ -136,7 +127,6 @@ export function patchEntityInCaches(queryClient, baseKey, id, updates) {
   });
 }
 
-/** @param {QueryClient} queryClient */
 export function removeEntityFromCaches(queryClient, baseKey, id) {
   const fetchAllKey = getFetchAllKey(baseKey);
   queryClient.setQueryData(fetchAllKey, old => {

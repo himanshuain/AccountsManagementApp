@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
@@ -23,7 +22,6 @@ import { cn } from "@/lib/utils";
 import { haptics } from "@/hooks/useHaptics";
 import { resolveImageUrl } from "@/lib/image-url";
 
-// GPay Components
 import {
   SegmentedControl,
   FilterChips,
@@ -58,10 +56,8 @@ export default function TransactionsPage() {
     isFetchingNextPage: isFetchingMoreUdhar,
   } = useUdhar();
 
-  // Tab state - initialize with default, sync from localStorage in useEffect
   const [activeTab, setActiveTab] = useState("suppliers");
   
-  // Sync tab state from localStorage on mount (client-side only)
   useEffect(() => {
     const savedTab = localStorage.getItem("transactionsTab");
     if (savedTab && (savedTab === "suppliers" || savedTab === "customers")) {
@@ -69,12 +65,10 @@ export default function TransactionsPage() {
     }
   }, []);
 
-  // Search and filters
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
 
-  // Persist tab selection
   const handleTabChange = tab => {
     setActiveTab(tab);
     haptics.light();
@@ -83,7 +77,6 @@ export default function TransactionsPage() {
     }
   };
 
-  // Read tab from URL query params
   useEffect(() => {
     const tab = searchParams.get("tab");
     if (tab === "customers" || tab === "suppliers") {
@@ -91,7 +84,6 @@ export default function TransactionsPage() {
     }
   }, [searchParams]);
 
-  // Filter definitions
   const filterOptions = [
     {
       id: "status",
@@ -122,11 +114,9 @@ export default function TransactionsPage() {
     if (filterId === "date") setDateFilter(value);
   };
 
-  // Process supplier transactions
   const processedTransactions = useMemo(() => {
     let filtered = [...transactions];
 
-    // Search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(t => {
@@ -140,12 +130,10 @@ export default function TransactionsPage() {
       });
     }
 
-    // Status filter
     if (statusFilter !== "all") {
       filtered = filtered.filter(t => t.paymentStatus === statusFilter);
     }
 
-    // Date filter
     if (dateFilter !== "all") {
       const days = parseInt(dateFilter);
       const startDate = new Date();
@@ -153,10 +141,8 @@ export default function TransactionsPage() {
       filtered = filtered.filter(t => new Date(t.date) >= startDate);
     }
 
-    // Sort by date (newest first)
     filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    // Group by month
     const grouped = {};
     filtered.forEach(t => {
       const date = new Date(t.date);
@@ -177,11 +163,9 @@ export default function TransactionsPage() {
     return Object.values(grouped).sort((a, b) => b.month.localeCompare(a.month));
   }, [transactions, suppliers, searchQuery, statusFilter, dateFilter]);
 
-  // Process customer udhar
   const processedUdhar = useMemo(() => {
     let filtered = [...udharList];
 
-    // Search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(u => {
@@ -194,12 +178,10 @@ export default function TransactionsPage() {
       });
     }
 
-    // Status filter
     if (statusFilter !== "all") {
       filtered = filtered.filter(u => u.paymentStatus === statusFilter);
     }
 
-    // Date filter
     if (dateFilter !== "all") {
       const days = parseInt(dateFilter);
       const startDate = new Date();
@@ -207,10 +189,8 @@ export default function TransactionsPage() {
       filtered = filtered.filter(u => new Date(u.date) >= startDate);
     }
 
-    // Sort by date (newest first)
     filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    // Group by month
     const grouped = {};
     filtered.forEach(u => {
       const date = new Date(u.date);
@@ -236,7 +216,6 @@ export default function TransactionsPage() {
     return Object.values(grouped).sort((a, b) => b.month.localeCompare(a.month));
   }, [udharList, customers, searchQuery, statusFilter, dateFilter]);
 
-  // Handle transaction click
   const handleTransactionClick = item => {
     haptics.light();
     if (activeTab === "suppliers") {
@@ -251,7 +230,7 @@ export default function TransactionsPage() {
 
   return (
     <div className="min-h-dvh bg-background pb-24 lg:pb-6">
-      {/* Header */}
+      {}
       <div className="sticky top-0 z-sticky border-b bg-background/95 backdrop-blur-sm">
         <div className="flex items-center gap-2 px-2 py-2">
           <Button
@@ -263,7 +242,7 @@ export default function TransactionsPage() {
             <ChevronLeft className="h-5 w-5" />
           </Button>
 
-          {/* Search */}
+          {}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -289,7 +268,7 @@ export default function TransactionsPage() {
           </DropdownMenu>
         </div>
 
-        {/* Filter Chips */}
+        {}
         <FilterChips
           filters={filterOptions}
           onFilterChange={handleFilterChange}
@@ -297,7 +276,7 @@ export default function TransactionsPage() {
         />
       </div>
 
-      {/* Tab Switcher */}
+      {}
       <div className="px-4 py-3">
         <SegmentedControl
           options={[
@@ -310,7 +289,7 @@ export default function TransactionsPage() {
         />
       </div>
 
-      {/* Content */}
+      {}
       <div className="px-4">
         {loading ? (
           <div className="space-y-2">
@@ -344,7 +323,7 @@ export default function TransactionsPage() {
           <div className="space-y-4">
             {data.map(group => (
               <div key={group.month} className="space-y-1">
-                {/* Month Header */}
+                {}
                 <MonthHeader
                   month={group.month}
                   year={group.year}
@@ -352,7 +331,7 @@ export default function TransactionsPage() {
                   isPositive={activeTab === "customers"}
                 />
 
-                {/* Transactions */}
+                {}
                 <div className="overflow-hidden rounded-xl border bg-card">
                   {group.transactions.map((item, index) => {
                     const person =
@@ -388,7 +367,7 @@ export default function TransactionsPage() {
           </div>
         )}
 
-        {/* Infinite Scroll */}
+        {}
         {activeTab === "suppliers" ? (
           <InfiniteScrollTrigger
             onLoadMore={fetchNextTransactions}

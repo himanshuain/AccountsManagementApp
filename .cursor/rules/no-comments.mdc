@@ -1,0 +1,10 @@
+---
+description: Never add code comments unless the user explicitly asks
+alwaysApply: true
+---
+
+# No comments unless asked
+
+Do not add comments, JSDoc, TODOs, or explanatory notes in code, logic, configs, or generated files unless the user explicitly asks for comments in that request.
+
+Prefer clear names and structure over comments. Do not leave comments that justify workarounds.
