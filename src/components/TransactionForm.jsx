@@ -517,7 +517,7 @@ export function TransactionForm({
                 id="itemName"
                 {...register("itemName")}
                 placeholder="Clothes"
-                className="input-hero h-11 text-sm"
+                className="input-hero h-11 text-base"
               />
             </div>
             <div>
@@ -621,7 +621,7 @@ export function TransactionForm({
             rows={2}
             {...register("notes")}
             placeholder="Optional notes…"
-            className="input-hero min-h-[72px] resize-none py-2.5 text-sm leading-relaxed"
+            className="input-hero min-h-[72px] resize-none py-2.5 text-base leading-relaxed"
           />
         </FormSection>
 

@@ -441,7 +441,7 @@ export function UdharForm({
               {...register("notes")}
               placeholder="Add any details about this udhar…"
               disabled={!isOnline}
-              className="input-hero min-h-[72px] resize-none py-2.5 text-sm leading-relaxed"
+              className="input-hero min-h-[72px] resize-none py-2.5 text-base leading-relaxed"
             />
           </FormSection>
 

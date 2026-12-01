@@ -912,7 +912,7 @@ function BackupModal({ open, onClose }) {
                 placeholder="your@email.com"
                 value={backupEmail}
                 onChange={e => setBackupEmail(e.target.value)}
-                className="input-hero flex-1 text-sm"
+                className="input-hero flex-1 text-base"
               />
             </div>
             <button
@@ -988,7 +988,7 @@ function BackupModal({ open, onClose }) {
                 placeholder="Auto-backup email"
                 value={autoBackupEmail}
                 onChange={e => setAutoBackupEmail(e.target.value)}
-                className="input-hero flex-1 text-sm"
+                className="input-hero flex-1 text-base"
               />
               <button
                 onClick={handleSaveAutoBackupEmail}

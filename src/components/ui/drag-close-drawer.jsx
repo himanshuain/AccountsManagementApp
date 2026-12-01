@@ -167,7 +167,7 @@ function DragCloseDrawer({
         animate={{ y: "0%" }}
         transition={{ ease: "easeInOut" }}
         className={cn(
-          "absolute bottom-0 flex w-full touch-auto flex-col overflow-hidden rounded-t-3xl bg-card md:static md:max-h-[calc(100dvh_-_2rem)] md:w-[min(96vw,48rem)] md:rounded-3xl md:shadow-2xl",
+          "absolute bottom-0 flex w-full max-w-[100%] touch-auto flex-col overflow-hidden rounded-t-3xl bg-card md:static md:max-h-[calc(100dvh_-_2rem)] md:w-[min(96vw,48rem)] md:rounded-3xl md:shadow-2xl",
           height,
           className
         )}

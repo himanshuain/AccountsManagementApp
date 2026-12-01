@@ -109,10 +109,14 @@
 
   html {
     @apply bg-background;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
-    @apply text-[15px] leading-relaxed text-foreground md:text-base;
+    @apply text-base leading-relaxed text-foreground;
     font-family: var(--font-geist-sans), system-ui, sans-serif;
     font-variant-numeric: proportional-nums;
     -webkit-font-smoothing: antialiased;
@@ -120,11 +124,17 @@
     text-rendering: optimizeLegibility;
     @apply bg-background;
     min-height: 100dvh;
+    overflow-x: clip;
+    max-width: 100%;
+    overscroll-behavior-x: none;
   }
 
-  html {
-    -webkit-tap-highlight-color: transparent;
-    scroll-behavior: smooth;
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   @media (hover: none) {
@@ -673,6 +683,18 @@ input[type="datetime-local"] {
 }
 
 @layer utilities {
+  @media (max-width: 767px) {
+    input.text-sm,
+    input.text-xs,
+    textarea.text-sm,
+    textarea.text-xs,
+    select.text-sm,
+    select.text-xs {
+      font-size: 16px !important;
+      line-height: 1.5 !important;
+    }
+  }
+
   .text-balance {
     text-wrap: balance;
   }

@@ -5,19 +5,6 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const logAutocomplete = payload => {
-  fetch("http://127.0.0.1:7245/ingest/cde8c359-2ac1-4713-9a87-cbd976795216", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      sessionId: "debug-session",
-      runId: "pre-fix",
-      timestamp: Date.now(),
-      ...payload,
-    }),
-  }).catch(() => {});
-};
-
 export function Autocomplete({
   options = [],
   value,
@@ -40,19 +27,6 @@ export function Autocomplete({
   const dropdownRef = React.useRef(null);
   const inputRef = React.useRef(null);
 
-  React.useEffect(() => {
-    const handler = e => {
-      logAutocomplete({
-        hypothesisId: "E",
-        location: "autocomplete.jsx:focusin",
-        message: "Document focusin",
-        data: { target: e.target?.tagName, active: document.activeElement?.tagName, open },
-      });
-    };
-    document.addEventListener("focusin", handler, true);
-    return () => document.removeEventListener("focusin", handler, true);
-  }, [open]);
-
   const selectedOption = React.useMemo(() => {
     return options.find(opt => getOptionValue(opt) === value);
   }, [options, value, getOptionValue]);
@@ -68,25 +42,14 @@ export function Autocomplete({
   }, [options, searchQuery, getOptionLabel, getOptionValue]);
 
   React.useEffect(() => {
-    if (open && triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom + 4,
-        left: rect.left,
-        width: Math.max(rect.width, 200), 
-      });
-      logAutocomplete({
-        hypothesisId: "A",
-        location: "autocomplete.jsx:openEffect",
-        message: "Dropdown opened; computed position",
-        data: { top: rect.bottom + 4, left: rect.left, width: Math.max(rect.width, 200) },
-      });
-    }
-    logAutocomplete({
-      hypothesisId: "F",
-      location: "autocomplete.jsx:openState",
-      message: "Open state changed",
-      data: { open },
+    if (!open || !triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const width = Math.min(Math.max(rect.width, 200), window.innerWidth - 16);
+    const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+    setDropdownPosition({
+      top: rect.bottom + 4,
+      left,
+      width,
     });
   }, [open]);
 
@@ -98,12 +61,6 @@ export function Autocomplete({
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target)
       ) {
-        logAutocomplete({
-          hypothesisId: "G",
-          location: "autocomplete.jsx:clickOutside",
-          message: "Click outside detected, closing dropdown",
-          data: { target: event.target?.tagName, open },
-        });
         setOpen(false);
         setSearchQuery("");
       }
@@ -121,9 +78,9 @@ export function Autocomplete({
   }, [open]);
 
   React.useEffect(() => {
-    if (open && inputRef.current) {
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
+    if (!open) return;
+    const id = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
   }, [open]);
 
   React.useEffect(() => {
@@ -132,12 +89,6 @@ export function Autocomplete({
         return;
       }
       if (open) {
-        logAutocomplete({
-          hypothesisId: "G",
-          location: "autocomplete.jsx:scrollClose",
-          message: "Scroll detected, closing dropdown",
-          data: { target: e.target?.tagName },
-        });
         setOpen(false);
         setSearchQuery("");
       }
@@ -160,17 +111,10 @@ export function Autocomplete({
 
   return (
     <div className={cn("relative", className)}>
-      {}
       <button
         ref={triggerRef}
         type="button"
         onClick={() => {
-          logAutocomplete({
-            hypothesisId: "B",
-            location: "autocomplete.jsx:triggerClick",
-            message: "Trigger clicked",
-            data: { disabled, openBefore: open },
-          });
           if (!disabled) setOpen(!open);
         }}
         disabled={disabled}
@@ -193,14 +137,13 @@ export function Autocomplete({
         />
       </button>
 
-      {}
       {open &&
         typeof window !== "undefined" &&
         createPortal(
           <div
             ref={dropdownRef}
             className={cn(
-              "pointer-events-auto fixed z-popover rounded-md border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95",
+              "pointer-events-auto fixed z-popover max-w-[calc(100vw-1rem)] rounded-md border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95",
               dropdownClassName
             )}
             onMouseDownCapture={e => e.stopPropagation()}
@@ -213,16 +156,7 @@ export function Autocomplete({
               left: dropdownPosition.left,
               width: dropdownPosition.width,
             }}
-            onFocusCapture={e => {
-              logAutocomplete({
-                hypothesisId: "C",
-                location: "autocomplete.jsx:dropdownFocus",
-                message: "Dropdown focus capture",
-                data: { target: e.target?.tagName },
-              });
-            }}
           >
-            {}
             <div className="flex items-center border-b px-3">
               <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
               <input
@@ -231,48 +165,11 @@ export function Autocomplete({
                 placeholder={searchPlaceholder}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                onMouseDownCapture={e => {
-                  logAutocomplete({
-                    hypothesisId: "D",
-                    location: "autocomplete.jsx:searchMouseDownCapture",
-                    message: "Search input mousedown capture",
-                    data: {
-                      defaultPrevented: e.defaultPrevented,
-                      button: e.button,
-                      open,
-                    },
-                  });
-                  e.stopPropagation();
-                }}
+                onMouseDownCapture={e => e.stopPropagation()}
                 onTouchStartCapture={e => e.stopPropagation()}
                 onMouseDown={e => e.stopPropagation()}
                 onTouchStart={e => e.stopPropagation()}
-                onFocus={e => {
-                  logAutocomplete({
-                    hypothesisId: "D",
-                    location: "autocomplete.jsx:searchFocus",
-                    message: "Search input focus",
-                    data: {
-                      value: searchQuery,
-                      target: e.target?.tagName,
-                      activeBefore: document.activeElement?.tagName,
-                      open,
-                    },
-                  });
-                }}
-                onClick={e => {
-                  logAutocomplete({
-                    hypothesisId: "D",
-                    location: "autocomplete.jsx:searchClick",
-                    message: "Search input click",
-                    data: {
-                      value: searchQuery,
-                      activeBefore: document.activeElement?.tagName,
-                      open,
-                    },
-                  });
-                }}
-                className="flex h-11 w-full bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
+                className="flex h-11 w-full bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground"
               />
               {searchQuery && (
                 <button
@@ -285,7 +182,6 @@ export function Autocomplete({
               )}
             </div>
 
-            {}
             <div className="max-h-60 overflow-y-auto p-1">
               {filteredOptions.length === 0 ? (
                 <div className="py-6 text-center text-sm text-muted-foreground">{emptyText}</div>
