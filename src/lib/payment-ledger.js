@@ -239,7 +239,11 @@ export function paymentLedgerEntryMatchesQuery(entry, query, numQuery) {
 }
 
 export function countPaymentLedgerEntries(groups) {
-  return groups.reduce((n, g) => n + (g.type === "single" ? 1 : g.children.length), 0);
+  return groups.reduce((n, group) => {
+    if (group.type === "single") return n + 1;
+    if (group.type === "bill") return n + group.entries.length;
+    return n + group.children.length;
+  }, 0);
 }
 
 export function filterPaymentLedgerGroups(groups, rawQuery, formatDate) {
@@ -264,11 +268,18 @@ export function filterPaymentLedgerGroups(groups, rawQuery, formatDate) {
       return false;
     }
 
-    if (group.children.some(e => paymentLedgerEntryMatchesQuery(e, query, numQuery))) {
+    const entries = group.type === "bill" ? group.entries : group.children;
+    if (entries.some(e => paymentLedgerEntryMatchesQuery(e, query, numQuery))) {
       return true;
     }
 
     try {
+      if (group.type === "bill") {
+        if (formatDate(entries[0]?.billDate, "dd MMM yyyy").toLowerCase().includes(query)) {
+          return true;
+        }
+        return false;
+      }
       if (formatDate(group.date, "dd MMM yyyy").toLowerCase().includes(query)) return true;
     } catch {
     }

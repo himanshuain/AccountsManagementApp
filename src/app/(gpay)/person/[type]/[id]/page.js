@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import React, { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from "react";
 import { useRouter, useParams, useSearchParams, usePathname } from "next/navigation";
 import {
   ArrowLeft,
@@ -65,7 +65,12 @@ import { ProfileComposeFab } from "@/components/gpay/ProfileComposeFab";
 import { resolveImageUrl, getImageUrls, isDataUrl } from "@/lib/image-url";
 import { exportSupplierTransactionsPDF } from "@/lib/export";
 import { cn, getPreferredScrollBehavior } from "@/lib/utils";
-import { getLocalDate, formatDateWithRelative, parseFlexibleDate } from "@/lib/date-utils";
+import {
+  getLocalDate,
+  formatDateWithRelative,
+  getRelativeDayLabel,
+  parseFlexibleDate,
+} from "@/lib/date-utils";
 import {
   groupPaymentLedgerEntries,
   filterPaymentLedgerGroups,
@@ -169,6 +174,7 @@ function TransactionDetailModal({
   onRecordPayment,
   onDeletePayment,
   onEditPayment,
+  onShowPaymentInLedger,
   focusPaymentId = null,
 }) {
   const [showPayments, setShowPayments] = useState(true);
@@ -200,8 +206,9 @@ function TransactionDetailModal({
   const hasImages = images.length > 0;
   const payments = txn.payments || [];
   const totalAmount = Number(txn.amount) || 0;
-  const paidAmount =
-    Number(txn.paidAmount) || payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const paidAmount = isPaid
+    ? totalAmount
+    : Number(txn.paidAmount) || payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const remainingAmount = Math.max(0, totalAmount - paidAmount);
 
   const resolvedImages = images.map((img, i) => ({
@@ -288,13 +295,23 @@ function TransactionDetailModal({
               )}
             />
           </div>
-          <p className="font-mono text-4xl font-bold">₹{totalAmount.toLocaleString("en-IN")}</p>
-          {!isPaid && paidAmount > 0 && (
-            <p className="text-sm text-muted-foreground">
-              ₹{remainingAmount.toLocaleString("en-IN")} pending
+          <div className="text-center">
+            <p className="text-xs font-medium text-muted-foreground">
+              {isPaid
+                ? `${isSupplier ? "Bill" : "Udhar"} total · fully ${isSupplier ? "paid" : "repaid"}`
+                : isSupplier
+                  ? "Remaining to pay"
+                  : "Remaining to collect"}
             </p>
-          )}
-          {isPaid && <p className="text-sm font-medium text-emerald-400">Fully Paid</p>}
+            <p className="font-mono text-4xl font-bold tabular-nums">
+              ₹{(isPaid ? totalAmount : remainingAmount).toLocaleString("en-IN")}
+            </p>
+            {!isPaid && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Bill total ₹{totalAmount.toLocaleString("en-IN")}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -310,31 +327,47 @@ function TransactionDetailModal({
         >
           {isPaid && <PaidBillWatermark />}
           <div className="relative z-[1]">
-            <div className="px-4 pb-2 pt-4 text-center">
-              {isPaid ? (
-                <>
-                  <p className="text-[11px] font-medium text-muted-foreground">Bill amount</p>
-                  <p className="mt-0.5 font-mono text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-                    ₹{totalAmount.toLocaleString("en-IN")}
-                  </p>
-                  <span className="badge-paid mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold">
-                    <Check className="h-3 w-3" strokeWidth={2.5} />
-                    Paid
-                  </span>
-                </>
-              ) : (
-                <>
-                  <p className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-foreground">
-                    ₹{remainingAmount.toLocaleString("en-IN")}
-                  </p>
-                </>
-              )}
+            <div className="px-4 pb-3 pt-4 text-center">
+              <p className="text-xs font-medium text-muted-foreground">
+                    {isPaid
+                      ? `${isSupplier ? "Bill" : "Udhar"} total · fully ${isSupplier ? "paid" : "repaid"}`
+                      : isSupplier
+                        ? "Remaining to pay"
+                        : "Remaining to collect"}
+              </p>
+              <p
+                className={cn(
+                  "mt-0.5 font-mono text-3xl font-semibold tabular-nums tracking-tight",
+                  isPaid ? "text-money-positive" : "text-money-pending"
+                )}
+              >
+                ₹{(isPaid ? totalAmount : remainingAmount).toLocaleString("en-IN")}
+              </p>
             </div>
-            {(isPaid || (paidAmount > 0 && !isPaid)) && (
-              <div className="flex justify-center border-t border-border/30 px-4 py-2.5 pb-3">
-                <BillPaidTotalSlash paid={paidAmount} total={totalAmount} size="xs" />
+            <div className="border-t border-border/40 px-4 py-3">
+              <div className="mb-2 flex items-center justify-between gap-3 text-xs">
+                <p className="text-muted-foreground">
+                  Paid <span className="font-mono font-semibold tabular-nums text-money-positive">₹{paidAmount.toLocaleString("en-IN")}</span>
+                </p>
+                <p className="text-muted-foreground">
+                      {isSupplier ? "Bill total" : "Udhar total"}{" "}
+                      <span className="font-mono font-semibold tabular-nums text-foreground">₹{totalAmount.toLocaleString("en-IN")}</span>
+                </p>
               </div>
-            )}
+              <div
+                className="h-2 overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-label="Bill payment progress"
+                aria-valuemin={0}
+                aria-valuemax={totalAmount}
+                aria-valuenow={Math.min(paidAmount, totalAmount)}
+              >
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+                  style={{ width: `${totalAmount > 0 ? Math.min(Math.max((paidAmount / totalAmount) * 100, 0), 100) : 0}%` }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -417,21 +450,13 @@ function TransactionDetailModal({
                     const receipts = getPaymentReceipts(payment);
                     const hasReceipts = receipts.length > 0;
                     const paidN = Number(payment.amount) || 0;
-                    const duesMap = computePaymentDuesForBill(totalAmount, payments);
-                    const paymentOrigIdx = payments.findIndex(
-                      (p, pi) =>
-                        p === payment ||
-                        (payment.id != null && p.id != null && String(p.id) === String(payment.id)) ||
-                        pi === idx
-                    );
-                    const { dueBefore, dueAfter } = lookupPaymentDue(
-                      duesMap,
-                      payment,
-                      paymentOrigIdx >= 0 ? paymentOrigIdx : idx
-                    );
-                    const leftAfter = Math.max(0, dueAfter);
-                    const dueWhenPaid = Math.max(0, dueBefore);
                     const isLatest = isLatestPaymentOnBill(payment, payments);
+                    const paymentDate = parseFlexibleDate(payment.date);
+                    const relativePaymentDate = paymentDate ? getRelativeDayLabel(paymentDate) : null;
+                    const hasLumpsumReference =
+                      isLumpsumPayment(payment) &&
+                      payment.lumpsumTotal != null &&
+                      Number(payment.lumpsumTotal) !== Number(payment.amount);
 
                     return (
                       <div
@@ -441,21 +466,35 @@ function TransactionDetailModal({
                           if (el) paymentRefs.current[refKey] = el;
                           else delete paymentRefs.current[refKey];
                         }}
-                        className={cn(
-                          "group rounded-xl bg-muted/50 p-3 transition-shadow duration-300",
-                          highlightedPaymentId === (payment.id || `idx-${idx}`) &&
-                            "ring-2 ring-primary ring-offset-2 ring-offset-background"
-                        )}
+                        className="grid grid-cols-[80px_12px_minmax(0,1fr)] items-stretch gap-2"
                       >
-                        <div className="flex items-start gap-2.5">
-                          <div className="flex w-3 shrink-0 flex-col items-center pt-1.5">
-                            <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
-                            {idx < payments.length - 1 && (
-                              <div className="mt-1 min-h-[40px] w-0.5 flex-1 bg-emerald-500/30" />
-                            )}
-                          </div>
+                        <div className="pt-6 text-right">
+                          <span className="block whitespace-nowrap text-[10px] leading-tight text-muted-foreground">
+                            {paymentDate ? format(paymentDate, "dd MMM yyyy") : "—"}
+                          </span>
+                          {relativePaymentDate && (
+                            <span className="mt-0.5 block whitespace-nowrap text-[9px] leading-tight text-muted-foreground/70">
+                              {relativePaymentDate}
+                            </span>
+                          )}
+                        </div>
+                        <div className="relative">
+                          {idx < payments.length - 1 && (
+                            <div
+                              className="absolute bottom-[-37px] left-1/2 top-[29px] z-0 w-0.5 -translate-x-1/2 bg-emerald-500/50"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <div className="absolute left-1/2 top-6 z-[1] h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
+                        </div>
 
-                          <div className="min-w-0 flex-1 space-y-2">
+                        <div
+                          className={cn(
+                            "min-w-0 space-y-2 rounded-xl bg-muted/50 p-4 transition-shadow duration-300",
+                            highlightedPaymentId === (payment.id || `idx-${idx}`) &&
+                              "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                          )}
+                        >
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0 space-y-0.5">
                                 <div className="flex flex-wrap items-center gap-1.5">
@@ -469,33 +508,30 @@ function TransactionDetailModal({
                                       Lumpsum
                                     </span>
                                   )}
+                                  {!payment.isReturn && !isLumpsumPayment(payment) && (
+                                    <span className="rounded-full border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                                      Manual
+                                    </span>
+                                  )}
                                   {payment.isReturn ? (
                                     <p className="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">
                                       ₹{paidN.toLocaleString("en-IN")}
                                     </p>
                                   ) : (
-                                    <LedgerPaidBillAmounts
-                                      paid={paidN}
-                                      dueBefore={dueWhenPaid}
-                                      dueAfter={leftAfter}
-                                      denominator="dueBefore"
-                                      size="sm"
-                                      align="left"
-                                    />
+                                    <p className="font-mono text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                      Paid ₹{paidN.toLocaleString("en-IN")}
+                                    </p>
                                   )}
                                 </div>
-                                {!payment.isReturn && leftAfter > 0 && (
-                                  <p className="text-[10px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
-                                    Remaining ₹{leftAfter.toLocaleString("en-IN")}
-                                  </p>
-                                )}
-                                {isLumpsumPayment(payment) &&
-                                  payment.lumpsumTotal != null &&
-                                  Number(payment.lumpsumTotal) !== Number(payment.amount) && (
-                                    <p className="text-[10px] text-muted-foreground">
+                                {hasLumpsumReference && !hasReceipts && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onShowPaymentInLedger?.(txn.id, payment.id)}
+                                      className="rounded-full border border-rose-500/25 bg-rose-500/5 px-2 py-0.5 text-[10px] font-medium text-rose-700 transition-colors hover:bg-rose-500/10 hover:underline dark:text-rose-300"
+                                    >
                                       Part of ₹
                                       {Number(payment.lumpsumTotal).toLocaleString("en-IN")} lumpsum
-                                    </p>
+                                    </button>
                                   )}
                                 {getPaymentDisplayNote(payment.notes) && (
                                   <p className="break-words text-xs text-muted-foreground">
@@ -504,17 +540,10 @@ function TransactionDetailModal({
                                 )}
                               </div>
 
-                              <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
-                                {isLatest && (
-                                  <LatestPaymentBadge className="shrink-0 py-px text-[9px]" />
-                                )}
-                                <p className="text-xs text-muted-foreground">
-                                  <DateWithRelative date={payment.date} dateFormat="dd MMM yyyy" />
-                                </p>
-                              </div>
+                              {isLatest && <LatestPaymentBadge className="shrink-0 py-px text-[9px]" />}
                             </div>
 
-                            {hasReceipts && (
+                            {(hasReceipts || hasLumpsumReference) && (
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {receipts.map((receipt, rIdx) => (
                                   <ReceiptThumb
@@ -524,9 +553,21 @@ function TransactionDetailModal({
                                     onClick={() => onViewImages(receipts, rIdx)}
                                   />
                                 ))}
-                                <span className="text-[10px] text-muted-foreground">
-                                  {receipts.length} receipt{receipts.length > 1 ? "s" : ""}
-                                </span>
+                                {hasReceipts && (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    {receipts.length} receipt{receipts.length > 1 ? "s" : ""}
+                                  </span>
+                                )}
+                                {hasLumpsumReference && hasReceipts && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onShowPaymentInLedger?.(txn.id, payment.id)}
+                                    className="rounded-full border border-rose-500/25 bg-rose-500/5 px-2 py-0.5 text-[10px] font-medium text-rose-700 transition-colors hover:bg-rose-500/10 hover:underline dark:text-rose-300"
+                                  >
+                                    Part of ₹
+                                    {Number(payment.lumpsumTotal).toLocaleString("en-IN")} lumpsum
+                                  </button>
+                                )}
                               </div>
                             )}
 
@@ -577,7 +618,6 @@ function TransactionDetailModal({
                                 </div>
                               </div>
                             )}
-                          </div>
                         </div>
                       </div>
                     );
@@ -606,7 +646,7 @@ function sortTransactionsChronologically(list, order = "oldest") {
 }
 
 function PaidBillWatermark({ stampClassName, compact = false }) {
-  const stampSize = compact ? "h-11 w-11" : "h-[4.75rem] w-[4.75rem]";
+  const stampSize = compact ? "h-12 w-12" : "h-[4.75rem] w-[4.75rem]";
   const stampText = compact ? "text-[6px] tracking-[0.12em]" : "text-[7px] tracking-[0.14em]";
   const stampInset = compact ? "inset-[4px]" : "inset-[6px]";
 
@@ -650,48 +690,6 @@ function PaidBillWatermark({ stampClassName, compact = false }) {
   );
 }
 
-function LedgerPaidBillAmounts({
-  paid,
-  dueAfter,
-  dueBefore,
-  denominator = "dueAfter",
-  align = "right",
-  size = "base",
-}) {
-  const paidN = Number(paid) || 0;
-  const afterN = Math.max(0, Number(dueAfter) || 0);
-  const beforeN = Math.max(0, Number(dueBefore) || 0);
-  const slashN =
-    denominator === "dueBefore"
-      ? beforeN > 0
-        ? beforeN
-        : afterN
-      : afterN > 0
-        ? afterN
-        : 0;
-  const sizeClass = size === "sm" ? "text-sm" : "text-base";
-
-  return (
-    <p
-      className={cn(
-        "font-mono font-bold tabular-nums leading-snug",
-        sizeClass,
-        align === "right" ? "text-right" : ""
-      )}
-    >
-      <span className="text-emerald-600 dark:text-emerald-400">
-        ₹{paidN.toLocaleString("en-IN")}
-      </span>
-      {slashN > 0 && (
-        <>
-          <span className="mx-1 font-normal text-muted-foreground/40">/</span>
-          <span className="font-semibold text-foreground">₹{slashN.toLocaleString("en-IN")}</span>
-        </>
-      )}
-    </p>
-  );
-}
-
 function LatestPaymentBadge({ className }) {
   return (
     <span
@@ -702,29 +700,6 @@ function LatestPaymentBadge({ className }) {
     >
       Latest payment
     </span>
-  );
-}
-
-function BillPaidTotalSlash({ paid, total, className, size = "sm", isReturn = false }) {
-  const paidN = Number(paid) || 0;
-  const totalN = Number(total) || 0;
-  const sizeClass = size === "xs" ? "text-xs" : "text-sm";
-  const labelClass = "text-[11px] font-medium text-muted-foreground";
-
-  return (
-    <p className={cn("font-mono tabular-nums leading-snug", sizeClass, className)}>
-      <span
-        className={cn(
-          "font-semibold",
-          isReturn ? "text-blue-600 dark:text-blue-400" : "text-emerald-600 dark:text-emerald-400"
-        )}
-      >
-        ₹{paidN.toLocaleString("en-IN")}
-      </span>
-      <span className={cn("ml-1 font-sans", labelClass)}>paid</span>
-      <span className="mx-1.5 font-normal text-muted-foreground/40">/</span>
-      <span className="font-bold text-foreground">₹{totalN.toLocaleString("en-IN")}</span>
-    </p>
   );
 }
 
@@ -780,43 +755,81 @@ function sortPaymentLedgerChronologically(entries, order = "oldest") {
   return order === "newest" ? sorted.reverse() : sorted;
 }
 
-function LumpsumChildRow({ entry, onGoToBill }) {
+function groupPaymentLedgerByBill(groups) {
+  const result = [];
+  const billGroups = new Map();
+
+  const getBillGroup = entry => {
+    let billGroup = billGroups.get(entry.txnId);
+    if (!billGroup) {
+      billGroup = {
+        type: "bill",
+        groupKey: `bill:${entry.txnId}`,
+        txnId: entry.txnId,
+        billLabel: entry.billLabel,
+        billAmount: entry.billAmount,
+        entries: [],
+        items: [],
+      };
+      billGroups.set(entry.txnId, billGroup);
+      result.push(billGroup);
+    }
+    return billGroup;
+  };
+
+  for (const group of groups) {
+    if (group.type === "single") {
+      const entry = group.entry;
+      const billGroup = getBillGroup(entry);
+      billGroup.entries.push(entry);
+      billGroup.items.push({ type: "payment", entry, key: entry.key });
+      continue;
+    }
+
+    if (group.type === "lumpsum") {
+      result.push(group);
+    }
+  }
+
+  return result;
+}
+
+function LumpsumChildRow({ entry, onGoToBill, highlighted }) {
   const amount = Number(entry.payment.amount) || 0;
   const paymentId = entry.payment?.id;
   const stillOnBill = Math.max(0, Number(entry.billRemaining) || 0);
-  const dueAfter = Math.max(0, Number(entry.dueAfter) || 0);
-  const billCleared = stillOnBill === 0 && dueAfter === 0 && amount > 0;
+  const billCleared = stillOnBill === 0 && amount > 0;
 
   return (
-    <div className="flex items-center gap-2 rounded-xl bg-muted/40 p-1">
+    <div
+      id={getLedgerPaymentDomId(entry.txnId, paymentId)}
+      className={cn(
+        "flex items-center gap-3 rounded-xl bg-muted/40 p-2 transition-shadow duration-300",
+        highlighted && "ring-1 ring-inset ring-primary/70 bg-primary/10"
+      )}
+    >
       <div
         className={cn(
-          "relative min-w-0 flex-1 overflow-hidden rounded-xl px-2.5 py-2",
-          billCleared && "bg-emerald-500/12 dark:bg-emerald-500/15"
+          "relative min-w-0 flex-1 overflow-hidden rounded-xl px-3 py-3",
+          billCleared && "pr-14"
         )}
       >
         {billCleared && <PaidBillWatermark compact />}
         <div className="relative z-[1]">
-          <p className="truncate text-xs font-medium text-foreground">{entry.billLabel}</p>
-          <LedgerPaidBillAmounts
-            paid={amount}
-            dueAfter={entry.dueAfter}
-            dueBefore={entry.dueBefore}
-            denominator="dueBefore"
-            align="left"
-            size="sm"
-          />
-          {stillOnBill > 0 && (
-            <p className="mt-0.5 text-[11px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
-              Remaining ₹{stillOnBill.toLocaleString("en-IN")}
-            </p>
-          )}
+          <p
+            className={cn(
+              "font-mono text-sm font-semibold tabular-nums",
+              entry.payment.isReturn ? "text-blue-700 dark:text-blue-400" : "text-emerald-700 dark:text-emerald-400"
+            )}
+          >
+            {entry.payment.isReturn ? "Return adjusted" : "Adjusted"} ₹{amount.toLocaleString("en-IN")}
+          </p>
         </div>
       </div>
       <button
         type="button"
         onClick={() => onGoToBill(entry.txnId, paymentId)}
-        className="flex shrink-0 items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-xs font-medium text-sky-600 transition-colors hover:bg-sky-500/15 active:scale-[0.98] dark:text-sky-400"
+        className="flex shrink-0 items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-medium text-sky-600 transition-colors hover:bg-sky-500/15 active:scale-[0.98] dark:text-sky-400"
       >
         View bill
         <ChevronRight className="h-3.5 w-3.5" />
@@ -825,17 +838,28 @@ function LumpsumChildRow({ entry, onGoToBill }) {
   );
 }
 
-function PaymentLedgerEntryCard({ entry, onGoToBill }) {
-  const { payment, txnId, billLabel } = entry;
+function PaymentLedgerEntryCard({ entry, onGoToBill, id, embedded = false, highlighted = false }) {
+  const { payment, txnId } = entry;
   const amount = Number(payment.amount) || 0;
-  const dueBefore = Math.max(0, Number(entry.dueBefore) || 0);
-  const dueAfter = Math.max(0, Number(entry.dueAfter) || 0);
   const lumpsum = isLumpsumPayment(payment);
   const displayNote = getPaymentDisplayNote(payment.notes);
-  const hasMeta = payment.isReturn || displayNote || lumpsum;
+  const isManual = !payment.isReturn && !lumpsum;
+  const hasMeta = payment.isReturn || displayNote || lumpsum || isManual;
 
   return (
-    <div className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+    <div
+      id={id}
+      className={cn(
+        "flex w-full items-start gap-3 transition-shadow duration-300",
+        embedded
+          ? "px-3.5 py-3"
+          : "rounded-2xl border border-border bg-card p-3.5 shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/[0.06]",
+        highlighted &&
+          (embedded
+            ? "bg-primary/10 ring-1 ring-inset ring-primary/70"
+            : "ring-2 ring-primary ring-offset-2 ring-offset-background")
+      )}
+    >
       <div
         className={cn(
           "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
@@ -854,7 +878,12 @@ function PaymentLedgerEntryCard({ entry, onGoToBill }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold leading-snug text-foreground">
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-semibold leading-snug text-foreground">
+              {isManual && (
+                <span className="rounded-full border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                  Manual
+                </span>
+              )}
               <DateWithRelative
                 date={payment.date}
                 dateFormat="dd MMM yyyy"
@@ -862,30 +891,19 @@ function PaymentLedgerEntryCard({ entry, onGoToBill }) {
                 timeFrom={payment.date}
               />
             </p>
-            {billLabel && (
-              <p className="mt-1 truncate text-xs font-medium text-foreground/90">{billLabel}</p>
-            )}
           </div>
           <div className="shrink-0 text-right">
-            {payment.isReturn ? (
-              <p className="font-mono text-base font-bold tabular-nums text-blue-600 dark:text-blue-400">
-                ₹{amount.toLocaleString("en-IN")}
-              </p>
-            ) : (
-              <LedgerPaidBillAmounts
-                paid={amount}
-                dueAfter={dueAfter}
-                dueBefore={dueBefore}
-                denominator="dueBefore"
-                align="right"
-                size="sm"
-              />
-            )}
-            {dueAfter > 0 && !payment.isReturn && (
-              <p className="mt-0.5 text-[10px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
-                Remaining ₹{dueAfter.toLocaleString("en-IN")}
-              </p>
-            )}
+            <p className="text-[10px] font-medium text-muted-foreground">
+              {payment.isReturn ? "Return value" : "Paid"}
+            </p>
+            <p
+              className={cn(
+                "font-mono text-base font-bold tabular-nums",
+                payment.isReturn ? "text-blue-600 dark:text-blue-400" : "text-emerald-700 dark:text-emerald-400"
+              )}
+            >
+              ₹{amount.toLocaleString("en-IN")}
+            </p>
           </div>
         </div>
 
@@ -919,7 +937,64 @@ function PaymentLedgerEntryCard({ entry, onGoToBill }) {
   );
 }
 
-function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndoLumpsum, onEditLumpsum }) {
+function BillPaymentGroupCard({
+  group,
+  onGoToBill,
+  onGoToBillBubble,
+  focusedPaymentId,
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+      <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-muted/35 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Receipt className="h-4 w-4" strokeWidth={1.8} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-medium text-muted-foreground">Original bill amount</p>
+            <p className="font-mono text-sm font-bold tabular-nums text-foreground">
+              ₹{Number(group.billAmount || 0).toLocaleString("en-IN")}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label="Go to bill in profile list"
+          title="Go to bill in profile list"
+          onClick={() => onGoToBillBubble(group.txnId)}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ChevronRight className="h-5 w-5" strokeWidth={2} />
+        </button>
+      </div>
+      <div className="divide-y divide-border/60">
+        {group.items.map(item => {
+          const entry = item.entry;
+          return (
+            <PaymentLedgerEntryCard
+              key={item.key}
+              entry={entry}
+              onGoToBill={onGoToBill}
+              embedded
+              id={getLedgerPaymentDomId(entry.txnId, entry.payment?.id)}
+              highlighted={focusedPaymentId === getLedgerPaymentDomId(entry.txnId, entry.payment?.id)}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function LumpsumPaymentGroupCard({
+  group,
+  expanded,
+  onToggle,
+  onGoToBill,
+  onUndoLumpsum,
+  onEditLumpsum,
+  highlightedPaymentId,
+}) {
   const [confirmUndo, setConfirmUndo] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
   const billCount = group.children.length;
@@ -927,17 +1002,7 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
     (sum, e) => sum + (Number(e.payment.amount) || 0),
     0
   );
-  const metaLumpsumTotal = group.lumpsumTotal ?? allocatedTotal;
-  const lumpsumPaidShown = allocatedTotal;
-  const lumpsumUnapplied = Math.max(0, metaLumpsumTotal - allocatedTotal);
-  const billsPendingAtPayment = group.children.reduce(
-    (sum, e) => sum + Math.max(0, Number(e.dueBefore) || 0),
-    0
-  );
-  const billsStillPending = group.children.reduce((sum, e) => {
-    const pending = Number(e.billRemaining);
-    return sum + (Number.isFinite(pending) ? pending : 0);
-  }, 0);
+  const metaLumpsumTotal = Number(group.lumpsumTotal ?? allocatedTotal) || allocatedTotal;
   const groupPayment = group.children[0]?.payment;
   const isReturn = !!groupPayment?.isReturn;
   const displayNote = getPaymentDisplayNote(groupPayment?.notes);
@@ -961,7 +1026,7 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
   const confirmUndoBlock = confirmUndo ? (
     <div className="border-t border-destructive/20 bg-destructive/5 px-3.5 py-3">
       <p className="text-sm font-medium text-destructive">
-        Undo lumpsum of ₹{lumpsumPaidShown.toLocaleString("en-IN")}?
+        Undo lumpsum of ₹{metaLumpsumTotal.toLocaleString("en-IN")}?
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
         Removes payments from {billCount} bill{billCount !== 1 ? "s" : ""}. Pending amounts will
@@ -1001,28 +1066,28 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
   return (
     <div
       className={cn(
-        "relative rounded-2xl border shadow-sm transition-colors",
-        expanded
-          ? "border-rose-500/20 bg-muted/40 ring-1 ring-rose-500/10 dark:border-rose-400/15 dark:bg-muted/30 dark:ring-rose-400/10"
-          : "border-border bg-card dark:shadow-none dark:ring-1 dark:ring-white/[0.06]"
+        "relative rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] shadow-sm transition-colors dark:border-rose-400/15 dark:bg-rose-500/[0.06] dark:shadow-none",
+        expanded && "ring-1 ring-rose-500/10 dark:ring-rose-400/10"
       )}
     >
       <button
         type="button"
         onClick={onToggle}
         className={cn(
-          "flex w-full items-start gap-3 p-3.5 text-left transition-colors active:scale-[0.995]",
-          expanded ? "bg-muted/25 dark:bg-muted/20" : "hover:bg-accent/40"
+          "flex w-full items-center gap-3 p-3.5 pb-6 text-left transition-colors active:scale-[0.995]",
+          expanded
+            ? "bg-rose-500/[0.06] dark:bg-rose-500/[0.08]"
+            : "hover:bg-rose-500/[0.06] dark:hover:bg-rose-500/[0.08]"
         )}
       >
-        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/12">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full bg-rose-500/12">
           <Wallet className="h-5 w-5 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
-              <span className="shrink-0 rounded-full border border-rose-500/25 bg-rose-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
-                Lumpsum
+          <div className="flex min-w-0 items-start gap-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-2">
+              <span className="shrink-0 rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                ₹{metaLumpsumTotal.toLocaleString("en-IN")} Lumpsum
               </span>
               <span className="shrink-0 rounded-full bg-muted/80 px-2 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground">
                 {billCount} bill{billCount !== 1 ? "s" : ""}
@@ -1032,58 +1097,31 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
                   Goods return
                 </span>
               )}
-            </div>
-            <div className="flex shrink-0 items-start gap-1">
-              <div className="flex flex-col items-end gap-0.5">
-                <BillPaidTotalSlash
-                  paid={lumpsumPaidShown}
-                  total={billsPendingAtPayment > 0 ? billsPendingAtPayment : allocatedTotal}
-                  className="text-right"
-                  isReturn={isReturn}
+              <span className="text-sm font-semibold leading-snug text-foreground">
+                <DateWithRelative
+                  date={group.date}
+                  dateFormat="dd MMM yyyy"
+                  timeFormat="h:mm a"
+                  timeFrom={group.date}
                 />
-                {(billsStillPending > 0 || lumpsumUnapplied > 0) && (
-                  <p className="max-w-[11.5rem] text-right text-[10px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
-                    {billsStillPending > 0 && (
-                      <span>
-                        Remaining ₹{billsStillPending.toLocaleString("en-IN")} on these bills
-                      </span>
-                    )}
-                    {billsStillPending > 0 && lumpsumUnapplied > 0 && (
-                      <span className="text-muted-foreground/70"> · </span>
-                    )}
-                    {lumpsumUnapplied > 0 && (
-                      <span className="text-muted-foreground">
-                        ₹{lumpsumUnapplied.toLocaleString("en-IN")} unapplied
-                      </span>
-                    )}
-                  </p>
-                )}
-              </div>
-              <ChevronDown
-                className={cn(
-                  "mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-                  expanded && "rotate-180"
-                )}
-                strokeWidth={2}
-              />
+              </span>
             </div>
-          </div>
-          <p className="mt-2 text-sm font-semibold leading-snug text-foreground">
-            <DateWithRelative
-              date={group.date}
-              dateFormat="dd MMM yyyy"
-              timeFormat="h:mm a"
-              timeFrom={group.date}
+            <ChevronDown
+              className={cn(
+                "mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                expanded && "rotate-180"
+              )}
+              strokeWidth={2}
             />
-          </p>
+          </div>
           {displayNote && (
-            <p className="mt-1 line-clamp-2 text-[10px] text-muted-foreground">{displayNote}</p>
+            <p className="mt-2 line-clamp-2 text-[10px] text-muted-foreground">{displayNote}</p>
           )}
         </div>
       </button>
 
       {!confirmUndo && (onEditLumpsum || onUndoLumpsum) && (
-        <div className="flex flex-wrap items-center gap-2 pb-3.5 pl-[4.125rem] pr-3.5 pt-0">
+        <div className="flex flex-wrap items-center gap-2 pb-3.5 pl-[4.125rem] pr-3.5 pt-3">
           {onEditLumpsum && (
             <button
               type="button"
@@ -1110,9 +1148,16 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
       {confirmUndoBlock}
 
       {expanded && (
-        <div className="space-y-2 overflow-hidden border-t border-border/50 bg-muted/50 px-3 py-3 dark:bg-muted/40">
+        <div className="space-y-3 overflow-hidden border-t border-border/50 bg-muted/50 px-4 py-4 dark:bg-muted/40">
           {group.children.map(entry => (
-            <LumpsumChildRow key={entry.key} entry={entry} onGoToBill={onGoToBill} />
+            <LumpsumChildRow
+              key={entry.key}
+              entry={entry}
+              onGoToBill={onGoToBill}
+              highlighted={
+                highlightedPaymentId === getLedgerPaymentDomId(entry.txnId, entry.payment?.id)
+              }
+            />
           ))}
         </div>
       )}
@@ -1120,8 +1165,22 @@ function LumpsumPaymentGroupCard({ group, expanded, onToggle, onGoToBill, onUndo
   );
 }
 
-function SupplierPaymentLedger({ groups, onGoToBill, onUndoLumpsum, onEditLumpsum }) {
+function getLedgerPaymentDomId(txnId, paymentId) {
+  return `ledger-payment-${encodeURIComponent(String(txnId))}-${encodeURIComponent(String(paymentId ?? ""))}`;
+}
+
+function SupplierPaymentLedger({
+  groups,
+  onGoToBill,
+  onGoToBillBubble,
+  onUndoLumpsum,
+  onEditLumpsum,
+  focusPayment,
+  onFocusComplete,
+}) {
   const [expandedLumpsum, setExpandedLumpsum] = useState(() => new Set());
+  const [highlightedPaymentId, setHighlightedPaymentId] = useState(null);
+  const highlightTimerRef = useRef(null);
 
   const toggleLumpsum = useCallback(groupKey => {
     setExpandedLumpsum(prev => {
@@ -1131,6 +1190,34 @@ function SupplierPaymentLedger({ groups, onGoToBill, onUndoLumpsum, onEditLumpsu
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    if (!focusPayment) return;
+    const targetGroup = groups.find(group =>
+      group.type === "single"
+        ? group.entry.txnId === focusPayment.txnId && String(group.entry.payment?.id) === String(focusPayment.paymentId)
+        : group.type === "bill"
+          ? group.entries.some(entry => entry.txnId === focusPayment.txnId && String(entry.payment?.id) === String(focusPayment.paymentId))
+          : group.children.some(entry => entry.txnId === focusPayment.txnId && String(entry.payment?.id) === String(focusPayment.paymentId))
+    );
+    if (!targetGroup) return;
+
+    if (targetGroup.type === "lumpsum") {
+      setExpandedLumpsum(prev => new Set(prev).add(targetGroup.groupKey));
+    }
+    const focusedId = getLedgerPaymentDomId(focusPayment.txnId, focusPayment.paymentId);
+    setHighlightedPaymentId(focusedId);
+    window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => setHighlightedPaymentId(null), 3200);
+    const timer = window.setTimeout(() => {
+      document.getElementById(focusedId)?.scrollIntoView({
+        behavior: getPreferredScrollBehavior(),
+        block: "center",
+      });
+      onFocusComplete?.();
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [focusPayment, groups, onFocusComplete]);
 
   if (groups.length === 0) {
     return (
@@ -1145,14 +1232,26 @@ function SupplierPaymentLedger({ groups, onGoToBill, onUndoLumpsum, onEditLumpsu
   }
 
   return (
-    <div className="space-y-3 pt-8">
+    <div className="relative space-y-3 pt-8">
       {groups.map(group => {
+        if (group.type === "bill") {
+          return (
+            <BillPaymentGroupCard
+              key={group.groupKey}
+              group={group}
+              onGoToBill={onGoToBill}
+              onGoToBillBubble={onGoToBillBubble}
+              focusedPaymentId={highlightedPaymentId}
+            />
+          );
+        }
         if (group.type === "single") {
           return (
             <PaymentLedgerEntryCard
               key={group.entry.key}
               entry={group.entry}
               onGoToBill={onGoToBill}
+              id={getLedgerPaymentDomId(group.entry.txnId, group.entry.payment?.id)}
             />
           );
         }
@@ -1165,6 +1264,7 @@ function SupplierPaymentLedger({ groups, onGoToBill, onUndoLumpsum, onEditLumpsu
             onGoToBill={onGoToBill}
             onUndoLumpsum={onUndoLumpsum}
             onEditLumpsum={onEditLumpsum}
+            highlightedPaymentId={highlightedPaymentId}
           />
         );
       })}
@@ -1207,19 +1307,21 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
   const createdAt = txn.createdAt ? parseFlexibleDate(txn.createdAt) : null;
   const timeLabel = createdAt ? format(createdAt, "h:mm a") : null;
 
-  const statusLabel = isPaid
-    ? "Paid"
-    : hasPartialPayment
-      ? "Partial pending"
-      : isSupplier
-        ? "Pending"
-        : "Outstanding";
+  const statusLabel = isPaid ? "Paid" : isSupplier ? "Pending" : "Outstanding";
 
-  const statusClass = isPaid ? "badge-paid" : hasPartialPayment ? "badge-partial" : "badge-pending";
+  const statusClass = isPaid ? "badge-paid" : "badge-pending";
 
   const displayAmount = isPaid ? totalAmount : remainingAmount;
   const showThumbColumn = hasImages && !!thumbSrc && !thumbUnavailable;
   const showInCardPhotoUnavailable = hasImages && (!thumbSrc || thumbUnavailable);
+  const originalAmountBadge = (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border/60 bg-background/75 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+      <span className="font-mono font-semibold tabular-nums text-foreground">
+        ₹{totalAmount.toLocaleString("en-IN")}
+      </span>
+      {isSupplier ? "Bill" : "Udhar"}
+    </span>
+  );
   return (
     <div
       ref={ref}
@@ -1279,28 +1381,41 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                 : "border-border bg-card hover:bg-muted/30"
             )}
           >
-            {isPaid && <PaidBillWatermark />}
+            {isPaid && <PaidBillWatermark stampClassName="right-28" />}
 
-            <div className="relative z-[1] flex w-full flex-col">
+            <div className="relative z-[1] flex w-full flex-1 flex-col">
               <div className="flex w-full items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <p
-                    className={cn(
-                      "font-mono text-xl font-semibold tabular-nums tracking-tight",
-                      isPaid ? "text-money-positive" : "text-money-pending"
-                    )}
-                  >
-                    ₹{displayAmount.toLocaleString("en-IN")}
-                  </p>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold",
-                      statusClass
-                    )}
-                  >
-                    {isPaid && <Check className="h-3 w-3" />}
-                    {statusLabel}
-                  </span>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div>
+                    <p className="text-[10px] font-medium text-muted-foreground">
+                      {isPaid
+                        ? isSupplier
+                          ? "Bill total"
+                          : "Udhar total"
+                        : isSupplier
+                          ? "Remaining to pay"
+                          : "Remaining to collect"}
+                    </p>
+                    <p
+                      className={cn(
+                        "font-mono text-xl font-semibold tabular-nums tracking-tight",
+                        isPaid ? "text-money-positive" : "text-money-pending"
+                      )}
+                    >
+                      ₹{displayAmount.toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                  {!hasPartialPayment && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold",
+                        statusClass
+                      )}
+                    >
+                      {isPaid && <Check className="h-3 w-3" />}
+                      {statusLabel}
+                    </span>
+                  )}
                 </div>
                 {timeLabel ? (
                   <span className="shrink-0 pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
@@ -1309,13 +1424,22 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                 ) : null}
               </div>
 
-              {!isPaid && hasPartialPayment && (
-                <BillPaidTotalSlash
-                  className="mt-1.5"
-                  paid={paidAmount}
-                  total={totalAmount}
-                  size="xs"
-                />
+              {hasPartialPayment && totalAmount > 0 && (
+                <div className="mt-2.5 flex items-center">
+                  <div
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-muted/80"
+                    role="progressbar"
+                    aria-label="Bill payment progress"
+                    aria-valuemin={0}
+                    aria-valuemax={totalAmount}
+                    aria-valuenow={Math.min(paidAmount, totalAmount)}
+                  >
+                    <div
+                      className="h-full rounded-full bg-emerald-500"
+                      style={{ width: `${Math.min(Math.max((paidAmount / totalAmount) * 100, 0), 100)}%` }}
+                    />
+                  </div>
+                </div>
               )}
 
               {(userNotes || hasImages || showInCardPhotoUnavailable) && (
@@ -1327,7 +1451,10 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                   ) : null}
 
                   {showInCardPhotoUnavailable && (
-                    <UnavailableImageText label={photoLabel} className="text-[11px]" hint={null} />
+                    <div className="flex items-center justify-between gap-2">
+                      <UnavailableImageText label={photoLabel} className="text-[11px]" hint={null} />
+                      {originalAmountBadge}
+                    </div>
                   )}
 
                   {hasImages && !showInCardPhotoUnavailable && (
@@ -1349,6 +1476,7 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                         {images.length}{" "}
                         {images.length > 1 ? photoWordPlural : photoWord}
                       </button>
+                      {originalAmountBadge}
                     </div>
                   )}
 
@@ -1359,6 +1487,8 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                   )}
                 </div>
               )}
+
+              {!hasImages && <div className="mt-auto flex justify-end pt-3">{originalAmountBadge}</div>}
             </div>
           </div>
 
@@ -1410,6 +1540,7 @@ export default function PersonChatPage() {
   const editTxnId = searchParams.get("editTxn");
 
   const scrollRef = useRef(null);
+  const paymentLedgerScrollTopRef = useRef(0);
   const txnRefs = useRef({});
   const { ui, dispatch, overlayGateState, resetOverlays } = useProfilePageUi();
   const {
@@ -1447,6 +1578,7 @@ export default function PersonChatPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [lumpsumDrawerOpen, setLumpsumDrawerOpen] = useState(false);
   const [profileTab, setProfileTabState] = useState("bills");
+  const [focusLedgerPayment, setFocusLedgerPayment] = useState(null);
   const [billsSortOrder, setBillsSortOrder] = useState("newest");
   const searchInputRef = useRef(null);
 
@@ -1483,6 +1615,11 @@ export default function PersonChatPage() {
     }
     setProfileTabState(resolveSupplierProfileTab(searchParams, id));
   }, [id, isSupplier, searchParams]);
+
+  useLayoutEffect(() => {
+    if (!isSupplier || profileTab !== "payments" || !scrollRef.current) return;
+    scrollRef.current.scrollTop = paymentLedgerScrollTopRef.current;
+  }, [isSupplier, profileTab]);
 
   const profileRouteKey = `${type}/${id}`;
 
@@ -1664,7 +1801,7 @@ export default function PersonChatPage() {
   );
 
   const groupedPaymentLedger = useMemo(
-    () => groupPaymentLedgerEntries(sortedPaymentLedger),
+    () => groupPaymentLedgerByBill(groupPaymentLedgerEntries(sortedPaymentLedger)),
     [sortedPaymentLedger]
   );
 
@@ -1724,6 +1861,18 @@ export default function PersonChatPage() {
     },
     [personTransactions, dispatch]
   );
+
+  const showPaymentInLedger = useCallback(
+    (txnId, paymentId) => {
+      setSearchQuery("");
+      setProfileTab("payments");
+      setFocusLedgerPayment({ txnId, paymentId });
+      dispatch({ type: "CLOSE_TXN_DETAIL" });
+    },
+    [dispatch, setProfileTab]
+  );
+
+  const clearLedgerPaymentFocus = useCallback(() => setFocusLedgerPayment(null), []);
 
   const highlightProcessedRef = useRef(false);
   const editTxnProcessedRef = useRef(false);
@@ -2467,58 +2616,58 @@ export default function PersonChatPage() {
               )}
             >
               {totals.pending > 0 ? (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    {pendingItems.length > 0 ? (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                        {pendingItems.length} pending{" "}
-                        {isSupplier
-                          ? `bill${pendingItems.length === 1 ? "" : "s"}`
-                          : `udhar${pendingItems.length === 1 ? "" : "s"}`}
-                      </span>
-                    ) : (
-                      <span />
-                    )}
-                    <p className="font-mono text-base font-bold tabular-nums tracking-tight text-money-pending">
-                      ₹{totals.pending.toLocaleString("en-IN")}
-                      <span className="ml-1 text-[10px] font-medium normal-case tracking-normal text-muted-foreground">
-                        pending
-                      </span>
-                    </p>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        Outstanding balance
+                      </p>
+                      <p className="font-mono text-lg font-bold tabular-nums tracking-tight text-money-pending">
+                        ₹{totals.pending.toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                      {pendingItems.length} open {isSupplier ? "bill" : "udhar"}
+                      {isSupplier && pendingItems.length !== 1 ? "s" : ""}
+                    </span>
                   </div>
 
-                  {totals.total > 0 && (
-                    <div className="flex items-center gap-2">
-                      <span className="shrink-0 text-[10px] text-muted-foreground">
-                        Paid{" "}
-                        <span className="font-mono font-semibold tabular-nums text-money-positive">
-                          ₹{totals.paid.toLocaleString("en-IN")}
-                        </span>
-                      </span>
-                      <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full w-full origin-left rounded-full bg-emerald-600 transition-transform duration-500 dark:bg-emerald-500"
-                          style={{
-                            transform: `scaleX(${Math.min(Math.max(totals.progress, 0), 100) / 100})`,
-                          }}
-                        />
-                      </div>
-                      <span className="shrink-0 text-[10px] text-muted-foreground">
-                        Total{" "}
-                        <span className="font-mono font-semibold tabular-nums text-foreground">
-                          ₹{totals.total.toLocaleString("en-IN")}
-                        </span>
-                      </span>
-                    </div>
-                  )}
+                  <div
+                    className="h-1.5 overflow-hidden rounded-full bg-muted"
+                    role="progressbar"
+                    aria-label={isSupplier ? "Total bills paid" : "Total udhar repaid"}
+                    aria-valuemin={0}
+                    aria-valuemax={totals.total}
+                    aria-valuenow={Math.min(totals.paid, totals.total)}
+                  >
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
+                      style={{ width: `${Math.min(Math.max(totals.progress, 0), 100)}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 text-[10px]">
+                    <span className="text-muted-foreground">
+                      Paid <span className="font-mono font-semibold tabular-nums text-money-positive">₹{totals.paid.toLocaleString("en-IN")}</span>
+                    </span>
+                    <span className="text-muted-foreground">
+                      {isSupplier ? "Bill total" : "Udhar total"}{" "}
+                      <span className="font-mono font-semibold tabular-nums text-foreground">₹{totals.total.toLocaleString("en-IN")}</span>
+                    </span>
+                  </div>
                 </div>
               ) : totals.total > 0 ? (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <p className="text-sm font-semibold text-foreground">All cleared</p>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">All bills paid</p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {isSupplier ? "Bill total paid" : "Udhar total repaid"}
+                      </p>
+                    </div>
                   </div>
-                  <p className="font-mono text-sm font-semibold tabular-nums text-money-positive">
+                  <p className="font-mono text-base font-bold tabular-nums text-money-positive">
                     ₹{totals.paid.toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -2535,6 +2684,11 @@ export default function PersonChatPage() {
       {}
       <div
         ref={bindProfileScrollRef}
+        onScroll={event => {
+          if (profileTab === "payments") {
+            paymentLedgerScrollTopRef.current = event.currentTarget.scrollTop;
+          }
+        }}
         className="min-h-0 flex-1 space-y-8 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4"
       >
         {isSupplier && profileTab === "payments" ? (
@@ -2554,8 +2708,11 @@ export default function PersonChatPage() {
             <SupplierPaymentLedger
               groups={filteredPaymentLedger}
               onGoToBill={openBillDrawerAtPayment}
+              onGoToBillBubble={scrollToTransaction}
               onUndoLumpsum={handleUndoLumpsumPayment}
               onEditLumpsum={setEditingLumpsumGroup}
+              focusPayment={focusLedgerPayment}
+              onFocusComplete={clearLedgerPaymentFocus}
             />
           )
         ) : groupedByDate.length === 0 ? (
@@ -2676,6 +2833,7 @@ export default function PersonChatPage() {
           onRecordPayment={handleOpenPaymentForm}
           onEditPayment={payment => handleOpenEditPayment(payment, selectedTransaction)}
           onDeletePayment={handleDeletePayment}
+          onShowPaymentInLedger={showPaymentInLedger}
         />
       )}
 
