@@ -20,7 +20,7 @@ export function ChatInputBar({
   return (
     <div
       className={cn(
-        "fixed bottom-0 left-0 right-0 z-chrome",
+        "fixed bottom-0 left-0 right-0 z-chrome max-w-full overflow-x-hidden",
         "bg-background/95 backdrop-blur-sm",
         "px-4 pt-2 pb-[calc(1.25rem_+_env(safe-area-inset-bottom,0px))]",
         "lg:static lg:bg-transparent lg:p-0",

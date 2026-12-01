@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Plus, Camera, Image as ImageIcon, X } from "lucide-react";
+import { Camera, Image as ImageIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { haptics } from "@/hooks/useHaptics";
@@ -100,7 +100,7 @@ export function PhotoInputPill({
     <>
       <div
         className={cn(
-          "flex flex-col rounded-3xl bg-muted/50 px-1.5 py-1",
+          "flex max-w-full flex-col overflow-hidden rounded-3xl bg-muted/50 px-1.5 py-1",
           "border border-border/50 shadow-sm",
           className
         )}
@@ -133,7 +133,66 @@ export function PhotoInputPill({
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 px-0.5">
+        <div className="flex min-w-0 items-center gap-1.5 px-0.5">
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            multiple
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+          <input
+            ref={galleryInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+
+          <div className="flex min-h-[36px] min-w-0 flex-1 items-center gap-1">
+            {isNumericInput && (
+              <span
+                aria-hidden
+                className="shrink-0 select-none pl-1.5 text-base font-medium text-muted-foreground"
+              >
+                ₹
+              </span>
+            )}
+            <textarea
+              value={inputValue}
+              onChange={e => {
+                handleInputChange(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height = `${Math.min(e.target.scrollHeight, 96)}px`;
+              }}
+              placeholder={isNumericInput ? "Enter amount..." : placeholder}
+              disabled={disabled}
+              inputMode={isNumericInput ? "numeric" : inputMode}
+              pattern={isNumericInput ? "[0-9]*" : undefined}
+              className="max-h-[96px] w-full min-w-0 resize-none bg-transparent py-1.5 text-base leading-snug outline-none placeholder:text-muted-foreground"
+              rows={1}
+              onKeyDown={e => {
+                if (
+                  isNumericInput &&
+                  (e.key === "-" ||
+                    e.key === "+" ||
+                    e.key === "e" ||
+                    e.key === "E" ||
+                    e.key === ".")
+                ) {
+                  e.preventDefault();
+                }
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSubmit();
+                }
+              }}
+            />
+          </div>
+
           {!disabled && canAddMore && (
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger asChild>
@@ -141,14 +200,15 @@ export function PhotoInputPill({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 shrink-0 rounded-full text-muted-foreground bg-muted hover:text-foreground"
+                  aria-label="Add photo"
+                  className="h-8 w-8 shrink-0 rounded-full bg-muted text-muted-foreground hover:text-foreground"
                 >
-                  <Plus className="h-5 w-5" />
+                  <ImageIcon className="h-5 w-5" strokeWidth={1.5} />
                 </Button>
               </PopoverTrigger>
               <PopoverContent
                 side="top"
-                align="start"
+                align="end"
                 className="w-56 rounded-2xl p-2 shadow-xl"
                 sideOffset={12}
               >
@@ -173,57 +233,6 @@ export function PhotoInputPill({
               </PopoverContent>
             </Popover>
           )}
-
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            multiple
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-          <input
-            ref={galleryInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-
-          <div className="flex min-h-[36px] flex-1 items-center">
-            <textarea
-              value={inputValue}
-              onChange={e => {
-                handleInputChange(e.target.value);
-                e.target.style.height = "auto";
-                e.target.style.height = `${Math.min(e.target.scrollHeight, 96)}px`;
-              }}
-              placeholder={placeholder}
-              disabled={disabled}
-              inputMode={isNumericInput ? "numeric" : inputMode}
-              pattern={isNumericInput ? "[0-9]*" : undefined}
-              className="max-h-[96px] w-full resize-none bg-transparent py-1.5 text-[15px] leading-snug outline-none placeholder:text-muted-foreground"
-              rows={1}
-              onKeyDown={e => {
-                if (
-                  isNumericInput &&
-                  (e.key === "-" ||
-                    e.key === "+" ||
-                    e.key === "e" ||
-                    e.key === "E" ||
-                    e.key === ".")
-                ) {
-                  e.preventDefault();
-                }
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSubmit();
-                }
-              }}
-            />
-          </div>
 
           {showSend && (
             <button

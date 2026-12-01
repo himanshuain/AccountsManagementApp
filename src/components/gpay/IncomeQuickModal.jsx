@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { format } from "date-fns";
 import { toast } from "sonner";
-import { getLocalDate } from "@/lib/date-utils";
+import { getLocalDate, getMonthOptions } from "@/lib/date-utils";
 import { BulkIncomeForm } from "@/components/settings";
 import { cn } from "@/lib/utils";
 import { Zap, CalendarRange, TrendingUp } from "lucide-react";
@@ -10,12 +11,11 @@ import { DragCloseDrawer } from "@/components/ui/drag-close-drawer";
 import {
   FormDrawerHeader,
   FormSection,
-  FormSubmitButton,
   NO_SPIN_INPUT,
 } from "@/components/form/FormDrawerUI";
 
 /**
- * Quick Income Modal — single-day add or month-wise bulk entry
+ * Quick Income Modal — single-day / monthly add or month-wise bulk entry
  */
 export function IncomeQuickModal({
   open,
@@ -29,7 +29,18 @@ export function IncomeQuickModal({
   const [cashAmount, setCashAmount] = useState("");
   const [onlineAmount, setOnlineAmount] = useState("");
   const [date, setDate] = useState(today);
+  const [selectedMonth, setSelectedMonth] = useState(format(new Date(), "yyyy-MM"));
+  const [isMonthly, setIsMonthly] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const monthOptions = useMemo(() => getMonthOptions(), []);
+
+  const pastMonthlyEntries = useMemo(() => {
+    return incomeList
+      .filter(item => item.type === "monthly")
+      .slice()
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  }, [incomeList]);
 
   useEffect(() => {
     if (!open) {
@@ -37,6 +48,8 @@ export function IncomeQuickModal({
       setCashAmount("");
       setOnlineAmount("");
       setDate(today);
+      setSelectedMonth(format(new Date(), "yyyy-MM"));
+      setIsMonthly(false);
     }
   }, [open, today]);
 
@@ -52,12 +65,13 @@ export function IncomeQuickModal({
     }
 
     setSubmitting(true);
+    const incomeDate = isMonthly ? `${selectedMonth}-01` : date;
     const result = await onSubmit({
       amount: total,
       cashAmount: cash,
       onlineAmount: online,
-      date: date,
-      type: "daily",
+      date: incomeDate,
+      type: isMonthly ? "monthly" : "daily",
     });
 
     if (result.success) {
@@ -65,6 +79,8 @@ export function IncomeQuickModal({
       setCashAmount("");
       setOnlineAmount("");
       setDate(today);
+      setSelectedMonth(format(new Date(), "yyyy-MM"));
+      setIsMonthly(false);
       onClose();
     } else {
       toast.error(result.error || "Failed to add");
@@ -73,6 +89,7 @@ export function IncomeQuickModal({
   };
 
   const totalPreview = (Number(cashAmount) || 0) + (Number(onlineAmount) || 0);
+  const needsFillHeight = mode === "bulk";
 
   return (
     <DragCloseDrawer
@@ -80,23 +97,26 @@ export function IncomeQuickModal({
       onOpenChange={v => {
         if (!v && !submitting) onClose();
       }}
-      height={mode === "bulk" ? "h-[88dvh]" : "h-auto"}
+      height={needsFillHeight ? "h-[88dvh]" : isMonthly ? "h-[88dvh]" : "h-auto"}
+      contentClassName={cn(needsFillHeight && "flex flex-col overflow-hidden pb-0")}
     >
-      <FormDrawerHeader
-        title="Add Income"
-        icon={TrendingUp}
-        subtitle={mode === "bulk" ? "Month grid" : null}
-        onClose={onClose}
-        onSubmit={mode === "quick" ? handleSubmit : undefined}
-        isSubmitting={submitting}
-        canSubmit={mode === "quick" && totalPreview > 0}
-        actionLabel="Add income"
-      />
+      <div className={cn(needsFillHeight && "shrink-0")}>
+        <FormDrawerHeader
+          title="Add Income"
+          icon={TrendingUp}
+          subtitle={mode === "bulk" ? "Month grid" : isMonthly ? "Monthly" : null}
+          onClose={onClose}
+          onSubmit={mode === "quick" ? handleSubmit : undefined}
+          isSubmitting={submitting}
+          canSubmit={mode === "quick" && totalPreview > 0}
+          actionLabel="Add income"
+        />
+      </div>
 
       <div
         className={cn(
           "px-4 py-4",
-          mode === "bulk" ? "flex min-h-0 flex-1 flex-col pb-4" : "pb-8"
+          needsFillHeight ? "flex min-h-0 flex-1 flex-col overflow-hidden pb-safe" : "pb-8"
         )}
       >
         <div className="mb-4 flex shrink-0 gap-1 rounded-2xl bg-muted/80 p-1">
@@ -130,6 +150,27 @@ export function IncomeQuickModal({
 
         {mode === "quick" ? (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="flex items-center justify-between rounded-xl bg-muted p-3">
+              <span className="text-sm font-medium">Monthly Income</span>
+              <button
+                type="button"
+                onClick={() => setIsMonthly(!isMonthly)}
+                className={cn(
+                  "relative h-6 w-12 rounded-full transition-colors",
+                  isMonthly ? "bg-primary" : "bg-muted-foreground/30"
+                )}
+                aria-pressed={isMonthly}
+                aria-label="Toggle monthly income"
+              >
+                <div
+                  className={cn(
+                    "absolute top-1 h-4 w-4 rounded-full bg-white transition-transform",
+                    isMonthly ? "translate-x-7" : "translate-x-1"
+                  )}
+                />
+              </button>
+            </div>
+
             <FormSection title="Amounts">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -161,17 +202,31 @@ export function IncomeQuickModal({
               </div>
             </FormSection>
 
-            <FormSection title="Date">
-              <input
-                type="date"
-                value={date}
-                onChange={e => {
-                  const selectedDate = e.target.value;
-                  setDate(selectedDate > today ? today : selectedDate);
-                }}
-                max={today}
-                className="input-hero h-12"
-              />
+            <FormSection title={isMonthly ? "Month" : "Date"}>
+              {isMonthly ? (
+                <select
+                  value={selectedMonth}
+                  onChange={e => setSelectedMonth(e.target.value)}
+                  className="input-hero h-12"
+                >
+                  {monthOptions.map(opt => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="date"
+                  value={date}
+                  onChange={e => {
+                    const selectedDate = e.target.value;
+                    setDate(selectedDate > today ? today : selectedDate);
+                  }}
+                  max={today}
+                  className="input-hero h-12"
+                />
+              )}
             </FormSection>
 
             {totalPreview > 0 && (
@@ -185,9 +240,63 @@ export function IncomeQuickModal({
               </div>
             )}
 
-            <FormSubmitButton disabled={submitting || totalPreview <= 0} isSubmitting={submitting}>
-              Add income
-            </FormSubmitButton>
+            {isMonthly && (
+              <div>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-medium">Past monthly entries</h3>
+                  {pastMonthlyEntries.length > 0 && (
+                    <span className="text-xs text-muted-foreground">
+                      {pastMonthlyEntries.length}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  {pastMonthlyEntries.length === 0 ? (
+                    <p className="rounded-xl bg-muted/50 py-6 text-center text-sm text-muted-foreground">
+                      No monthly income yet
+                    </p>
+                  ) : (
+                    pastMonthlyEntries.map(item => {
+                      const cash = Number(item.cashAmount) || 0;
+                      const online = Number(item.onlineAmount) || 0;
+                      const total = Number(item.amount) || cash + online;
+                      const monthKey = String(item.date || "").slice(0, 7);
+                      const isSelectedMonth = monthKey === selectedMonth;
+
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setSelectedMonth(monthKey || selectedMonth)}
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-xl border p-3 text-left transition-colors",
+                            isSelectedMonth
+                              ? "border-primary/40 bg-primary/10"
+                              : "border-border/50 bg-muted/60 hover:bg-muted"
+                          )}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium">
+                              {format(new Date(item.date), "MMMM yyyy")}
+                            </p>
+                            {(cash > 0 || online > 0) && (
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {cash > 0 && `₹${cash.toLocaleString("en-IN")} cash`}
+                                {cash > 0 && online > 0 && " · "}
+                                {online > 0 && `₹${online.toLocaleString("en-IN")} online`}
+                              </p>
+                            )}
+                          </div>
+                          <p className="amount-positive shrink-0 font-mono text-sm font-semibold tabular-nums">
+                            ₹{total.toLocaleString("en-IN")}
+                          </p>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
           </form>
         ) : (
           <BulkIncomeForm
