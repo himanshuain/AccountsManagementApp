@@ -276,7 +276,9 @@ export function useTransactions(supplierId = null, { fetchAll = false, enabled =
       paymentDate = null,
       notes = "",
       isReturn = false,
-      lumpsum = null
+      lumpsum = null,
+      paymentNotePinned = false,
+      paymentReceiptPinned = false
     ) => {
       const transaction = transactions.find(t => t.id === id);
       if (!transaction) return { success: false, error: "Transaction not found" };
@@ -301,6 +303,8 @@ export function useTransactions(supplierId = null, { fetchAll = false, enabled =
         receiptUrls: receipts, 
         notes: notes || "",
         isReturn: isReturn,
+        paymentNotePinned: !!paymentNotePinned && !!notes?.trim(),
+        paymentReceiptPinned: !!paymentReceiptPinned && receipts.length > 0,
         ...(lumpsum?.lumpsumId
           ? {
               lumpsumId: lumpsum.lumpsumId,
@@ -322,7 +326,14 @@ export function useTransactions(supplierId = null, { fetchAll = false, enabled =
   );
 
   const markFullPaid = useCallback(
-    async (id, receiptUrls = null, paymentDate = null) => {
+    async (
+      id,
+      receiptUrls = null,
+      paymentDate = null,
+      notes = "",
+      paymentNotePinned = false,
+      paymentReceiptPinned = false
+    ) => {
       const transaction = transactions.find(t => t.id === id);
       if (!transaction) return { success: false, error: "Transaction not found" };
 
@@ -345,6 +356,9 @@ export function useTransactions(supplierId = null, { fetchAll = false, enabled =
           date: dateToUse,
           receiptUrl: receipts[0] || null, 
           receiptUrls: receipts, 
+          notes: notes || "",
+          paymentNotePinned: !!paymentNotePinned && !!notes?.trim(),
+          paymentReceiptPinned: !!paymentReceiptPinned && receipts.length > 0,
           isFinalPayment: true,
         });
       }

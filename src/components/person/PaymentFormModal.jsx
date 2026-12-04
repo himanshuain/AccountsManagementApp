@@ -7,6 +7,7 @@ import { DragCloseDrawer } from "@/components/ui/drag-close-drawer";
 import { cn } from "@/lib/utils";
 import { getLocalDate } from "@/lib/date-utils";
 import { MultiImageUpload } from "@/components/ImageUpload";
+import { PaymentPinSwitch } from "@/components/person/PaymentPinSwitch";
 import { FormDatePicker } from "@/components/form/FormDatePicker";
 import {
   FormDrawerHeader,
@@ -15,20 +16,30 @@ import {
   NO_SPIN_INPUT,
 } from "@/components/form/FormDrawerUI";
 
-export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
+export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting, isSupplier = false }) {
   const today = getLocalDate();
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today);
   const [notes, setNotes] = useState("");
   const [isReturn, setIsReturn] = useState(false);
   const [receiptImages, setReceiptImages] = useState([]);
+  const [paymentNotePinned, setPaymentNotePinned] = useState(false);
+  const [paymentReceiptPinned, setPaymentReceiptPinned] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
   const paidAmount = txn.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const remainingAmount = (Number(txn.amount) || 0) - (Number(paidAmount) || 0);
 
   const isFormDirty = () => {
-    return !!(amount || notes || receiptImages.length > 0 || isReturn || date !== today);
+    return !!(
+      amount ||
+      notes ||
+      receiptImages.length > 0 ||
+      isReturn ||
+      paymentNotePinned ||
+      paymentReceiptPinned ||
+      date !== today
+    );
   };
 
   const handleBeforeClose = async () => {
@@ -56,7 +67,16 @@ export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
       toast.error(`Max amount is ₹${remainingAmount.toLocaleString("en-IN")}`);
       return;
     }
-    onSubmit(paymentAmount, date, false, receiptImages, notes, isReturn);
+    onSubmit(
+      paymentAmount,
+      date,
+      false,
+      receiptImages,
+      notes,
+      isReturn,
+      paymentNotePinned,
+      paymentReceiptPinned
+    );
   };
 
   const canSubmit = !isSubmitting && !!amount && !isUploading;
@@ -161,25 +181,52 @@ export function PaymentFormModal({ txn, onClose, onSubmit, isSubmitting }) {
         </FormSection>
 
         <FormSection title="Notes">
-          <textarea
-            value={notes}
-            onChange={e => setNotes(e.target.value)}
-            rows={2}
-            placeholder="Payment notes…"
-            className="input-hero min-h-[72px] resize-none"
-          />
+          <div className="space-y-3">
+            <textarea
+              value={notes}
+              onChange={e => {
+                const value = e.target.value;
+                setNotes(value);
+                if (!value.trim()) setPaymentNotePinned(false);
+              }}
+              rows={2}
+              placeholder="Payment notes…"
+              className="input-hero min-h-[72px] resize-none"
+            />
+            {isSupplier && (
+              <PaymentPinSwitch
+                label="payment note"
+                checked={paymentNotePinned}
+                disabled={!notes.trim()}
+                onChange={() => setPaymentNotePinned(value => !value)}
+              />
+            )}
+          </div>
         </FormSection>
 
         <FormSection title="Receipts" bodyClassName="py-3">
-          <MultiImageUpload
-            value={receiptImages}
-            onChange={setReceiptImages}
-            maxImages={5}
-            layout="hero"
-            attachLabel="Attach payment receipts"
-            onUploadingChange={setIsUploading}
-            folder="payments"
-          />
+          <div className="space-y-3">
+            <MultiImageUpload
+              value={receiptImages}
+              onChange={images => {
+                setReceiptImages(images);
+                if (images.length === 0) setPaymentReceiptPinned(false);
+              }}
+              maxImages={5}
+              layout="hero"
+              attachLabel="Attach payment receipts"
+              onUploadingChange={setIsUploading}
+              folder="payments"
+            />
+            {isSupplier && (
+              <PaymentPinSwitch
+                label="payment receipt"
+                checked={paymentReceiptPinned}
+                disabled={receiptImages.length === 0}
+                onChange={() => setPaymentReceiptPinned(value => !value)}
+              />
+            )}
+          </div>
         </FormSection>
 
         <div className="md:col-span-2">

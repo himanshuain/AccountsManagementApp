@@ -32,6 +32,9 @@ import {
   ArrowUpWideNarrow,
   ArrowDownWideNarrow,
   Undo2,
+  Pin,
+  Info,
+  Bell,
 } from "lucide-react";
 import { format, parseISO, isSameDay } from "date-fns";
 import { toast } from "sonner";
@@ -522,6 +525,21 @@ function TransactionDetailModal({
                                       Paid ₹{paidN.toLocaleString("en-IN")}
                                     </p>
                                   )}
+                                  {isSupplier &&
+                                    (payment.paymentNotePinned || payment.paymentReceiptPinned) && (
+                                      <span
+                                        title={[
+                                          payment.paymentNotePinned && "Payment note pinned",
+                                          payment.paymentReceiptPinned && "Payment receipt pinned",
+                                        ]
+                                          .filter(Boolean)
+                                          .join(" · ")}
+                                        className="inline-flex items-center gap-1 rounded-full border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-[10px] font-semibold text-orange-700 dark:text-orange-300"
+                                      >
+                                        <Pin className="h-3 w-3" />
+                                        Pinned
+                                      </span>
+                                    )}
                                 </div>
                                 {hasLumpsumReference && !hasReceipts && (
                                     <button
@@ -1286,6 +1304,10 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
     (txn.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   const remainingAmount = Math.max(0, totalAmount - paidAmount);
   const hasPartialPayment = paidAmount > 0 && !isPaid;
+  const showOriginalAmountBadge = isPaid || paidAmount > 0;
+  const hasPinnedPaymentDetails =
+    isSupplier &&
+    (txn.payments || []).some(payment => payment.paymentNotePinned || payment.paymentReceiptPinned);
 
   const firstImageRef = images[0];
   const thumbUrls = firstImageRef
@@ -1417,10 +1439,23 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                     </span>
                   )}
                 </div>
-                {timeLabel ? (
-                  <span className="shrink-0 pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-                    {timeLabel}
-                  </span>
+                {timeLabel || hasPinnedPaymentDetails ? (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {hasPinnedPaymentDetails && (
+                      <span
+                        className="inline-flex items-center text-orange-500"
+                        title="Pinned payment note or receipt"
+                        aria-label="Pinned payment note or receipt"
+                      >
+                        <Info className="h-4 w-4" strokeWidth={2.4} />
+                      </span>
+                    )}
+                    {timeLabel && (
+                      <span className="pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                        {timeLabel}
+                      </span>
+                    )}
+                  </div>
                 ) : null}
               </div>
 
@@ -1453,7 +1488,7 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                   {showInCardPhotoUnavailable && (
                     <div className="flex items-center justify-between gap-2">
                       <UnavailableImageText label={photoLabel} className="text-[11px]" hint={null} />
-                      {originalAmountBadge}
+                      {showOriginalAmountBadge && originalAmountBadge}
                     </div>
                   )}
 
@@ -1476,7 +1511,7 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                         {images.length}{" "}
                         {images.length > 1 ? photoWordPlural : photoWord}
                       </button>
-                      {originalAmountBadge}
+                      {showOriginalAmountBadge && originalAmountBadge}
                     </div>
                   )}
 
@@ -1488,7 +1523,9 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
                 </div>
               )}
 
-              {!hasImages && <div className="mt-auto flex justify-end pt-3">{originalAmountBadge}</div>}
+              {!hasImages && showOriginalAmountBadge && (
+                <div className="mt-auto flex justify-end pt-3">{originalAmountBadge}</div>
+              )}
             </div>
           </div>
 
@@ -1513,11 +1550,79 @@ const TransactionBubble = React.forwardRef(function TransactionBubble(
 
 const SUPPLIER_PROFILE_TAB_KEY = "gpay-supplier-profile-tab";
 
+function PinnedPaymentNotifications({ items, onSelect }) {
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Bell className="mb-4 h-12 w-12 text-muted-foreground/50" />
+        <p className="text-muted-foreground">No pinned payment details</p>
+        <p className="mt-1 max-w-xs text-sm text-muted-foreground/70">
+          Pin a payment note or receipt from a supplier bill to keep it here.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2 pt-1">
+      {items.map(item => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => onSelect(item.txnId, item.paymentId)}
+          className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-sm transition-colors hover:bg-muted/40 active:scale-[0.995]"
+        >
+          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
+            {item.image ? (
+              <LoadingImg
+                src={resolveImageUrl(item.image)}
+                alt={item.kind === "receipt" || item.kind === "both" ? "Pinned receipt" : "Bill photo"}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-orange-500">
+                {item.kind === "receipt" || item.kind === "both" ? (
+                  <Receipt className="h-5 w-5" />
+                ) : (
+                  <FileText className="h-5 w-5" />
+                )}
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-semibold text-orange-600 dark:text-orange-400">
+                <Pin className="h-3 w-3" />
+                {item.kind === "both"
+                  ? "Payment note + receipt"
+                  : item.kind === "note"
+                    ? "Payment note"
+                    : "Payment receipt"}
+              </span>
+              <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-foreground">
+                ₹{Number(item.amount || 0).toLocaleString("en-IN")}
+              </span>
+            </div>
+            <p className="mt-1 line-clamp-2 break-words text-sm leading-snug text-foreground/90">
+              {item.body}
+            </p>
+            <p className="mt-1 truncate text-[10px] text-muted-foreground">
+              {item.billLabel} · <DateWithRelative date={item.paymentDate} dateFormat="dd MMM yyyy" />
+            </p>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function getStoredSupplierProfileTab(supplierId) {
   if (typeof window === "undefined") return "bills";
   try {
     const tab = sessionStorage.getItem(`${SUPPLIER_PROFILE_TAB_KEY}:${supplierId}`);
-    return tab === "payments" ? "payments" : "bills";
+    return ["payments", "pinned"].includes(tab) ? tab : "bills";
   } catch {
     return "bills";
   }
@@ -1525,7 +1630,7 @@ function getStoredSupplierProfileTab(supplierId) {
 
 function resolveSupplierProfileTab(searchParams, supplierId) {
   const fromUrl = searchParams.get("tab");
-  if (fromUrl === "payments" || fromUrl === "bills") return fromUrl;
+  if (["payments", "pinned", "bills"].includes(fromUrl)) return fromUrl;
   return getStoredSupplierProfileTab(String(supplierId));
 }
 
@@ -1795,6 +1900,56 @@ export default function PersonChatPage() {
     return buildSupplierPaymentLedger(personTransactions);
   }, [isSupplier, personTransactions]);
 
+  const pinnedPaymentNotifications = useMemo(() => {
+    if (!isSupplier) return [];
+
+    return personTransactions
+      .flatMap(txn => {
+        const billImage = txn.billImages?.[0] || null;
+        return (txn.payments || []).flatMap(payment => {
+          const note = getPaymentDisplayNote(payment.notes);
+          const receipts = payment.receiptUrls?.length
+            ? payment.receiptUrls
+            : payment.receiptUrl
+              ? [payment.receiptUrl]
+              : [];
+          const notePinned = !!payment.paymentNotePinned && !!note;
+          const receiptPinned = !!payment.paymentReceiptPinned && receipts.length > 0;
+          if (!notePinned && !receiptPinned) return [];
+
+          const common = {
+            txnId: txn.id,
+            paymentId: payment.id,
+            paymentDate: payment.date || txn.date,
+            amount: payment.amount,
+            billLabel: getBillLabel(txn),
+          };
+          return [{
+            ...common,
+            id: `${txn.id}:${payment.id}:pinned`,
+            kind: notePinned && receiptPinned ? "both" : notePinned ? "note" : "receipt",
+            image: receiptPinned ? receipts[0] : billImage || receipts[0] || null,
+            body: note || "Payment receipt pinned",
+          }];
+        });
+      })
+      .sort((a, b) => new Date(b.paymentDate || 0) - new Date(a.paymentDate || 0));
+  }, [isSupplier, personTransactions]);
+
+  const filteredPinnedPaymentNotifications = useMemo(() => {
+    if (!searchQuery.trim()) return pinnedPaymentNotifications;
+    const query = searchQuery.toLowerCase();
+    return pinnedPaymentNotifications.filter(item =>
+      `${item.body} ${item.billLabel} ${item.kind} ${item.amount}`.toLowerCase().includes(query)
+    );
+  }, [pinnedPaymentNotifications, searchQuery]);
+
+  useEffect(() => {
+    if (profileTab === "pinned" && pinnedPaymentNotifications.length === 0) {
+      setProfileTab("bills");
+    }
+  }, [profileTab, pinnedPaymentNotifications.length, setProfileTab]);
+
   const sortedPaymentLedger = useMemo(
     () => sortPaymentLedgerChronologically(supplierPaymentLedger, billsSortOrder),
     [supplierPaymentLedger, billsSortOrder]
@@ -1818,7 +1973,7 @@ export default function PersonChatPage() {
   const showListSort = isSupplier
     ? profileTab === "payments"
       ? supplierPaymentLedger.length > 0
-      : personTransactions.length > 0
+      : profileTab === "bills" && personTransactions.length > 0
     : personTransactions.length > 0;
 
   useEffect(() => {
@@ -1856,10 +2011,12 @@ export default function PersonChatPage() {
         toast.error("Bill not found");
         return;
       }
+      setSearchQuery("");
+      setProfileTab("bills");
       dispatch({ type: "SET_FOCUS_PAYMENT_ID", payload: paymentId || null });
       dispatch({ type: "OPEN_TXN_DETAIL", payload: txn });
     },
-    [personTransactions, dispatch]
+    [personTransactions, dispatch, setProfileTab]
   );
 
   const showPaymentInLedger = useCallback(
@@ -1937,7 +2094,7 @@ export default function PersonChatPage() {
           return payments
             .map(p => {
               const receipts = p.receiptUrls || (p.receiptUrl ? [p.receiptUrl] : []);
-              return `${p.id}:${p.amount}:${p.date || ""}:${receipts.length}:${receipts.join(",")}`;
+              return `${p.id}:${p.amount}:${p.date || ""}:${receipts.length}:${receipts.join(",")}:${!!p.paymentNotePinned}:${!!p.paymentReceiptPinned}`;
             })
             .join("|");
         };
@@ -2159,7 +2316,9 @@ export default function PersonChatPage() {
       isFullPayment = false,
       receiptImages = [],
       notes = "",
-      isReturn = false
+      isReturn = false,
+      paymentNotePinned = false,
+      paymentReceiptPinned = false
     ) => {
       if (!paymentTransaction) return;
 
@@ -2170,7 +2329,14 @@ export default function PersonChatPage() {
 
         if (isSupplier) {
           if (isFullPayment) {
-            result = await markTransactionFullPaid(paymentTransaction.id, receiptUrl, date);
+            result = await markTransactionFullPaid(
+              paymentTransaction.id,
+              receiptUrl,
+              date,
+              notes,
+              paymentNotePinned,
+              paymentReceiptPinned
+            );
           } else {
             result = await recordTransactionPayment(
               paymentTransaction.id,
@@ -2178,7 +2344,10 @@ export default function PersonChatPage() {
               receiptUrl,
               date,
               notes,
-              isReturn
+              isReturn,
+              null,
+              paymentNotePinned,
+              paymentReceiptPinned
             );
           }
         } else {
@@ -2297,7 +2466,16 @@ export default function PersonChatPage() {
       setIsSubmittingPaymentEdit(true);
       try {
         const updateFn = isSupplier ? updateTransactionPayment : updateUdharPayment;
-        const result = await updateFn(txnId, editingPayment.id, paymentUpdates);
+        const normalizedPaymentUpdates = { ...paymentUpdates };
+        if (isSupplier) {
+          if (!String(normalizedPaymentUpdates.notes || "").trim()) {
+            normalizedPaymentUpdates.paymentNotePinned = false;
+          }
+          const receipts = normalizedPaymentUpdates.receiptUrls ||
+            (normalizedPaymentUpdates.receiptUrl ? [normalizedPaymentUpdates.receiptUrl] : []);
+          if (receipts.length === 0) normalizedPaymentUpdates.paymentReceiptPinned = false;
+        }
+        const result = await updateFn(txnId, editingPayment.id, normalizedPaymentUpdates);
 
         if (result.success) {
           toast.success("Payment updated");
@@ -2554,7 +2732,9 @@ export default function PersonChatPage() {
           <p className="px-4 pb-1.5 text-[10px] text-muted-foreground">
             {isSupplier && profileTab === "payments"
               ? `${filteredPaymentCount} of ${supplierPaymentLedger.length} payments`
-              : `${filteredTransactions.length} of ${personTransactions.length} results`}
+              : isSupplier && profileTab === "pinned"
+                ? `${filteredPinnedPaymentNotifications.length} of ${pinnedPaymentNotifications.length} pinned details`
+                : `${filteredTransactions.length} of ${personTransactions.length} results`}
           </p>
         )}
 
@@ -2600,6 +2780,31 @@ export default function PersonChatPage() {
                   </span>
                 )}
               </button>
+              {pinnedPaymentNotifications.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setProfileTab("pinned")}
+                  className={cn(
+                    "flex flex-1 items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition-colors",
+                    profileTab === "pinned"
+                      ? "bg-blue-50 text-blue-800 shadow-sm ring-1 ring-inset ring-blue-200/80 dark:bg-blue-400/15 dark:text-blue-200 dark:ring-blue-300/20"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Bell className="h-3.5 w-3.5" />
+                  Pinned
+                  <span
+                    className={cn(
+                      "rounded-full px-1 py-px text-[9px] font-semibold tabular-nums",
+                      profileTab === "pinned"
+                        ? "bg-blue-100 text-blue-800 dark:bg-blue-300/15 dark:text-blue-200"
+                        : "bg-muted-foreground/15 text-muted-foreground"
+                    )}
+                  >
+                    {pinnedPaymentNotifications.length}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -2691,7 +2896,26 @@ export default function PersonChatPage() {
         }}
         className="min-h-0 flex-1 space-y-8 overflow-y-auto overflow-x-hidden overscroll-y-contain px-4"
       >
-        {isSupplier && profileTab === "payments" ? (
+        {isSupplier && profileTab === "pinned" ? (
+          searchQuery && filteredPinnedPaymentNotifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <Search className="mb-4 h-12 w-12 text-muted-foreground/50" />
+              <p className="mb-2 text-muted-foreground">No pinned details found</p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="text-sm font-medium text-primary"
+              >
+                Clear search
+              </button>
+            </div>
+          ) : (
+            <PinnedPaymentNotifications
+              items={filteredPinnedPaymentNotifications}
+              onSelect={openBillDrawerAtPayment}
+            />
+          )
+        ) : isSupplier && profileTab === "payments" ? (
           searchQuery && filteredPaymentCount === 0 ? (
             <div className="flex flex-col items-center justify-center py-20">
               <Search className="mb-4 h-12 w-12 text-muted-foreground/50" />
@@ -2844,6 +3068,7 @@ export default function PersonChatPage() {
           onClose={() => dispatch({ type: "CLOSE_PAYMENT" })}
           onSubmit={handleRecordPayment}
           isSubmitting={isSubmittingPayment}
+          isSupplier={isSupplier}
         />
       )}
 
@@ -2855,6 +3080,7 @@ export default function PersonChatPage() {
           onClose={() => dispatch({ type: "CLOSE_EDIT_PAYMENT" })}
           onSave={handleSavePaymentEdit}
           isSubmitting={isSubmittingPaymentEdit}
+          isSupplier={isSupplier}
         />
       )}
 
